@@ -923,6 +923,102 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
   const canPublishMasterpiece = hasRealImage && hasMicros;
 
+  const handleUpgradeFullMasterpiece = async () => {
+    if (isGeneratingAiImage || isUpgradingNutrition || isPublishing) return;
+    if (Number(user?.generation_tokens ?? 0) < 1) {
+      await promptPurchaseTokens(1, 'Upgrading Recipe to a Full Masterpiece');
+      return;
+    }
+
+    const tokenRes = await spendToken(1, 'Upgrading Recipe to a Full Masterpiece');
+    if (tokenRes?.cancelled) return;
+    if (!tokenRes?.success) {
+      alert(tokenRes?.message || 'Unable to deduct 1 token.');
+      return;
+    }
+
+    setIsGeneratingAiImage(true);
+    setIsUpgradingNutrition(true);
+    setUpgradeFeedback(null);
+
+    try {
+      const base64Data = await generateRecipeImage(
+        recipe.title || 'Whole Food Plant-Based Dish',
+        imageStyleOptions
+      );
+      let photoRes = null;
+      if (base64Data) {
+        photoRes = await api.publishWithPhoto(recipe.id, `data:image/jpeg;base64,${base64Data}`, 'ai');
+      } else {
+        setAiImagePaid(true);
+      }
+
+      let nutRes = null;
+      try {
+        nutRes = await api.upgradeRecipeNutrition(recipe.id, '', []);
+      } catch (usdaErr) {
+        console.warn('USDA nutrition unavailable during full Masterpiece upgrade, falling back to Emma Deep Dive:', usdaErr);
+        const ingredientsText = (recipe.ingredients || [])
+          .map((ing) => `* ${ing.quantity && Number(ing.quantity) !== 0 ? `${ing.quantity} ` : ''}${ing.unit ? `${ing.unit} ` : ''}${ing.ingredient_name}`)
+          .join('\n');
+        const instructionsText = (recipe.instructions || [])
+          .map((step, idx) => `${step.step_number || idx + 1}. ${step.instruction_text}`)
+          .join('\n');
+        const recipeSummary = [
+          `# ${recipe.title}`,
+          recipe.description || '',
+          `Yields: ${cleanRecipeYields(recipe.yields) || '4 servings'}`,
+          '## Ingredients',
+          ingredientsText,
+          '## Instructions',
+          instructionsText,
+        ].filter(Boolean).join('\n\n');
+        const instructions = getMicroCalculationInstructions();
+        const mathResult = await sendChatMessage(
+          [{ role: 'user', parts: [{ text: `Here is the recipe I need you to deeply analyze:\n\n${recipeSummary}` }] }],
+          instructions
+        );
+        const parsedMicros = parseMicrosFromDeepDive(mathResult);
+        nutRes = await api.upgradeRecipeNutrition(recipe.id, mathResult, parsedMicros);
+      }
+
+      const nowPublic = Boolean(photoRes?.isPublic || nutRes?.isPublic);
+      setRecipe((prev) => ({
+        ...prev,
+        ...(photoRes?.imageUrl
+          ? {
+              imageUrl: photoRes.imageUrl,
+              image_url: photoRes.imageUrl,
+              imageSource: 'ai',
+              image_source: 'ai',
+            }
+          : {}),
+        ...(nutRes?.success
+          ? {
+              notes: nutRes.notes,
+              macros: nutRes.macros || prev.macros,
+              micros: nutRes.micros,
+            }
+          : {}),
+        is_public: nowPublic ? 1 : prev.is_public,
+        isPublic: nowPublic || prev.isPublic,
+        isDraft: !(nowPublic || prev.isPublic),
+      }));
+
+      setUpgradeFeedback(
+        base64Data
+          ? 'Smashing! Your draft has been upgraded to a published Masterpiece with AI photo and full nutritional analysis!'
+          : "Masterpiece nutrition unlocked! Emma's camera jammed on the photo—click Retry AI Image (Free — 0 Tokens) to finish publishing."
+      );
+    } catch (err) {
+      console.error('Failed to upgrade draft to full Masterpiece:', err);
+      alert(err?.message || 'Could not complete full Masterpiece upgrade.');
+    } finally {
+      setIsGeneratingAiImage(false);
+      setIsUpgradingNutrition(false);
+    }
+  };
+
   const handlePublishMasterpiece = async () => {
     if (!canPublishMasterpiece) return;
     setIsPublishing(true);
@@ -1585,6 +1681,20 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
             </div>
 
             <div className="workshop-actions">
+              {!hasRealImage && !hasMicros && !aiImagePaid && (
+                <button
+                  type="button"
+                  onClick={handleUpgradeFullMasterpiece}
+                  disabled={isGeneratingAiImage || isPublishing || isUpgradingNutrition}
+                  className="workshop-btn masterpiece-all-btn"
+                  title="Auto-generate both an AI Dish Photo and full Masterpiece Nutritional Analysis (1 Token)"
+                >
+                  {(isGeneratingAiImage && isUpgradingNutrition)
+                    ? '✨ Upgrading to Masterpiece...'
+                    : '✨ Upgrade to Masterpiece (1 Token)'}
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleGenerateAiImage}
@@ -1757,7 +1867,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
               <NutritionPanel
                 macros={mappedMacros}
                 micros={mappedMicros}
-                canRecalculate={isRecipeOwner}
+                canRecalculate={isRecipeOwner && hasMicros}
                 isRecalculating={isRecalculatingUsda}
                 onRecalculate={handleRecalculateUsda}
                 recalculateMessage={usdaFeedback}

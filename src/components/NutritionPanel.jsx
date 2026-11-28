@@ -203,59 +203,63 @@ const NutritionPanel = ({
                 )}
             </div>
 
-            <div className="micro-section-header">
-                <h4 className="micro-heading">Detailed Micronutrients</h4>
-                <span className="micro-serving-tag">Per serving</span>
-            </div>
+            {safeMicros.length > 0 && (
+                <>
+                    <div className="micro-section-header">
+                        <h4 className="micro-heading">Detailed Micronutrients</h4>
+                        <span className="micro-serving-tag">Per serving</span>
+                    </div>
 
-            <table className="micro-table">
-                <thead>
-                    <tr>
-                        <th className="micro-th-left">Nutrient</th>
-                        <th className="micro-th-right">Amount</th>
-                        <th className="micro-th-right">% DV</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {displayedMicros.map((micro) => {
-                        const dvValue = parseFloat(micro.daily_value_percentage) || 0;
-                        const barWidth = Math.min(100, Math.max(0, dvValue));
-                        const sourceNote = formatMicroSourceNote(micro.math_calculations);
-
-                        return (
-                            <tr key={micro.id || micro.nutrient_name}>
-                                <td className="micro-name-cell">
-                                    <span className="micro-name-title">{micro.nutrient_name}</span>
-                                    {sourceNote && (
-                                        <span className="micro-source-note">{sourceNote}</span>
-                                    )}
-                                </td>
-                                <td className="micro-num-cell">
-                                    {parseFloat(micro.amount)} {micro.unit}
-                                </td>
-                                <td className="micro-dv-cell">
-                                    <span className="micro-dv-value">{dvValue}%</span>
-                                    <div className="micro-dv-bar" aria-hidden="true">
-                                        <div
-                                            className="micro-dv-fill"
-                                            style={{ width: `${barWidth}%` }}
-                                        />
-                                    </div>
-                                </td>
+                    <table className="micro-table">
+                        <thead>
+                            <tr>
+                                <th className="micro-th-left">Nutrient</th>
+                                <th className="micro-th-right">Amount</th>
+                                <th className="micro-th-right">% DV</th>
                             </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody>
+                            {displayedMicros.map((micro) => {
+                                const dvValue = parseFloat(micro.daily_value_percentage) || 0;
+                                const barWidth = Math.min(100, Math.max(0, dvValue));
+                                const sourceNote = formatMicroSourceNote(micro.math_calculations);
 
-            {safeMicros.length > 5 && (
-                <button
-                    type="button"
-                    className="toggle-micros-btn no-print"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                >
-                    {isExpanded ? 'Collapse Micros ⬆️' : `View All ${safeMicros.length} Micros ⬇️`}
-                </button>
+                                return (
+                                    <tr key={micro.id || micro.nutrient_name}>
+                                        <td className="micro-name-cell">
+                                            <span className="micro-name-title">{micro.nutrient_name}</span>
+                                            {sourceNote && (
+                                                <span className="micro-source-note">{sourceNote}</span>
+                                            )}
+                                        </td>
+                                        <td className="micro-num-cell">
+                                            {parseFloat(micro.amount)} {micro.unit}
+                                        </td>
+                                        <td className="micro-dv-cell">
+                                            <span className="micro-dv-value">{dvValue}%</span>
+                                            <div className="micro-dv-bar" aria-hidden="true">
+                                                <div
+                                                    className="micro-dv-fill"
+                                                    style={{ width: `${barWidth}%` }}
+                                                />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+
+                    {safeMicros.length > 5 && (
+                        <button
+                            type="button"
+                            className="toggle-micros-btn no-print"
+                            onClick={() => setIsExpanded(!isExpanded)}
+                        >
+                            {isExpanded ? 'Collapse Micros ⬆️' : `View All ${safeMicros.length} Micros ⬇️`}
+                        </button>
+                    )}
+                </>
             )}
         </div>
     );

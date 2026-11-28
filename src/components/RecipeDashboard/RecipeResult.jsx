@@ -307,22 +307,26 @@ const RecipeResult = ({
       const notesMatch = recipeMarkdown.match(/##\s*Chef's?\s*Notes([\s\S]*?)(?=##|$)/i);
       let notes = notesMatch ? notesMatch[1].trim() : '';
 
-      const cleanDeepDive = stripDuplicateMicroLines(advancedMicros || '');
+      const hasUnlockedNutrition = !effectiveIsDraft || Boolean(advancedMicros) || usdaMicros.length > 0;
+
+      const cleanDeepDive = hasUnlockedNutrition ? stripDuplicateMicroLines(advancedMicros || '') : '';
       if (cleanDeepDive) {
           notes = notes ? `${notes}\n\n### Advanced Nutritional Analysis\n${cleanDeepDive}` : `### Advanced Nutritional Analysis\n${cleanDeepDive}`;
       }
 
       const fallbackMacros = extractMarkdownMacros(recipeMarkdown);
-      const activeMacros = usdaMacros || fallbackMacros;
+      const activeMacros = hasUnlockedNutrition ? (usdaMacros || fallbackMacros) : fallbackMacros;
       const calories = Math.round(Number(activeMacros.calories ?? fallbackMacros.calories ?? 0));
       const protein_g = Math.round(Number(activeMacros.protein_g ?? fallbackMacros.protein_g ?? 0) * 10) / 10;
       const carbs_g = Math.round(Number(activeMacros.carbs_g ?? fallbackMacros.carbs_g ?? 0) * 10) / 10;
       const fat_g = Math.round(Number(activeMacros.fat_g ?? fallbackMacros.fat_g ?? 0) * 10) / 10;
       const fiber_g = Math.round(Number(activeMacros.fiber_g ?? fallbackMacros.fiber_g ?? 0) * 10) / 10;
 
-      const parsedMicros = normalizeMicrosForPanel(
-        usdaMicros.length > 0 ? usdaMicros : parseMicrosFromDeepDive(advancedMicros || '')
-      );
+      const parsedMicros = hasUnlockedNutrition
+        ? normalizeMicrosForPanel(
+            usdaMicros.length > 0 ? usdaMicros : parseMicrosFromDeepDive(advancedMicros || '')
+          )
+        : [];
 
       try {
           let resolvedImageUrl = displayImageUrl || '';

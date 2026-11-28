@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import {
+    sendChatMessage,
+    generateRecipeImage,
+    DEFAULT_IMAGE_STYLE_OPTIONS,
+} from '../services/geminiApi';
+import {
+    getMicroCalculationInstructions,
+    parseMicrosFromDeepDive,
+    cleanRecipeYields,
+} from '../utils/promptBuilder';
+import { useAuth } from '../context/AuthContext';
+import ImageStyleOptions from '../components/RecipeDashboard/ImageStyleOptions';
 import styles from './EditRecipe.module.css';
+import './RecipeDetails.css';
 import { useToast } from '../context/ToastContext';
 import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
 
@@ -194,9 +207,17 @@ const EditRecipe = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { addToast } = useToast();
+    const { user, spendToken, promptPurchaseTokens } = useAuth();
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    const [hasUnlockedMicros, setHasUnlockedMicros] = useState(false);
+    const [isGeneratingAiImage, setIsGeneratingAiImage] = useState(false);
+    const [aiImagePaid, setAiImagePaid] = useState(false);
+    const [isUpgradingNutrition, setIsUpgradingNutrition] = useState(false);
+    const [isPublishingWorkshop, setIsPublishingWorkshop] = useState(false);
+    const [upgradeFeedback, setUpgradeFeedback] = useState(null);
+    const [imageStyleOptions, setImageStyleOptions] = useState({ ...DEFAULT_IMAGE_STYLE_OPTIONS });
     const [recipeForm, setRecipeForm] = useState({
         title: '',
         description: '',
@@ -225,6 +246,7 @@ const EditRecipe = () => {
                         ? Number(data.is_public) === 1
                         : Boolean(data.isPublic);
 
+                setHasUnlockedMicros(Array.isArray(data.micros) && data.micros.length > 0);
                 setRecipeForm({
                     title: data.title || '',
                     description: data.description || '',
@@ -290,6 +312,250 @@ const EditRecipe = () => {
         }
     };
 
+    const hasRealImage = Boolean(
+        recipeForm.imageUrl &&
+        !String(recipeForm.imageUrl).includes('default-veggie-vault-placeholder') &&
+        recipeForm.imageSource !== 'none'
+    );
+    const hasMicros = Boolean(
+        hasUnlockedMicros ||
+        String(recipeForm.notes || '').includes('Advanced Nutritional Analysis') ||
+        /\([0-9.]+%\s*DV\)/i.test(String(recipeForm.nutritionInfo || ''))
+    );
+    const canPublishMasterpiece = hasRealImage && hasMicros;
+
+    const runNutritionUpgradeRequest = async () => {
+        try {
+            return await api.upgradeRecipeNutrition(id, '', []);
+        } catch (usdaErr) {
+            console.warn('USDA nutrition unavailable during recipe upgrade, falling back to Emma Deep Dive:', usdaErr);
+            const ingredientsText = String(recipeForm.ingredients || '')
+                .split('\n')
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((line) => (line.startsWith('*') ? line : `* ${line}`))
+                .join('\n');
+            const instructionsText = String(recipeForm.instructions || '')
+                .split('\n')
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((line, idx) => `${idx + 1}. ${line}`)
+                .join('\n');
+            const recipeSummary = [
+                `# ${recipeForm.title || 'Whole Food Plant-Based Dish'}`,
+                recipeForm.description || '',
+                `Yields: ${cleanRecipeYields(recipeForm.yields) || '4 servings'}`,
+                '## Ingredients',
+                ingredientsText,
+                '## Instructions',
+                instructionsText,
+            ].filter(Boolean).join('\n\n');
+            const instructions = getMicroCalculationInstructions();
+            const mathResult = await sendChatMessage(
+                [{ role: 'user', parts: [{ text: `Here is the recipe I need you to deeply analyze:\n\n${recipeSummary}` }] }],
+                instructions
+            );
+            const parsedMicros = parseMicrosFromDeepDive(mathResult);
+            return await api.upgradeRecipeNutrition(id, mathResult, parsedMicros);
+        }
+    };
+
+    const handleWorkshopGenerateAiImage = async () => {
+        if (!aiImagePaid && Number(user?.generation_tokens ?? 0) < 0.5) {
+            await promptPurchaseTokens(0.5, 'Generating an AI Dish Photo');
+            return;
+        }
+
+        setIsGeneratingAiImage(true);
+        setUpgradeFeedback(null);
+        try {
+            if (!aiImagePaid) {
+                const tokenRes = await spendToken(0.5, 'Generating an AI Dish Photo');
+                if (tokenRes?.cancelled) return;
+                if (!tokenRes?.success) {
+                    addToast(tokenRes?.message || 'Unable to deduct 0.5 tokens.', 'error');
+                    return;
+                }
+                setAiImagePaid(true);
+            }
+
+            const base64Data = await generateRecipeImage(
+                recipeForm.title || 'Whole Food Plant-Based Dish',
+                imageStyleOptions
+            );
+            if (!base64Data) {
+                const retryMsg = "Emma's camera jammed! Click retry to try generating your AI photo again at no cost (0 tokens).";
+                setUpgradeFeedback(retryMsg);
+                addToast(retryMsg, 'error');
+                return;
+            }
+
+            const res = await api.publishWithPhoto(id, `data:image/jpeg;base64,${base64Data}`, 'ai');
+            if (res?.success) {
+                setAiImagePaid(false);
+                setRecipeForm((prev) => ({
+                    ...prev,
+                    imageUrl: res.imageUrl || prev.imageUrl,
+                    imageSource: 'ai',
+                    isDraft: res.isPublic ? false : prev.isDraft,
+                }));
+                setUpgradeFeedback(res.message || 'AI image attached to your recipe!');
+                addToast('AI dish photo generated!', 'success');
+            }
+        } catch (err) {
+            console.error('Failed to generate AI image:', err);
+            addToast(err?.message || 'Could not generate AI image.', 'error');
+        } finally {
+            setIsGeneratingAiImage(false);
+        }
+    };
+
+    const handleWorkshopPhotoUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+            setIsPublishingWorkshop(true);
+            setUpgradeFeedback(null);
+            try {
+                const res = await api.publishWithPhoto(id, reader.result, 'user');
+                if (res?.success) {
+                    setRecipeForm((prev) => ({
+                        ...prev,
+                        imageUrl: res.imageUrl || prev.imageUrl,
+                        imageSource: 'user',
+                        isDraft: res.isPublic ? false : prev.isDraft,
+                    }));
+                    setUpgradeFeedback(res.message || 'Dish photo uploaded!');
+                    addToast('Dish photo uploaded!', 'success');
+                }
+            } catch (err) {
+                console.error('Failed to publish photo:', err);
+                addToast(err?.message || 'Failed to upload dish photo.', 'error');
+            } finally {
+                setIsPublishingWorkshop(false);
+            }
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const handleWorkshopUpgradeNutrition = async () => {
+        if (Number(user?.generation_tokens ?? 0) < 0.5) {
+            await promptPurchaseTokens(0.5, 'Generating Masterpiece Nutritional Analysis');
+            return;
+        }
+
+        setIsUpgradingNutrition(true);
+        setUpgradeFeedback(null);
+        try {
+            const tokenRes = await spendToken(0.5, 'Generating Masterpiece Nutritional Analysis');
+            if (tokenRes?.cancelled) return;
+            if (!tokenRes?.success) {
+                addToast(tokenRes?.message || 'Unable to deduct 0.5 tokens.', 'error');
+                return;
+            }
+
+            const res = await runNutritionUpgradeRequest();
+            if (res?.success) {
+                setHasUnlockedMicros(true);
+                setRecipeForm((prev) => ({
+                    ...prev,
+                    notes: res.notes || prev.notes,
+                    nutritionInfo: formatNutritionForForm(res.macros, res.micros, prev.nutritionInfo),
+                    isDraft: res.isPublic ? false : prev.isDraft,
+                }));
+                setUpgradeFeedback(res.message || 'Masterpiece nutrition unlocked!');
+                addToast('Masterpiece nutrition unlocked!', 'success');
+            }
+        } catch (err) {
+            console.error('Failed to upgrade recipe nutrition:', err);
+            addToast(err?.message || 'Could not generate Masterpiece nutrition.', 'error');
+        } finally {
+            setIsUpgradingNutrition(false);
+        }
+    };
+
+    const handleWorkshopUpgradeFullMasterpiece = async () => {
+        if (isGeneratingAiImage || isUpgradingNutrition || isPublishingWorkshop) return;
+        if (Number(user?.generation_tokens ?? 0) < 1) {
+            await promptPurchaseTokens(1, 'Upgrading Recipe to a Full Masterpiece');
+            return;
+        }
+
+        const tokenRes = await spendToken(1, 'Upgrading Recipe to a Full Masterpiece');
+        if (tokenRes?.cancelled) return;
+        if (!tokenRes?.success) {
+            addToast(tokenRes?.message || 'Unable to deduct 1 token.', 'error');
+            return;
+        }
+
+        setIsGeneratingAiImage(true);
+        setIsUpgradingNutrition(true);
+        setUpgradeFeedback(null);
+        try {
+            const base64Data = await generateRecipeImage(
+                recipeForm.title || 'Whole Food Plant-Based Dish',
+                imageStyleOptions
+            );
+            let photoRes = null;
+            if (base64Data) {
+                photoRes = await api.publishWithPhoto(id, `data:image/jpeg;base64,${base64Data}`, 'ai');
+            } else {
+                setAiImagePaid(true);
+            }
+
+            const nutRes = await runNutritionUpgradeRequest();
+            if (nutRes?.success) {
+                setHasUnlockedMicros(true);
+            }
+
+            const nowPublic = Boolean(photoRes?.isPublic || nutRes?.isPublic);
+            setRecipeForm((prev) => ({
+                ...prev,
+                ...(photoRes?.imageUrl ? { imageUrl: photoRes.imageUrl, imageSource: 'ai' } : {}),
+                ...(nutRes?.success
+                    ? {
+                          notes: nutRes.notes || prev.notes,
+                          nutritionInfo: formatNutritionForForm(nutRes.macros, nutRes.micros, prev.nutritionInfo),
+                      }
+                    : {}),
+                isDraft: nowPublic ? false : prev.isDraft,
+            }));
+
+            const msg = base64Data
+                ? 'Smashing! Your draft has been upgraded to a published Masterpiece with AI photo and full nutritional analysis!'
+                : "Masterpiece nutrition unlocked! Emma's camera jammed on the photo—click Retry AI Image (Free — 0 Tokens) to finish publishing.";
+            setUpgradeFeedback(msg);
+            addToast(msg, base64Data ? 'success' : 'error');
+        } catch (err) {
+            console.error('Failed to upgrade draft to full Masterpiece:', err);
+            addToast(err?.message || 'Could not complete full Masterpiece upgrade.', 'error');
+        } finally {
+            setIsGeneratingAiImage(false);
+            setIsUpgradingNutrition(false);
+        }
+    };
+
+    const handleWorkshopPublishMasterpiece = async () => {
+        if (!canPublishMasterpiece) return;
+        setIsPublishingWorkshop(true);
+        setUpgradeFeedback(null);
+        try {
+            const res = await api.publishDraft(id);
+            if (res?.success) {
+                setRecipeForm((prev) => ({ ...prev, isDraft: false }));
+                setUpgradeFeedback(res.message || 'Your recipe is now a published Masterpiece!');
+                addToast('Published Masterpiece to feed!', 'success');
+            }
+        } catch (err) {
+            console.error('Failed to publish draft:', err);
+            addToast(err?.message || 'Could not publish recipe.', 'error');
+        } finally {
+            setIsPublishingWorkshop(false);
+        }
+    };
+
     const handleUpdateSubmit = async (e) => {
         e.preventDefault();
         setIsSaving(true);
@@ -344,6 +610,114 @@ const EditRecipe = () => {
 
             <main className={styles.adminContentArea}>
                 <section className={styles.addRecipeSection}>
+                    {(recipeForm.isDraft || !hasRealImage || !hasMicros) && (
+                        <div className="draft-workshop-card" style={{ marginBottom: '1.75rem' }}>
+                            <div className="draft-workshop-header">
+                                <div>
+                                    <h3>✨ Draft-to-Masterpiece Workshop</h3>
+                                    <p>
+                                        {recipeForm.isDraft
+                                            ? 'Both a dish photo (AI-generated or uploaded) and full Masterpiece nutritional details are required to publish this draft to the community feed.'
+                                            : 'Your recipe is published! You can still enhance any remaining Masterpiece details below.'}
+                                    </p>
+                                </div>
+                                <span className={`workshop-status-pill ${recipeForm.isDraft ? 'draft' : 'published'}`}>
+                                    {recipeForm.isDraft ? '🔒 Private Draft' : '🌟 Published Masterpiece'}
+                                </span>
+                            </div>
+
+                            <div className="workshop-checklist">
+                                <span className={`workshop-check ${hasRealImage ? 'done' : 'pending'}`}>
+                                    <strong>Dish Image:</strong>{' '}
+                                    {hasRealImage
+                                        ? `✅ Added (${recipeForm.imageSource === 'ai' ? 'AI Generated' : 'Uploaded'})`
+                                        : 'Pending'}
+                                </span>
+                                <span className={`workshop-check ${hasMicros ? 'done' : 'pending'}`}>
+                                    <strong>Masterpiece Nutrition:</strong> {hasMicros ? '✅ Unlocked' : 'Pending'}
+                                </span>
+                            </div>
+
+                            {upgradeFeedback && (
+                                <div className="workshop-feedback">
+                                    {upgradeFeedback}
+                                </div>
+                            )}
+
+                            <div className="workshop-style-section">
+                                <ImageStyleOptions
+                                    value={imageStyleOptions}
+                                    onChange={setImageStyleOptions}
+                                    disabled={isGeneratingAiImage || isPublishingWorkshop || isUpgradingNutrition}
+                                    compact
+                                />
+                            </div>
+
+                            <div className="workshop-actions">
+                                {!hasRealImage && !hasMicros && !aiImagePaid && (
+                                    <button
+                                        type="button"
+                                        onClick={handleWorkshopUpgradeFullMasterpiece}
+                                        disabled={isGeneratingAiImage || isPublishingWorkshop || isUpgradingNutrition}
+                                        className="workshop-btn masterpiece-all-btn"
+                                        title="Auto-generate both an AI Dish Photo and full Masterpiece Nutritional Analysis (1 Token)"
+                                    >
+                                        {(isGeneratingAiImage && isUpgradingNutrition)
+                                            ? '✨ Upgrading to Masterpiece...'
+                                            : '✨ Upgrade to Masterpiece (1 Token)'}
+                                    </button>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={handleWorkshopGenerateAiImage}
+                                    disabled={isGeneratingAiImage || isPublishingWorkshop || isUpgradingNutrition}
+                                    className="workshop-btn ai-image-btn"
+                                >
+                                    {isGeneratingAiImage
+                                        ? '🎨 Painting AI Dish...'
+                                        : (aiImagePaid ? '🔄 Retry AI Image (Free — 0 Tokens)' : '🎨 Generate AI Image (0.5 Tokens)')}
+                                </button>
+
+                                <label className={`workshop-btn upload-photo-btn ${(isPublishingWorkshop || isGeneratingAiImage) ? 'disabled' : ''}`}>
+                                    {isPublishingWorkshop ? '📤 Uploading...' : '📸 Upload Own Photo (Free)'}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleWorkshopPhotoUpload}
+                                        disabled={isPublishingWorkshop || isGeneratingAiImage || isUpgradingNutrition}
+                                        hidden
+                                    />
+                                </label>
+
+                                {!hasMicros && (
+                                    <button
+                                        type="button"
+                                        onClick={handleWorkshopUpgradeNutrition}
+                                        disabled={isUpgradingNutrition || isGeneratingAiImage || isPublishingWorkshop}
+                                        className="workshop-btn nutrition-btn"
+                                    >
+                                        {isUpgradingNutrition
+                                            ? '🧮 Crunching Micros...'
+                                            : '🔬 Generate Masterpiece Nutrition (0.5 Tokens)'}
+                                    </button>
+                                )}
+
+                                {recipeForm.isDraft && (
+                                    <button
+                                        type="button"
+                                        onClick={handleWorkshopPublishMasterpiece}
+                                        disabled={!canPublishMasterpiece || isPublishingWorkshop || isGeneratingAiImage || isUpgradingNutrition}
+                                        className="workshop-btn publish-btn"
+                                        title={!canPublishMasterpiece ? 'Add a photo and generate Masterpiece nutrition first' : 'Publish to the public Masterpiece feed'}
+                                    >
+                                        {isPublishingWorkshop ? '🚀 Publishing...' : '🚀 Publish Masterpiece to Feed'}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
                     <form onSubmit={handleUpdateSubmit} className={styles.adminForm}>
                         <div className={styles.statusToggleBar}>
                             <span className={styles.statusLabel}>Current Status:</span>

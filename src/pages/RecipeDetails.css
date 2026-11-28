@@ -763,6 +763,15 @@
   background-color: #1b5e20;
 }
 
+.workshop-btn.masterpiece-all-btn {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+}
+
+.workshop-btn.masterpiece-all-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+}
+
 .workshop-style-section {
   margin-bottom: 0.9rem;
 }
