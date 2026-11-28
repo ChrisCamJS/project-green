@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { resolveStoryAssetUrl } from '../utils/storyUtils';
 import './StoryEditorModal.css';
 
@@ -74,7 +75,27 @@ const hydrateEditorHtmlImages = (html = '') => {
   );
 };
 
+const sanitizePastedHtmlForEditor = (rawHtml = '') => {
+  if (typeof DOMParser === 'undefined') {
+    return String(rawHtml || '').replace(/<script[\s\S]*?<\/script>/gi, '');
+  }
+  const doc = new DOMParser().parseFromString(String(rawHtml || ''), 'text/html');
+  doc.querySelectorAll('script, style, object, embed, form, input, button, textarea, select').forEach((el) => {
+    el.remove();
+  });
+  doc.querySelectorAll('*').forEach((el) => {
+    Array.from(el.attributes).forEach((attr) => {
+      if (/^on/i.test(attr.name) || (/^(href|src)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return hydrateEditorHtmlImages(doc.body.innerHTML);
+};
+
 const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
+  const { user } = useAuth();
+  const isAdmin = Boolean(user && (Number(user.is_admin) === 1 || user.is_admin === true));
   const isEditing = Boolean(initialStory?.id);
   const defaultBodyHtml = hydrateEditorHtmlImages(
     initialStory?.contentHtml ||
@@ -96,6 +117,7 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
   const [linkUrlDraft, setLinkUrlDraft] = useState('https://');
   const [showYoutubeInput, setShowYoutubeInput] = useState(false);
   const [youtubeUrlDraft, setYoutubeUrlDraft] = useState('');
+  const [isHtmlSourceMode, setIsHtmlSourceMode] = useState(false);
 
   const editorRef = useRef(null);
   const savedRangeRef = useRef(null);
@@ -108,6 +130,13 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
       initializedRef.current = true;
     }
   }, [defaultBodyHtml]);
+
+  // Re-sync contentEditable innerHTML when returning from HTML Source mode
+  useEffect(() => {
+    if (!isHtmlSourceMode && editorRef.current && initializedRef.current) {
+      editorRef.current.innerHTML = hydrateEditorHtmlImages(htmlContent);
+    }
+  }, [isHtmlSourceMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Close on Escape
   useEffect(() => {
@@ -276,18 +305,52 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
   };
 
   const handleAutoExcerpt = () => {
-    const currentHtml = editorRef.current ? editorRef.current.innerHTML : htmlContent;
+    const currentHtml = !isHtmlSourceMode && editorRef.current ? editorRef.current.innerHTML : htmlContent;
     const generated = generateExcerptFromHtml(currentHtml);
     if (generated) {
       setExcerpt(generated);
     }
   };
 
+  const handleToggleHtmlSourceMode = () => {
+    if (!isAdmin) return;
+    if (!isHtmlSourceMode) {
+      if (editorRef.current) {
+        setHtmlContent(editorRef.current.innerHTML);
+      }
+      setShowLinkInput(false);
+      setShowYoutubeInput(false);
+      setIsHtmlSourceMode(true);
+    } else {
+      setIsHtmlSourceMode(false);
+    }
+  };
+
+  const handleEditorPaste = (e) => {
+    if (!isAdmin) return;
+    const plainPaste = e.clipboardData?.getData('text/plain') || '';
+    const looksLikeHtml = /<\/?(?:p|h[1-6]|div|section|article|ul|ol|li|blockquote|strong|b|em|i|u|a|img|figure|figcaption|br|hr|table|thead|tbody|tr|td|th|iframe|span)\b[^>]*>/i.test(
+      plainPaste
+    );
+    if (!looksLikeHtml) return;
+
+    e.preventDefault();
+    const safeHtml = sanitizePastedHtmlForEditor(plainPaste);
+    try {
+      document.execCommand('insertHTML', false, safeHtml);
+    } catch {
+      if (editorRef.current) {
+        editorRef.current.innerHTML += safeHtml;
+      }
+    }
+    syncEditorState();
+  };
+
   const handleSubmit = async (targetStatus = 'published') => {
     if (isSubmitting || isUploadingCover || isUploadingInline) return;
     setError(null);
 
-    const currentHtml = editorRef.current ? editorRef.current.innerHTML : htmlContent;
+    const currentHtml = !isHtmlSourceMode && editorRef.current ? editorRef.current.innerHTML : htmlContent;
     const plainText = stripHtmlToText(currentHtml);
     const trimmedTitle = title.trim();
 
@@ -595,10 +658,25 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
                     setShowLinkInput(false);
                     setShowYoutubeInput((prev) => !prev);
                   }}
+                  disabled={isHtmlSourceMode}
                   title="Embed a YouTube video"
                 >
                   ▶️ YouTube
                 </button>
+
+                {isAdmin && (
+                  <>
+                    <span className="story-tool-divider" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className={`story-tool-btn story-tool-html-btn ${isHtmlSourceMode ? 'active' : ''}`}
+                      onClick={handleToggleHtmlSourceMode}
+                      title={isHtmlSourceMode ? 'Switch back to Visual Rich-Text Editor' : 'Switch to Raw HTML Mode (or paste HTML directly in editor)'}
+                    >
+                      {isHtmlSourceMode ? '👁️ Visual' : '</> HTML'}
+                    </button>
+                  </>
+                )}
               </div>
 
               {showLinkInput && (
@@ -663,17 +741,29 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
                 </div>
               )}
 
-              <div
-                ref={editorRef}
-                className="story-richtext-canvas"
-                contentEditable={!isSubmitting}
-                suppressContentEditableWarning
-                onInput={syncEditorState}
-                onKeyUp={saveSelection}
-                onMouseUp={saveSelection}
-                onBlur={saveSelection}
-                aria-label="Story rich text body"
-              />
+              {isAdmin && isHtmlSourceMode ? (
+                <textarea
+                  className="story-html-source-textarea"
+                  value={htmlContent}
+                  onChange={(e) => setHtmlContent(e.target.value)}
+                  disabled={isSubmitting}
+                  placeholder="<h2>Heading</h2>\n<p>Paste or write raw HTML here...</p>"
+                  aria-label="Story raw HTML source"
+                />
+              ) : (
+                <div
+                  ref={editorRef}
+                  className="story-richtext-canvas"
+                  contentEditable={!isSubmitting}
+                  suppressContentEditableWarning
+                  onInput={syncEditorState}
+                  onPaste={handleEditorPaste}
+                  onKeyUp={saveSelection}
+                  onMouseUp={saveSelection}
+                  onBlur={saveSelection}
+                  aria-label="Story rich text body"
+                />
+              )}
             </div>
           </div>
 

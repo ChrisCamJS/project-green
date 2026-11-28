@@ -193,6 +193,14 @@ export const api = {
         return fetchWrapper('/logout', { method: 'POST' });
     },
 
+    getPushPublicKey: () => fetchWrapper('/notifications/push-key', { method: 'GET' }),
+    subscribePush: (subscription) =>
+        fetchWrapper('/notifications/push-subscribe', { method: 'POST', body: JSON.stringify(subscription) }),
+    unsubscribePush: (endpoint = '') =>
+        fetchWrapper('/notifications/push-unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) }),
+    sendTestPush: () =>
+        fetchWrapper('/notifications/push-test', { method: 'POST', body: '{}' }),
+
     deductToken: (cost = 1) => {
         return fetchWrapper('/users/deduct-token', { 
             method: 'POST',

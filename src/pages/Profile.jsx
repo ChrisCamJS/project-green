@@ -12,6 +12,12 @@ import RecipeFilterToolbar from '../components/RecipeFilterToolbar';
 import { filterRecipesList } from '../utils/recipeFilterUtils';
 import { SITE_URL, cleanSeoText } from '../utils/seoUtils';
 import { navigateToLogin } from '../utils/authRedirect';
+import {
+  isPushSupported,
+  getPushStatus,
+  enablePushNotifications,
+  disablePushNotifications,
+} from '../utils/devicePermissions';
 import './Profile.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -143,6 +149,63 @@ export default function Profile() {
   });
   const [savingEmail, setSavingEmail] = useState(false);
   const [emailFeedback, setEmailFeedback] = useState({ type: '', text: '' });
+
+  // Push notifications state
+  const [pushStatus, setPushStatus] = useState({ supported: false, permission: 'default', subscribed: false });
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushFeedback, setPushFeedback] = useState({ type: '', text: '' });
+
+  const loadDeviceSecurityState = useCallback(async () => {
+    if (isPushSupported()) {
+      const status = await getPushStatus();
+      setPushStatus(status);
+    } else {
+      setPushStatus({ supported: false, permission: 'unsupported', subscribed: false });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'security') {
+      loadDeviceSecurityState();
+    }
+  }, [activeTab, loadDeviceSecurityState]);
+
+  const handleTogglePush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    setPushFeedback({ type: '', text: '' });
+    try {
+      if (pushStatus.subscribed) {
+        const res = await disablePushNotifications();
+        setPushFeedback({ type: 'success', text: res?.message || 'Push notifications disabled.' });
+      } else {
+        const res = await enablePushNotifications();
+        setPushFeedback({ type: 'success', text: res?.message || 'Push notifications enabled on this device!' });
+      }
+      await loadDeviceSecurityState();
+    } catch (err) {
+      setPushFeedback({ type: 'error', text: err?.message || 'Could not update push notification settings.' });
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleSendTestPush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    setPushFeedback({ type: '', text: '' });
+    try {
+      const res = await api.sendTestPush();
+      setPushFeedback({
+        type: res?.success ? 'success' : 'error',
+        text: res?.message || 'Test notification dispatched.',
+      });
+    } catch (err) {
+      setPushFeedback({ type: 'error', text: err?.message || 'Failed to send test notification.' });
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   // Password change form state
   const [passwordForm, setPasswordForm] = useState({
@@ -1196,6 +1259,66 @@ export default function Profile() {
                 {savingPassword ? 'Updating Password...' : '🔑 Update Password'}
               </button>
             </form>
+          </section>
+
+          <section className="profile-panel-card">
+            <h2>🔔 Push Notifications</h2>
+            <p className="profile-panel-subtitle">
+              Get notified on your phone when someone comments on your recipe, creates a variant, or you unlock an achievement.
+            </p>
+
+            {pushFeedback.text && (
+              <div className={`profile-alert ${pushFeedback.type}`}>
+                {pushFeedback.text}
+              </div>
+            )}
+
+            {!pushStatus.supported ? (
+              <p className="profile-panel-subtitle" style={{ marginBottom: 0 }}>
+                Push notifications require the installed PWA on iPhone/iPad (Share → Add to Home Screen) or a modern mobile/desktop browser over HTTPS.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <div style={{ fontSize: '0.9rem', color: '#334155' }}>
+                  <strong>Status:</strong>{' '}
+                  {pushStatus.subscribed
+                    ? '✅ Enabled on this device'
+                    : pushStatus.permission === 'denied'
+                      ? '🚫 Blocked in browser/device settings'
+                      : '⚪ Not enabled on this device'}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+                  <button
+                    type="button"
+                    onClick={handleTogglePush}
+                    disabled={pushBusy}
+                    className="profile-save-btn"
+                  >
+                    {pushBusy
+                      ? 'Updating...'
+                      : (pushStatus.subscribed ? '🔕 Disable Push Notifications' : '🔔 Enable Push Notifications')}
+                  </button>
+                  {pushStatus.subscribed && (
+                    <button
+                      type="button"
+                      onClick={handleSendTestPush}
+                      disabled={pushBusy}
+                      style={{
+                        padding: '0.65rem 1rem',
+                        borderRadius: '8px',
+                        border: '1px solid #cbd5e1',
+                        background: '#ffffff',
+                        color: '#1e293b',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      📨 Send Test Notification
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
         </div>
       )}

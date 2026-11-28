@@ -373,6 +373,34 @@
   outline: none;
 }
 
+.story-tool-html-btn {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.story-tool-html-btn.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.story-html-source-textarea {
+  width: 100%;
+  min-height: 240px;
+  max-height: 380px;
+  padding: 1rem 1.15rem;
+  border: none;
+  outline: none;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #0f172a;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+
 .story-richtext-canvas h2 {
   font-size: 1.4rem;
   font-weight: 800;

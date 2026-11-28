@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First with cache fallback only for manifest, icons, and Vite /assets/
+    // Network-First with cache fallback only for manifest, icons, and Vite /assets/
   if (SHELL_ASSETS.includes(url.pathname) || url.pathname.startsWith('/assets/')) {
     event.respondWith(
       fetch(request)
@@ -71,4 +71,56 @@ self.addEventListener('fetch', (event) => {
         .catch(() => caches.match(request))
     );
   }
+});
+
+// Web Push notification receiver
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'The Veggie Vault 🌱',
+    body: 'You have a new update in the Vault.',
+    url: '/',
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
+  };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') {
+        payload = { ...payload, ...parsed };
+      }
+    } catch {
+      const txt = event.data.text();
+      if (txt) payload.body = txt;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon || '/pwa-192x192.png',
+      badge: payload.badge || '/pwa-192x192.png',
+      data: { url: payload.url || '/' },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetPath = event.notification?.data?.url || '/';
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.navigate(targetUrl).catch(() => null);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return null;
+    })
+  );
 });
