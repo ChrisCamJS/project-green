@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
 import NotificationBell from './NotificationBell';
+import BetaFeedbackModal from './BetaFeedbackModal';
 import './Header.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
@@ -46,6 +48,8 @@ const Header = () => {
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
     const [isStandalone, setIsStandalone] = useState(checkStandaloneMode);
     const [avatarFailed, setAvatarFailed] = useState(false);
+    const [betaTrackerEnabled, setBetaTrackerEnabled] = useState(false);
+    const [isBetaModalOpen, setIsBetaModalOpen] = useState(false);
 
     const navRef = useRef(null);
     const hamburgerRef = useRef(null);
@@ -116,6 +120,29 @@ const Header = () => {
             document.removeEventListener('keydown', handleKeyDown);
         };
     }, [isAccountMenuOpen]);
+
+    // Track Beta Feedback Tracker visibility setting
+    useEffect(() => {
+        let active = true;
+        api.getBetaFeedbackStatus()
+            .then((res) => {
+                if (active && typeof res?.beta_tracker_enabled === 'boolean') {
+                    setBetaTrackerEnabled(res.beta_tracker_enabled);
+                }
+            })
+            .catch(() => {});
+
+        const onToggle = (e) => {
+            if (typeof e?.detail?.enabled === 'boolean') {
+                setBetaTrackerEnabled(e.detail.enabled);
+            }
+        };
+        window.addEventListener('veggie-vault:beta-tracker-toggled', onToggle);
+        return () => {
+            active = false;
+            window.removeEventListener('veggie-vault:beta-tracker-toggled', onToggle);
+        };
+    }, []);
 
     // Track standalone PWA mode
     useEffect(() => {
@@ -243,6 +270,19 @@ const Header = () => {
 
                 {/* ZONE 3 (Right, Desktop): Utility & Account Cluster */}
                 <div className="desktop-utility-group">
+                    {betaTrackerEnabled && (
+                        <button
+                            type="button"
+                            className="beta-feedback-header-btn"
+                            onClick={() => {
+                                closeAllMenus();
+                                setIsBetaModalOpen(true);
+                            }}
+                            title="Report a bug or share beta feedback (with screenshots)"
+                        >
+                            🐛 Beta
+                        </button>
+                    )}
                     {user ? (
                         <>
                             {isPremium && (
@@ -384,6 +424,20 @@ const Header = () => {
 
                 {/* Mobile Top-Right Controls (<= 960px) */}
                 <div className="mobile-controls">
+                    {betaTrackerEnabled && (
+                        <button
+                            type="button"
+                            className="beta-feedback-header-btn mobile-beta-btn"
+                            onClick={() => {
+                                closeAllMenus();
+                                setIsBetaModalOpen(true);
+                            }}
+                            title="Beta Feedback"
+                            aria-label="Send Beta Feedback"
+                        >
+                            🐛
+                        </button>
+                    )}
                     {!isStandalone && (
                         <button
                             type="button"
@@ -579,6 +633,19 @@ const Header = () => {
                     )}
                 </div>
 
+                {betaTrackerEnabled && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            closeAllMenus();
+                            setIsBetaModalOpen(true);
+                        }}
+                        className="beta-feedback-header-btn mobile-drawer-beta-btn"
+                    >
+                        🐛 Beta Feedback &amp; Bug Tracker
+                    </button>
+                )}
+
                 {!isStandalone && (
                     <button
                         type="button"
@@ -592,6 +659,10 @@ const Header = () => {
                     </button>
                 )}
             </nav>
+            <BetaFeedbackModal
+                isOpen={isBetaModalOpen}
+                onClose={() => setIsBetaModalOpen(false)}
+            />
         </header>
     );
 };

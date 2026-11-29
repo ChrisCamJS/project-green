@@ -9,6 +9,7 @@ import AdminUsagePanel from '../components/AdminUsagePanel';
 import VariantBadge from '../components/VariantBadge';
 import StoryEditorModal from '../components/StoryEditorModal';
 import SocialStudio from '../components/SocialStudio';
+import AdminBetaTrackerPanel from '../components/AdminBetaTrackerPanel';
 import { formatStoryDate } from '../utils/storyUtils';
 import { cleanRecipeYields } from '../utils/promptBuilder';
 import { RecipeViewControls, EndlessScrollSentinel } from '../components/RecipeViewControls';
@@ -599,6 +600,12 @@ const AdminDashboard = () => {
             onClick={() => setActiveTab('social')}
           >
             📣 Social Studio
+          </button>
+          <button 
+            className={activeTab === 'beta' ? styles.active : ''} 
+            onClick={() => setActiveTab('beta')}
+          >
+            🐛 Beta Tracker
           </button>
           <button 
             className={activeTab === 'add' ? styles.active : ''} 
@@ -1335,6 +1342,10 @@ const AdminDashboard = () => {
               }}
             />
           </section>
+        )}
+        {/* TAB 8: BETA TRACKER */}
+        {activeTab === 'beta' && (
+          <AdminBetaTrackerPanel addToast={addToast} />
         )}
       </main>
 

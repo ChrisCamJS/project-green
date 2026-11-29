@@ -340,6 +340,36 @@
   transform: translateY(-1px);
 }
 
+.beta-feedback-header-btn {
+  cursor: pointer;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #fcd34d;
+  border-radius: 9999px;
+  padding: 0.34rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.beta-feedback-header-btn:hover {
+  background-color: #fde68a;
+  transform: translateY(-1px);
+}
+
+.beta-feedback-header-btn.mobile-beta-btn {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.9rem;
+}
+
+.beta-feedback-header-btn.mobile-drawer-beta-btn {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  text-align: center;
+}
+
 /* --- 4. Mobile Controls & Drawer (<= 960px) --- */
 .mobile-controls {
   display: none;

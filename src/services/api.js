@@ -704,5 +704,40 @@ export const api = {
             method: 'POST',
             body: JSON.stringify({ url }),
         });
+    },
+
+    getBetaFeedbackStatus: () => {
+        return fetchWrapper('/beta-feedback/status');
+    },
+
+    submitBetaFeedback: (payload) => {
+        return fetchWrapper('/beta-feedback', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    },
+
+    getAdminBetaFeedback: () => {
+        return fetchWrapper('/admin/beta-feedback');
+    },
+
+    toggleBetaTracker: (enabled) => {
+        return fetchWrapper('/admin/beta-feedback/toggle', {
+            method: 'POST',
+            body: JSON.stringify({ enabled: Boolean(enabled) }),
+        });
+    },
+
+    updateBetaFeedbackItem: (payload) => {
+        return fetchWrapper('/admin/beta-feedback', {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        });
+    },
+
+    deleteBetaFeedbackItem: (id) => {
+        return fetchWrapper(`/admin/beta-feedback?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+        });
     }
 };

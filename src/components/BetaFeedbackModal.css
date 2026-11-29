@@ -1,0 +1,204 @@
+.beta-feedback-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.beta-feedback-dialog {
+    width: min(560px, 100%);
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.beta-feedback-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #f0fdf4, #ecfeff);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.beta-feedback-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.beta-feedback-header p {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.beta-feedback-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 1.05rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.beta-feedback-form {
+    padding: 1.15rem 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.beta-feedback-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.beta-feedback-field label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.beta-feedback-field input,
+.beta-feedback-field select,
+.beta-feedback-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 0.92rem;
+    font-family: inherit;
+    color: #0f172a;
+}
+
+.beta-feedback-field textarea {
+    resize: vertical;
+    min-height: 92px;
+}
+
+.beta-feedback-dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 0.85rem;
+    background: #f8fafc;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.beta-feedback-dropzone:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.beta-feedback-dropzone-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.beta-feedback-dropzone-sub {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-top: 0.2rem;
+}
+
+.beta-feedback-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.beta-feedback-thumb {
+    position: relative;
+    width: 88px;
+    height: 66px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+}
+
+.beta-feedback-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.beta-feedback-thumb-del {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.beta-feedback-context-pill {
+    font-size: 0.76rem;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 0.4rem 0.65rem;
+    border-radius: 8px;
+    word-break: break-all;
+}
+
+.beta-feedback-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    padding-top: 0.25rem;
+}
+
+.beta-feedback-cancel {
+    padding: 0.58rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.beta-feedback-submit {
+    padding: 0.58rem 1.15rem;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.beta-feedback-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}

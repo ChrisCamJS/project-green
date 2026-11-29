@@ -130,11 +130,9 @@ const RecipeForm = ({
     }
   };
 
-  const handleFileChange = (e) => processSelectedFile(e.target.files?.[0], e.target, { openReferenceDrawer: true });
-
   const handleMobilePaperclipFileChange = (e) =>
     processSelectedFile(e.target.files?.[0], e.target, {
-      openReferenceDrawer: typeof window !== 'undefined' && window.innerWidth > 640,
+      openReferenceDrawer: false,
     });
 
   const handleOpenGoogleDriveModal = (openDrawer = false) => {
@@ -426,138 +424,6 @@ const RecipeForm = ({
           {getButtonText()}
         </button>
       )}
-
-      {/* Reference Document / Base Recipe Section */}
-      <div className={`reference-section ${showReferenceBox ? 'open' : ''}`} style={{ marginTop: '0.85rem' }}>
-        <div className="reference-toggle-row">
-          <button
-            type="button"
-            className={`reference-toggle-btn ${hasReference ? 'has-ref' : ''}`}
-            onClick={() => setShowReferenceBox((prev) => !prev)}
-            disabled={isLoading}
-            aria-expanded={showReferenceBox}
-          >
-            <span>📎 Attach or Paste a Reference Recipe / Document (Optional)</span>
-            <span className="reference-toggle-arrow" aria-hidden="true">
-              {showReferenceBox ? '▲' : '▼'}
-            </span>
-          </button>
-
-          {hasReference && (
-            <div className="reference-summary-pills">
-              {uploadedDoc && (
-                <span className="reference-summary-pill">📄 {uploadedDoc.fileName}</span>
-              )}
-              {pastedWordCount > 0 && (
-                <span className="reference-summary-pill">
-                  📋 {pastedWordCount} {pastedWordCount === 1 ? 'word' : 'words'} pasted
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`collapsible-drawer-shell ${showReferenceBox ? 'is-open' : ''}`}
-          aria-hidden={!showReferenceBox}
-        >
-          <div className="collapsible-drawer-inner">
-            <div className="reference-drawer">
-            <p className="reference-help-text">
-              Upload an existing recipe file or paste your base recipe/notes below. Emma will use it as the foundation and adapt it to your prompt and dietary preferences.
-            </p>
-
-            <div className="reference-upload-row">
-              <label className={`reference-upload-btn ${(isLoading || isParsingFile) ? 'disabled' : ''}`}>
-                <span>
-                  {isParsingFile
-                    ? '⏳ Reading Document...'
-                    : '📄 Upload Document (.txt, .md, .docx, .pdf, .csv, .json, or image)'}
-                </span>
-                <input
-                  type="file"
-                  accept={ACCEPTED_REFERENCE_EXTENSIONS}
-                  onChange={handleFileChange}
-                  disabled={isLoading || isParsingFile}
-                  hidden
-                />
-              </label>
-
-              <button
-                type="button"
-                className="reference-gdrive-btn"
-                onClick={() => handleOpenGoogleDriveModal(true)}
-                disabled={isLoading || isParsingFile || isFetchingGoogleDrive}
-              >
-                <svg className="gdrive-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#0066DA" d="M8.6 3.5L2.1 14.8l3.2 5.7 6.5-11.3z" />
-                  <path fill="#00AC47" d="M15.4 3.5H8.6l6.5 11.3h6.8z" />
-                  <path fill="#EA4335" d="M15.1 14.8H8.6l-3.3 5.7h13.4l3.2-5.7z" />
-                </svg>
-                <span>Share from Google Drive</span>
-              </button>
-
-              {uploadedDoc && (
-                <div className="reference-file-chip">
-                  <span className="reference-chip-name">
-                    📄 {uploadedDoc.fileName} ({formatFileSize(uploadedDoc.fileSize)})
-                  </span>
-                  <span className="reference-chip-kind">
-                    {uploadedDoc.kind === 'inlineData' ? 'Multimodal File' : 'Text Extracted'}
-                  </span>
-                  <button
-                    type="button"
-                    className="reference-remove-btn"
-                    onClick={() => {
-                      setUploadedDoc(null);
-                      setFileError(null);
-                    }}
-                    disabled={isLoading}
-                    aria-label="Remove uploaded document"
-                  >
-                    ✕
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {fileError && (
-              <div className="reference-error-msg" role="alert">
-                {fileError}
-              </div>
-            )}
-
-            <div className="reference-paste-group">
-              <div className="reference-paste-header">
-                <label htmlFor="reference-paste-area">
-                  📋 Or paste a base recipe / ingredient list / notes here
-                </label>
-                {pastedReference && (
-                  <button
-                    type="button"
-                    className="reference-clear-paste-btn"
-                    onClick={() => setPastedReference('')}
-                    disabled={isLoading}
-                  >
-                    Clear Text
-                  </button>
-                )}
-              </div>
-              <textarea
-                ref={referencePasteRef}
-                id="reference-paste-area"
-                className="reference-paste-textarea"
-                rows="4"
-                value={pastedReference}
-                onChange={(e) => setPastedReference(e.target.value)}
-                placeholder="Paste ingredients, steps, blog notes, or a non-vegan recipe here for Emma to transform..."
-                disabled={isLoading}
-              />
-            </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </form>
 
     {showMobileContextPrompt && uploadedDoc && (

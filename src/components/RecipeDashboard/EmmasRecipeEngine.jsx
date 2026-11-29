@@ -836,15 +836,24 @@ const EmmasRecipeEngine = () => {
             {chatHistory.length === 0 && (
                 <>
                     <div className="mode-selector-container">
-                        <label className={`mode-label ${engineMode === 'full' ? 'active' : ''}`}>
+                        <label
+                            className={`mode-label ${engineMode === 'full' ? 'active' : ''}`}
+                            data-tooltip="Generates a complete recipe with custom AI dish photography, full micronutrient breakdown, and Emma's Deep Dive."
+                        >
                             <input type="radio" name="engineMode" value="full" checked={engineMode === 'full'} onChange={(e) => handleModeChange(e.target.value)} />
                             📸 Create Masterpiece (1 Token)
                         </label>
-                        <label className={`mode-label ${engineMode === 'draft' ? 'active' : ''}`}>
+                        <label
+                            className={`mode-label ${engineMode === 'draft' ? 'active' : ''}`}
+                            data-tooltip="Quickly generates a plant-based recipe with ingredients, instructions, and macros (no AI photo or deep dive)."
+                        >
                             <input type="radio" name="engineMode" value="draft" checked={engineMode === 'draft'} onChange={(e) => handleModeChange(e.target.value)} />
                             📝 Create Recipe
                         </label>
-                        <label className={`mode-label ${engineMode === 'chat' ? 'active' : ''}`}>
+                        <label
+                            className={`mode-label ${engineMode === 'chat' ? 'active' : ''}`}
+                            data-tooltip="Free-form cooking, nutrition, and recipe Q&A with Emma — includes optional Live Audio chat."
+                        >
                             <input type="radio" name="engineMode" value="chat" checked={engineMode === 'chat'} onChange={(e) => handleModeChange(e.target.value)} />
                             💬 Chat /w Emma
                         </label>
