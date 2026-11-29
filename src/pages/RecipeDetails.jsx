@@ -37,6 +37,7 @@ import VariantBadge from '../components/VariantBadge';
 import CreateVariantModal from '../components/CreateVariantModal';
 import RecipeStoriesSection from '../components/RecipeStoriesSection';
 import StoryEditorModal from '../components/StoryEditorModal';
+import SocialStudioModal from '../components/SocialStudioModal';
 import {
   formatStructuredRecipeForClipboard,
   copyRichRecipeToClipboard,
@@ -57,6 +58,7 @@ const RecipeDetails = () => {
   const { user, spendToken, confirmTokenUsage, promptPurchaseTokens } = useAuth();
   const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
+  const [isSocialStudioOpen, setIsSocialStudioOpen] = useState(false);
   const [storyRefreshKey, setStoryRefreshKey] = useState(0);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isGeneratingAiImage, setIsGeneratingAiImage] = useState(false);
@@ -1482,6 +1484,17 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     type="button"
                     role="menuitem"
                     className="recipe-share-option"
+                    onClick={() => {
+                      setShowShareMenu(false);
+                      setIsSocialStudioOpen(true);
+                    }}
+                  >
+                    📣 Social Studio
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="recipe-share-option"
                     onClick={handleCopyShareLink}
                   >
                     {shareCopied ? '✓ Copied to Clipboard' : 'Copy Recipe Link'}
@@ -2129,6 +2142,12 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
             navigate(`/stories/${res.slug}`);
           }
         }}
+      />
+
+      <SocialStudioModal
+        isOpen={isSocialStudioOpen}
+        onClose={() => setIsSocialStudioOpen(false)}
+        recipe={recipe}
       />
     </div>
   );

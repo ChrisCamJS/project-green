@@ -8,6 +8,7 @@ import AdminEmmaContextPanel from '../components/AdminEmmaContextPanel';
 import AdminUsagePanel from '../components/AdminUsagePanel';
 import VariantBadge from '../components/VariantBadge';
 import StoryEditorModal from '../components/StoryEditorModal';
+import SocialStudio from '../components/SocialStudio';
 import { formatStoryDate } from '../utils/storyUtils';
 import { cleanRecipeYields } from '../utils/promptBuilder';
 import { RecipeViewControls, EndlessScrollSentinel } from '../components/RecipeViewControls';
@@ -31,6 +32,11 @@ const AdminDashboard = () => {
   const [endlessCount, setEndlessCount] = useState(10);
   const [manageSearchQuery, setManageSearchQuery] = useState('');
   const [variantFilter, setVariantFilter] = useState('all'); // 'all' | 'original' | 'variants' | 'masterpiece_variants'
+
+  // --- Social Studio State ---
+  const [socialRecipeId, setSocialRecipeId] = useState('');
+  const [socialRecipeDetail, setSocialRecipeDetail] = useState(null);
+  const [socialRecipeLoading, setSocialRecipeLoading] = useState(false);
 
   // --- Add Recipe State ---
   const [rawPaste, setRawPaste] = useState('');
@@ -186,7 +192,7 @@ const AdminDashboard = () => {
   // ----------------------------------------------------
   useEffect(() => {
     let active = true;
-    if (activeTab === 'manage' && !recipesLoadedRef.current) {
+    if ((activeTab === 'manage' || activeTab === 'social') && !recipesLoadedRef.current) {
       api
         .getRecipes()
         .then((response) => {
@@ -587,6 +593,12 @@ const AdminDashboard = () => {
             onClick={() => setActiveTab('usage')}
           >
             📊 Users &amp; Tokens
+          </button>
+          <button 
+            className={activeTab === 'social' ? styles.active : ''} 
+            onClick={() => setActiveTab('social')}
+          >
+            📣 Social Studio
           </button>
           <button 
             className={activeTab === 'add' ? styles.active : ''} 
@@ -1287,6 +1299,42 @@ const AdminDashboard = () => {
         {/* TAB 6: API & TOKEN USAGE MONITOR */}
         {activeTab === 'usage' && (
           <AdminUsagePanel onUserDeleted={loadRecipes} addToast={addToast} />
+        )}
+        {/* TAB 7: SOCIAL STUDIO */}
+        {activeTab === 'social' && (
+          <section className={styles.manageSection}>
+            <h3>📣 Social Studio</h3>
+            <p style={{ marginTop: 0, color: '#64748b', fontSize: '0.92rem' }}>
+              Select any recipe from the database to spin up a ready-to-share title, description, hashtags, platform captions, and downloadable dish photo.
+            </p>
+            <SocialStudio
+              recipe={socialRecipeDetail}
+              recipes={recipes}
+              selectedRecipeId={socialRecipeId}
+              isLoadingRecipe={socialRecipeLoading}
+              onNotify={(msg, type) => addToast(msg, type)}
+              onSelectRecipe={(nextId) => {
+                setSocialRecipeId(nextId);
+                if (!nextId) {
+                  setSocialRecipeDetail(null);
+                  return;
+                }
+                const summaryMatch = recipes.find((r) => String(r.id) === String(nextId)) || null;
+                setSocialRecipeLoading(true);
+                api
+                  .getRecipesById(nextId)
+                  .then((full) => {
+                    setSocialRecipeDetail(full || summaryMatch);
+                  })
+                  .catch(() => {
+                    setSocialRecipeDetail(summaryMatch);
+                  })
+                  .finally(() => {
+                    setSocialRecipeLoading(false);
+                  });
+              }}
+            />
+          </section>
         )}
       </main>
 

@@ -837,9 +837,15 @@
 
 .mp-week-card-sub {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 0.15rem 0.35rem;
   font-size: 0.75rem;
   color: #4a5568;
+}
+
+.mp-week-card-sub span {
+  white-space: nowrap;
 }
 
 .mp-week-card-notes {
@@ -850,25 +856,33 @@
 }
 
 .mp-week-card-actions {
-  display: flex;
-  gap: 0.4rem;
-  margin-top: 0.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+  width: 100%;
 }
 
 .mp-week-card-actions button {
-  flex: 1;
-  padding: 0.25rem 0.35rem;
+  min-width: 0;
+  width: 100%;
+  padding: 0.28rem 0.2rem;
   border-radius: 6px;
   border: 1px solid #cbd5e0;
   background-color: #ffffff;
-  font-size: 0.74rem;
+  font-size: 0.67rem;
   font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .mp-week-card-actions button.danger {
+  grid-column: 1 / -1;
   color: #c53030;
   border-color: #fed7d7;
+  background-color: #fff5f5;
 }
 
 /* DAY VIEW & DAILY NUTRIENT INTAKE DASHBOARD */
