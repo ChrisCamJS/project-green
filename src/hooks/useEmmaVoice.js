@@ -73,6 +73,7 @@ export const useEmmaVoice = () => {
   const [activeKey, setActiveKey] = useState(null);
   const voicesRef = useRef([]);
   const activeKeyRef = useRef(null);
+  const playbackIdRef = useRef(0);
 
   useEffect(() => {
     const synth = window.speechSynthesis;
@@ -89,8 +90,11 @@ export const useEmmaVoice = () => {
     synth.addEventListener?.('voiceschanged', loadVoices);
 
     return () => {
+      playbackIdRef.current += 1;
       synth.removeEventListener?.('voiceschanged', loadVoices);
       synth.cancel();
+      activeKeyRef.current = null;
+      setActiveKey(null);
       setSpeechState('idle');
     };
   }, []);
@@ -118,7 +122,11 @@ export const useEmmaVoice = () => {
       const textChunks = cleanText.split('\n').filter((line) => line.trim() !== '');
       if (textChunks.length === 0) return;
 
+      const playbackId = ++playbackIdRef.current;
       window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
       activeKeyRef.current = sourceKey;
       setActiveKey(sourceKey);
       setSpeechState('playing');
@@ -136,12 +144,14 @@ export const useEmmaVoice = () => {
 
         if (index === textChunks.length - 1) {
           utterance.onend = () => {
+            if (playbackIdRef.current !== playbackId) return;
             activeKeyRef.current = null;
             setActiveKey(null);
             setSpeechState('idle');
           };
         }
         utterance.onerror = () => {
+          if (playbackIdRef.current !== playbackId) return;
           activeKeyRef.current = null;
           setActiveKey(null);
           setSpeechState('idle');
@@ -154,6 +164,7 @@ export const useEmmaVoice = () => {
   );
 
   const stopSpeech = useCallback(() => {
+    playbackIdRef.current += 1;
     window.speechSynthesis?.cancel();
     activeKeyRef.current = null;
     setActiveKey(null);

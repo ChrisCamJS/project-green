@@ -1814,7 +1814,11 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     title="Listen to Ingredients"
                     aria-label="Listen to Ingredients"
                   >
-                    {speechState === 'playing' && activeKey === 'ingredients' ? '⏸️' : '🔊'}
+                    {speechState === 'playing' && activeKey === 'ingredients'
+                      ? '⏸️'
+                      : speechState === 'paused' && activeKey === 'ingredients'
+                        ? '▶️'
+                        : '🔊'}
                   </button>
                 )}
               </div>
@@ -1854,7 +1858,11 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     title="Listen to Instructions"
                     aria-label="Listen to Instructions"
                   >
-                    {speechState === 'playing' && activeKey === 'instructions' ? '⏸️' : '🔊'}
+                    {speechState === 'playing' && activeKey === 'instructions'
+                      ? '⏸️'
+                      : speechState === 'paused' && activeKey === 'instructions'
+                        ? '▶️'
+                        : '🔊'}
                   </button>
                 )}
               </div>

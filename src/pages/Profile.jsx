@@ -39,6 +39,36 @@ const COMMON_ALLERGENS = [
   'Legumes',
 ];
 
+const COMMON_DIETARY_PREFERENCES = [
+  'Low-Sodium',
+  'No Mushrooms',
+  'No Cilantro',
+  'No Eggplant',
+  'No Olives',
+  'No Bell Peppers',
+  'High-Protein',
+  'High-Fiber',
+  'Mild / Low-Spice',
+  'Extra Spicy',
+  'Quick 30-Min Meals',
+  'Budget-Friendly',
+];
+
+const parseCommaTokens = (raw) =>
+  String(raw || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+const toggleCommaToken = (raw, token) => {
+  const currentList = parseCommaTokens(raw);
+  const exists = currentList.some((item) => item.toLowerCase() === token.toLowerCase());
+  const nextList = exists
+    ? currentList.filter((item) => item.toLowerCase() !== token.toLowerCase())
+    : [...currentList, token];
+  return nextList.join(', ');
+};
+
 const resolveAssetUrl = (path) => {
   if (!path) return null;
   if (path.startsWith('http') || path.startsWith('data:')) return path;
@@ -71,6 +101,7 @@ export default function Profile() {
     favorite_cuisine: '',
     dietary_focus: '',
     allergies: '',
+    dietary_preferences: '',
     website_url: '',
     bio: '',
   });
@@ -240,6 +271,7 @@ export default function Profile() {
         favorite_cuisine: p.favorite_cuisine || '',
         dietary_focus: p.dietary_focus || '',
         allergies: p.allergies || '',
+        dietary_preferences: p.dietary_preferences || '',
         website_url: p.website_url || '',
         bio: p.bio || '',
       });
@@ -324,25 +356,24 @@ export default function Profile() {
     setRemoveAvatar(true);
   };
 
-  const activeAllergensList = useMemo(() => {
-    return String(profileForm.allergies || '')
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
-  }, [profileForm.allergies]);
+  const activeAllergensList = useMemo(() => parseCommaTokens(profileForm.allergies), [profileForm.allergies]);
+  const activePreferencesList = useMemo(
+    () => parseCommaTokens(profileForm.dietary_preferences),
+    [profileForm.dietary_preferences]
+  );
 
   const handleToggleAllergen = (allergen) => {
-    setProfileForm((prev) => {
-      const currentList = String(prev.allergies || '')
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean);
-      const exists = currentList.some((item) => item.toLowerCase() === allergen.toLowerCase());
-      const nextList = exists
-        ? currentList.filter((item) => item.toLowerCase() !== allergen.toLowerCase())
-        : [...currentList, allergen];
-      return { ...prev, allergies: nextList.join(', ') };
-    });
+    setProfileForm((prev) => ({
+      ...prev,
+      allergies: toggleCommaToken(prev.allergies, allergen),
+    }));
+  };
+
+  const handleTogglePreference = (pref) => {
+    setProfileForm((prev) => ({
+      ...prev,
+      dietary_preferences: toggleCommaToken(prev.dietary_preferences, pref),
+    }));
   };
 
   const handleSaveProfile = async (e) => {
@@ -596,7 +627,7 @@ export default function Profile() {
                 : 'Whole-food plant-based explorer in The Veggie Vault.')}
             </p>
 
-            {(profile.favorite_cuisine || profile.dietary_focus || (profile.is_own_profile && profile.allergies)) && (
+            {(profile.favorite_cuisine || profile.dietary_focus || (profile.is_own_profile && (profile.allergies || profile.dietary_preferences))) && (
               <div className="profile-tags-row">
                 {profile.favorite_cuisine && (
                   <span className="profile-interest-tag">🥘 Favorite Cuisine: {profile.favorite_cuisine}</span>
@@ -606,6 +637,9 @@ export default function Profile() {
                 )}
                 {profile.is_own_profile && profile.allergies && (
                   <span className="profile-interest-tag allergy-tag">🛡️ Allergies (Emma Auto-Avoids): {profile.allergies}</span>
+                )}
+                {profile.is_own_profile && profile.dietary_preferences && (
+                  <span className="profile-interest-tag preference-tag">🥗 Preferences (Emma Applies): {profile.dietary_preferences}</span>
                 )}
               </div>
             )}
@@ -1096,6 +1130,40 @@ export default function Profile() {
                   placeholder="e.g., Peanuts, Soy, Sesame, Kiwi, Cinnamon"
                   value={profileForm.allergies}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, allergies: e.target.value }))}
+                />
+              </label>
+            </div>
+
+            <div className="profile-preferences-box">
+              <div className="profile-preferences-header">
+                <span>🥗 Dietary Preferences &amp; Always Include / Exclude</span>
+                <small>Tell Emma what to always favor or leave out (e.g., low-sodium, no mushrooms, extra garlic) so you never have to repeat it in every recipe prompt.</small>
+              </div>
+              <div className="profile-allergen-chips">
+                {COMMON_DIETARY_PREFERENCES.map((pref) => {
+                  const isSelected = activePreferencesList.some(
+                    (item) => item.toLowerCase() === pref.toLowerCase()
+                  );
+                  return (
+                    <button
+                      key={pref}
+                      type="button"
+                      className={`preference-chip-btn ${isSelected ? 'selected' : ''}`}
+                      onClick={() => handleTogglePreference(pref)}
+                    >
+                      {isSelected ? '✓ ' : '+ '}
+                      {pref}
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="profile-field full-width" style={{ marginBottom: 0 }}>
+                <span>Saved Dietary Preferences (comma-separated, add any custom rules)</span>
+                <input
+                  type="text"
+                  placeholder="e.g., Low-Sodium, No Mushrooms, Always include leafy greens, Air fryer friendly"
+                  value={profileForm.dietary_preferences}
+                  onChange={(e) => setProfileForm((prev) => ({ ...prev, dietary_preferences: e.target.value }))}
                 />
               </label>
             </div>

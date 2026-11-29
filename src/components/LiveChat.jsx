@@ -212,6 +212,9 @@ const LiveChat = ({
         if (user?.allergies) {
           finalInstructions += `\n\nCRITICAL ALLERGY & SAFETY RESTRICTION (MANDATORY): The user has the following food allergies or sensitivities saved in their profile: ${user.allergies}. NEVER suggest or include any of these allergens or hidden derivatives in any recipe idea, substitution, or meal recommendation.`;
         }
+        if (user?.dietary_preferences) {
+          finalInstructions += `\n\nUSER PERSONAL DIETARY PREFERENCES (AUTO-APPLY): The user has the following ongoing dietary preferences saved in their profile: ${user.dietary_preferences}. Automatically honor these includes, exclusions, and cooking/flavor preferences in every recipe idea, substitution, or meal recommendation unless they explicitly ask otherwise.`;
+        }
         if (mealPlanContext) {
           finalInstructions += `\n\n${mealPlanContext}`;
         } else if (resolvedPublishedText) {

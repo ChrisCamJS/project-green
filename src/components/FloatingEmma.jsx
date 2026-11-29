@@ -305,7 +305,8 @@ export default function FloatingEmma() {
         currentUserName,
         true,
         catalogSection,
-        user?.allergies || ''
+        user?.allergies || '',
+        user?.dietary_preferences || ''
       );
       const pageContextBlock = buildFloatingEmmaPageContext({
         pathname,

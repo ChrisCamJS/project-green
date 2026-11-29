@@ -164,3 +164,129 @@
 .mp-fitness-del-btn:hover {
     color: #dc2626;
 }
+
+.mp-fitness-import-btn {
+    padding: 0.52rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.mp-fitness-import-btn:hover:not(:disabled) {
+    border-color: #2e7d32;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.mp-fitness-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.mp-fitness-presets-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-right: 0.15rem;
+}
+
+.mp-fitness-preset-chip {
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.mp-fitness-preset-chip:hover:not(:disabled) {
+    border-color: #2e7d32;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.mp-fitness-import-preview {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.mp-fitness-import-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.88rem;
+    color: #1e3a8a;
+}
+
+.mp-fitness-import-clear {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.mp-fitness-import-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.mp-fitness-import-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 9px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+}
+
+.mp-fitness-import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.mp-fitness-import-confirm {
+    padding: 0.36rem 0.72rem;
+    border-radius: 7px;
+    border: none;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mp-fitness-import-confirm.secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.mp-fitness-import-confirm:hover:not(:disabled) {
+    opacity: 0.92;
+}

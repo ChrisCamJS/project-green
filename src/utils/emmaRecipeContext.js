@@ -755,6 +755,7 @@ export const buildMealPlannerEmmaSystemPrompt = ({
   const userHeightIn = wellnessProfile?.height_in;
   const userWeight = wellnessProfile?.weight_lbs;
   const userAllergies = String(wellnessProfile?.allergies || '').trim();
+  const userDietaryPreferences = String(wellnessProfile?.dietary_preferences || '').trim();
 
   const effectiveCalTarget = userCalTarget > 0 ? userCalTarget : 2000;
 
@@ -784,6 +785,12 @@ ${userName} has not set custom wellness targets in their profile yet (using stan
     wellnessSection += `\n\nCRITICAL ALLERGY & SAFETY RESTRICTION (MANDATORY):
 ${userName} has the following food allergies/sensitivities saved in their profile: ${userAllergies}.
 NEVER recommend or schedule any recipe whose title or ingredients contain ${userAllergies} (or hidden derivatives). Always prioritize safe recipes and warn them if a recipe they ask about contains one of their allergens.`;
+  }
+
+  if (userDietaryPreferences) {
+    wellnessSection += `\n\nUSER PERSONAL DIETARY PREFERENCES (AUTO-APPLY):
+${userName} has the following ongoing dietary preferences saved in their profile: ${userDietaryPreferences}.
+Prioritize recipes and meal suggestions that align with these preferences (and avoid excluded ingredients/styles) unless they explicitly request otherwise.`;
   }
 
   const dayTotalsMap = new Map();

@@ -785,6 +785,63 @@
   font-weight: 700;
 }
 
+/* Dietary Preferences & Always Include / Exclude */
+.profile-interest-tag.preference-tag {
+  background-color: #ecfdf5;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.profile-preferences-box {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.profile-preferences-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.profile-preferences-header span {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #166534;
+}
+
+.profile-preferences-header small {
+  font-size: 0.84rem;
+  color: #15803d;
+  line-height: 1.4;
+}
+
+.preference-chip-btn {
+  padding: 0.38rem 0.78rem;
+  border-radius: 9999px;
+  border: 1px solid #86efac;
+  background: #ffffff;
+  color: #166534;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preference-chip-btn:hover {
+  background: #dcfce7;
+}
+
+.preference-chip-btn.selected {
+  background: #16a34a;
+  border-color: #15803d;
+  color: #ffffff;
+  font-weight: 700;
+}
+
 .profile-stat.clickable {
   cursor: pointer;
   border-radius: 10px;

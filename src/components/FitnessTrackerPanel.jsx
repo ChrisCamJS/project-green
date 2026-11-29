@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import {
+    QUICK_WORKOUT_PRESETS,
+    parseWorkoutImportFile,
+} from '../utils/workoutImportUtils';
 import './FitnessTrackerPanel.css';
 
 const ACTIVITY_OPTIONS = [
@@ -35,6 +39,9 @@ const FitnessTrackerPanel = ({
     const [customLabel, setCustomLabel] = useState('');
     const [durationMins, setDurationMins] = useState('30');
     const [saving, setSaving] = useState(false);
+    const [importedWorkouts, setImportedWorkouts] = useState([]);
+    const [importingFile, setImportingFile] = useState(false);
+    const fileInputRef = useRef(null);
 
     const dayActivities = activities.filter((a) => a.activity_date === selectedDate);
     const totalBurned = dayActivities.reduce((sum, a) => sum + Number(a.calories_burned || 0), 0);
@@ -84,6 +91,80 @@ const FitnessTrackerPanel = ({
             addToast('Activity removed.', 'info');
         } catch (err) {
             addToast(err.message || 'Failed to remove activity.', 'error');
+        }
+    };
+
+    const handleQuickPreset = async (preset) => {
+        if (saving) return;
+        setSaving(true);
+        try {
+            const res = await api.addFitnessActivity({
+                activity_date: selectedDate,
+                activity_type: preset.activity_type,
+                custom_label: preset.custom_label,
+                duration_mins: preset.duration_mins,
+            });
+            if (res?.activity && onActivityAdded) {
+                onActivityAdded(res.activity);
+            }
+            addToast(
+                `Logged ${preset.label.replace(/^[^\s]+\s/, '')} (~${res?.activity?.calories_burned ?? 0} kcal burned)!`,
+                'success'
+            );
+        } catch (err) {
+            addToast(err.message || 'Failed to log preset workout.', 'error');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleFileSelected = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+
+        setImportingFile(true);
+        try {
+            const parsed = await parseWorkoutImportFile(file, selectedDate);
+            setImportedWorkouts(parsed);
+            addToast(
+                `Parsed ${parsed.length} workout${parsed.length === 1 ? '' : 's'} from ${file.name}.`,
+                'success'
+            );
+        } catch (err) {
+            addToast(err.message || 'Could not parse workout file.', 'error');
+        } finally {
+            setImportingFile(false);
+        }
+    };
+
+    const handleSaveImportedWorkout = async (item, index, useFileDate = false) => {
+        if (saving) return;
+        setSaving(true);
+        try {
+            const targetDate = useFileDate && item.activity_date ? item.activity_date : selectedDate;
+            const payload = {
+                activity_date: targetDate,
+                activity_type: item.activity_type,
+                custom_label: item.activity_type === 'other' ? (item.custom_label || 'Workout') : '',
+                duration_mins: item.duration_mins,
+            };
+            if (item.calories_burned > 0) {
+                payload.calories_burned = item.calories_burned;
+            }
+            const res = await api.addFitnessActivity(payload);
+            if (res?.activity && onActivityAdded) {
+                onActivityAdded(res.activity);
+            }
+            setImportedWorkouts((prev) => prev.filter((_, idx) => idx !== index));
+            addToast(
+                `Imported ${item.source_label} (${item.duration_mins} min, ${res?.activity?.calories_burned ?? 0} kcal) to ${targetDate}!`,
+                'success'
+            );
+        } catch (err) {
+            addToast(err.message || 'Failed to import workout.', 'error');
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -155,7 +236,93 @@ const FitnessTrackerPanel = ({
                 >
                     {saving ? 'Adding...' : '+ Log Workout'}
                 </button>
+
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".tcx,.gpx,.csv"
+                    onChange={handleFileSelected}
+                    style={{ display: 'none' }}
+                />
+                <button
+                    type="button"
+                    className="mp-fitness-import-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={importingFile || saving}
+                    title="Import a Garmin Connect .TCX, .GPX, or .CSV activity export"
+                >
+                    {importingFile ? 'Reading...' : '📤 Import Garmin (.tcx/.gpx/.csv)'}
+                </button>
             </form>
+
+            <div className="mp-fitness-presets" aria-label="Quick workout presets">
+                <span className="mp-fitness-presets-label">Quick Log:</span>
+                {QUICK_WORKOUT_PRESETS.map((preset) => (
+                    <button
+                        key={preset.label}
+                        type="button"
+                        className="mp-fitness-preset-chip"
+                        onClick={() => handleQuickPreset(preset)}
+                        disabled={saving}
+                    >
+                        {preset.label}
+                    </button>
+                ))}
+            </div>
+
+            {importedWorkouts.length > 0 && (
+                <div className="mp-fitness-import-preview">
+                    <div className="mp-fitness-import-head">
+                        <strong>📥 Ready to Import ({importedWorkouts.length})</strong>
+                        <button
+                            type="button"
+                            className="mp-fitness-import-clear"
+                            onClick={() => setImportedWorkouts([])}
+                        >
+                            Dismiss
+                        </button>
+                    </div>
+                    <ul className="mp-fitness-import-list">
+                        {importedWorkouts.map((item, idx) => {
+                            const meta = getActivityMeta(item.activity_type, item.custom_label);
+                            const hasDifferentDate = item.activity_date && item.activity_date !== selectedDate;
+                            return (
+                                <li key={`${item.source_label}-${idx}`} className="mp-fitness-import-row">
+                                    <span className="mp-fitness-item-info">
+                                        <span>{meta.icon}</span>
+                                        <strong>{item.source_label || meta.name}</strong>
+                                        <span className="mp-fitness-item-meta">
+                                            {item.duration_mins} mins
+                                            {item.calories_burned > 0 ? ` · ${item.calories_burned} kcal` : ' · auto kcal'}
+                                            {item.activity_date ? ` · ${item.activity_date}` : ''}
+                                        </span>
+                                    </span>
+                                    <div className="mp-fitness-import-actions">
+                                        <button
+                                            type="button"
+                                            className="mp-fitness-import-confirm"
+                                            onClick={() => handleSaveImportedWorkout(item, idx, false)}
+                                            disabled={saving}
+                                        >
+                                            + Log to {selectedDate}
+                                        </button>
+                                        {hasDifferentDate && (
+                                            <button
+                                                type="button"
+                                                className="mp-fitness-import-confirm secondary"
+                                                onClick={() => handleSaveImportedWorkout(item, idx, true)}
+                                                disabled={saving}
+                                            >
+                                                + Log to {item.activity_date}
+                                            </button>
+                                        )}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            )}
 
             {dayActivities.length === 0 ? (
                 <p className="mp-fitness-empty">

@@ -296,7 +296,8 @@ const EmmasRecipeEngine = () => {
                 currentUserName,
                 isChatActive,
                 publishedCatalogSection,
-                user?.allergies || ''
+                user?.allergies || '',
+                user?.dietary_preferences || ''
             );
             
             const isShouldGenerateMasterpieceImg = engineMode === 'full' && baseHistory.length === 0;
@@ -802,6 +803,30 @@ const EmmasRecipeEngine = () => {
                     >
                         <span>🛡️ Allergy Protection Active — Auto-avoiding: <strong>{user.allergies}</strong></span>
                         <Link to="/profile" style={{ color: '#991b1b', textDecoration: 'underline', fontWeight: 700 }}>
+                            Edit
+                        </Link>
+                    </div>
+                )}
+                {user?.dietary_preferences && (
+                    <div
+                        style={{
+                            marginTop: '0.6rem',
+                            marginLeft: user?.allergies ? '0.5rem' : 0,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            flexWrap: 'wrap',
+                            padding: '0.4rem 0.9rem',
+                            borderRadius: '9999px',
+                            backgroundColor: '#ecfdf5',
+                            border: '1px solid #bbf7d0',
+                            color: '#166534',
+                            fontSize: '0.84rem',
+                            fontWeight: 600,
+                        }}
+                    >
+                        <span>🥗 Dietary Preferences Active: <strong>{user.dietary_preferences}</strong></span>
+                        <Link to="/profile" style={{ color: '#166534', textDecoration: 'underline', fontWeight: 700 }}>
                             Edit
                         </Link>
                     </div>
