@@ -37,6 +37,10 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
   const [grantBusy, setGrantBusy] = useState(false);
   const grantBoxRef = useRef(null);
 
+  // Default new-account signup tokens setting
+  const [defaultSignupTokens, setDefaultSignupTokens] = useState('10');
+  const [savingSignupTokens, setSavingSignupTokens] = useState(false);
+
   const loadUsage = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -58,6 +62,21 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
   useEffect(() => {
     loadUsage();
   }, [loadUsage]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getAdminSignupTokensSetting()
+      .then((res) => {
+        if (active && res?.success && res.default_signup_tokens !== undefined) {
+          setDefaultSignupTokens(String(res.default_signup_tokens));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredSortedUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -161,6 +180,27 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
     grantBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
+  const handleSaveSignupTokens = async (e) => {
+    e.preventDefault();
+    const numeric = Number(defaultSignupTokens);
+    if (!Number.isFinite(numeric) || numeric < 0 || numeric > 100000) {
+      addToast?.('Please enter a token amount between 0 and 100,000.', 'error');
+      return;
+    }
+    setSavingSignupTokens(true);
+    try {
+      const res = await api.saveAdminSignupTokensSetting(numeric);
+      if (res?.success) {
+        setDefaultSignupTokens(String(res.default_signup_tokens));
+        addToast?.(res.message || 'Default signup tokens updated!', 'success');
+      }
+    } catch (err) {
+      addToast?.(err?.message || 'Failed to save default signup tokens.', 'error');
+    } finally {
+      setSavingSignupTokens(false);
+    }
+  };
+
   const handleToggleSuspend = async (target) => {
     if (suspendingId || target.is_admin) return;
     const nextSuspended = !target.is_suspended;
@@ -249,6 +289,42 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           </div>
         </div>
       )}
+
+      <div className="usage-grant-card">
+        <div className="usage-grant-header">
+          <h4>🎁 New Account Signup Tokens</h4>
+          <span>Default tokens granted automatically to newly registered accounts (unless overridden by an invite code)</span>
+        </div>
+        <form className="usage-grant-form" onSubmit={handleSaveSignupTokens}>
+          <input
+            type="number"
+            step="0.5"
+            min="0"
+            max="100000"
+            className="usage-grant-amount"
+            placeholder="Tokens"
+            value={defaultSignupTokens}
+            onChange={(e) => setDefaultSignupTokens(e.target.value)}
+            aria-label="Default tokens for newly registered accounts"
+            required
+          />
+          <div className="usage-grant-presets">
+            {[0, 5, 10, 25, 50].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className={`usage-preset-btn ${Number(defaultSignupTokens) === preset ? 'active' : ''}`}
+                onClick={() => setDefaultSignupTokens(String(preset))}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <button type="submit" className="usage-grant-submit-btn" disabled={savingSignupTokens}>
+            {savingSignupTokens ? 'Saving...' : 'Save Default'}
+          </button>
+        </form>
+      </div>
 
       <div ref={grantBoxRef} className="usage-grant-card">
         <div className="usage-grant-header">

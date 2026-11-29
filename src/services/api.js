@@ -739,5 +739,16 @@ export const api = {
         return fetchWrapper(`/admin/beta-feedback?id=${encodeURIComponent(id)}`, {
             method: 'DELETE',
         });
+    },
+
+    getAdminSignupTokensSetting: () => {
+        return fetchWrapper('/admin/settings/signup-tokens');
+    },
+
+    saveAdminSignupTokensSetting: (defaultSignupTokens) => {
+        return fetchWrapper('/admin/settings/signup-tokens', {
+            method: 'PUT',
+            body: JSON.stringify({ default_signup_tokens: Number(defaultSignupTokens) }),
+        });
     }
 };

@@ -51,6 +51,7 @@ const AdminDashboard = () => {
   const [newInviteInput, setNewInviteInput] = useState('');
   const [newInviteMaxUses, setNewInviteMaxUses] = useState('');
   const [newInviteExpiresAt, setNewInviteExpiresAt] = useState('');
+  const [newInviteBonusTokens, setNewInviteBonusTokens] = useState('');
   const recipesLoadedRef = useRef(false);
   const invitesLoadedRef = useRef(false);
 
@@ -515,6 +516,7 @@ const AdminDashboard = () => {
           code: newInviteInput,
           max_uses: newInviteMaxUses === '' ? null : Number(newInviteMaxUses),
           expires_at: newInviteExpiresAt || null,
+          bonus_tokens: newInviteBonusTokens === '' ? null : Number(newInviteBonusTokens),
         })
       });
       const data = await response.json();
@@ -524,6 +526,7 @@ const AdminDashboard = () => {
         setNewInviteInput('');
         setNewInviteMaxUses('');
         setNewInviteExpiresAt('');
+        setNewInviteBonusTokens('');
         loadInvites();
       } else {
         addToast(data.message || 'Failed to generate code.', 'error');
@@ -1211,6 +1214,19 @@ const AdminDashboard = () => {
                             onChange={(e) => setNewInviteExpiresAt(e.target.value)} 
                         />
                     </div>
+                    <div className={styles.formGroup}>
+                        <label htmlFor="invite-bonus-tokens-input">Signup Tokens (Optional)</label>
+                        <input 
+                            id="invite-bonus-tokens-input"
+                            type="number" 
+                            min="0"
+                            step="0.5"
+                            max="100000"
+                            value={newInviteBonusTokens} 
+                            onChange={(e) => setNewInviteBonusTokens(e.target.value)} 
+                            placeholder="Default" 
+                        />
+                    </div>
                 </div>
                 <div className={styles.inviteSubmitRow}>
                     <button type="submit" className={styles.saveBtn}>
@@ -1258,6 +1274,11 @@ const AdminDashboard = () => {
                                             {hasMaxUses
                                                 ? `Uses: ${usesCount} / ${code.max_uses} (${remainingUses} left)`
                                                 : `Uses: ${usesCount} / Unlimited`}
+                                        </span>
+                                        <span className={styles.recipeMetaChip}>
+                                            {code.bonus_tokens !== null && code.bonus_tokens !== undefined
+                                                ? `🎁 ${code.bonus_tokens} signup tokens`
+                                                : '🎁 Default signup tokens'}
                                         </span>
                                         <span className={styles.recipeMetaChip}>
                                             {code.expires_at
