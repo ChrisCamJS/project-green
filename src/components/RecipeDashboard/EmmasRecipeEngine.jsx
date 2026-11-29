@@ -487,7 +487,7 @@ const EmmasRecipeEngine = () => {
                     parts: [{ text: 'Started Live Audio session with Emma.' }],
                     displayParts: {
                         userText: 'Started Live Audio session',
-                        referenceBadges: ['🎙️ Live Audio'],
+                        isVoice: true,
                     },
                 });
             }
@@ -501,13 +501,12 @@ const EmmasRecipeEngine = () => {
                         ? {
                               ...last.displayParts,
                               userText: mergedText,
-                              referenceBadges: last.displayParts?.referenceBadges?.includes('🎙️ Live Audio')
-                                  ? last.displayParts.referenceBadges
-                                  : [...(last.displayParts?.referenceBadges || []), '🎙️ Live Audio'],
+                              isVoice: true,
                           }
                         : {
                               ...last.displayParts,
                               recipe: mergedText,
+                              isVoice: true,
                           };
                 next[next.length - 1] = {
                     ...last,
@@ -520,7 +519,7 @@ const EmmasRecipeEngine = () => {
                     parts: [{ text: cleanText }],
                     displayParts: {
                         userText: cleanText,
-                        referenceBadges: ['🎙️ Live Audio'],
+                        isVoice: true,
                     },
                 });
             } else {
@@ -530,6 +529,7 @@ const EmmasRecipeEngine = () => {
                     displayParts: {
                         commentary: null,
                         recipe: cleanText,
+                        isVoice: true,
                     },
                 });
             }
@@ -861,32 +861,6 @@ const EmmasRecipeEngine = () => {
                         initialPrompt={prefillPrompt}
                         shouldFocusPrompt={prefillKey > 0}
                     />
-
-                    {showInlineLiveChat && engineMode === 'chat' && (
-                        <section ref={inlineLivePanelRef} className="inline-live-chat-panel" aria-label="Live Audio Chat with Emma">
-                            <div className="inline-live-chat-header">
-                                <div>
-                                    <strong>🎙️ Live Audio Session Active</strong>
-                                    <span>Talk with Emma out loud — everything spoken is saved into this conversation.</span>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="close-inline-live-btn"
-                                    onClick={() => {
-                                        setShowInlineLiveChat(false);
-                                    }}
-                                >
-                                    Close Panel
-                                </button>
-                            </div>
-                            <LiveChat
-                                chatContext={buildChatContextForLive()}
-                                publishedRecipesContext={publishedCatalogVocal}
-                                onTranscriptTurn={handleLiveTranscriptTurn}
-                                autoStart={true}
-                            />
-                        </section>
-                    )}
                 </>
             )}
 
@@ -1023,10 +997,17 @@ const EmmasRecipeEngine = () => {
                 {chatHistory.map((msg, index) => {
                     if (msg.role === 'user') {
                         const userDisplayText = msg.displayParts?.userText || msg.parts?.[0]?.text || '';
-                        const refBadges = msg.displayParts?.referenceBadges || [];
+                        const rawBadges = msg.displayParts?.referenceBadges || [];
+                        const isVoiceTurn = Boolean(
+                            msg.displayParts?.isVoice || rawBadges.includes('🎙️ Live Audio')
+                        );
+                        const refBadges = rawBadges.filter((b) => b !== '🎙️ Live Audio');
                         return (
                             <div key={index} className="user-message">
                                 <div>
+                                    {isVoiceTurn && (
+                                        <span title="Live Audio" aria-label="Live Audio">🎙️ </span>
+                                    )}
                                     <strong>{currentUserName}:</strong> {userDisplayText}
                                 </div>
                                 {refBadges.length > 0 && (
@@ -1103,8 +1084,6 @@ const EmmasRecipeEngine = () => {
                                     onRetryImage={engineMode === 'full' ? handleRetryMasterpieceImage : null}
                                     imageStyleOptions={imageStyleOptions}
                                     onUpdateImageStyleOptions={setImageStyleOptions}
-                                    onToggleLiveChat={handleToggleInlineLiveChat}
-                                    externalShowLiveChat={showInlineLiveChat}
                                     onEditRecipe={handleFocusFollowUpInput}
                                 />
                                 {mergedIdeas.length > 0 && (
@@ -1119,12 +1098,12 @@ const EmmasRecipeEngine = () => {
                 })}
             </div>
 
-            {showInlineLiveChat && chatHistory.length > 0 && engineMode !== 'live' && (
+            {showInlineLiveChat && engineMode !== 'live' && (
                 <section ref={inlineLivePanelRef} className="inline-live-chat-panel" aria-label="Live Audio Chat with Emma">
                     <div className="inline-live-chat-header">
                         <div>
                             <strong>🎙️ Live Audio Session Active</strong>
-                            <span>Emma has read your current chat conversation and is ready to talk out loud.</span>
+                            <span>Talk with Emma out loud — everything spoken is transcribed into this conversation and saved to Recent Chats.</span>
                         </div>
                         <button
                             type="button"
@@ -1137,6 +1116,7 @@ const EmmasRecipeEngine = () => {
                         </button>
                     </div>
                     <LiveChat
+                        compact={true}
                         chatContext={buildChatContextForLive()}
                         publishedRecipesContext={publishedCatalogVocal}
                         onTranscriptTurn={handleLiveTranscriptTurn}
@@ -1152,7 +1132,7 @@ const EmmasRecipeEngine = () => {
                         <div className="follow-up-input-wrap">
                             <textarea
                                 ref={followUpInputRef}
-                                rows={1}
+                                rows={2}
                                 value={followUpText}
                                 onChange={(e) => setFollowUpText(e.target.value)}
                                 onKeyDown={(e) => {
@@ -1172,6 +1152,16 @@ const EmmasRecipeEngine = () => {
                                 className="follow-up-input"
                             />
                             <div className="follow-up-mic-slot">
+                                <button
+                                    type="button"
+                                    className={`follow-up-inline-ref-btn ${(showFollowUpRef || hasFollowUpRef) ? 'active' : ''}`}
+                                    onClick={() => setShowFollowUpRef((prev) => !prev)}
+                                    disabled={isLoading}
+                                    title="Attach a reference document or paste a base recipe"
+                                    aria-label="Attach reference document or recipe"
+                                >
+                                    📎
+                                </button>
                                 <VoiceDictationButton
                                     value={followUpText}
                                     onChange={setFollowUpText}
@@ -1182,12 +1172,12 @@ const EmmasRecipeEngine = () => {
                         <div className="follow-up-action-btns">
                             <button
                                 type="button"
-                                className={`follow-up-ref-btn ${(showFollowUpRef || hasFollowUpRef) ? 'active' : ''}`}
-                                onClick={() => setShowFollowUpRef((prev) => !prev)}
+                                className={`follow-up-ref-btn ${showInlineLiveChat ? 'active' : ''}`}
+                                onClick={handleToggleInlineLiveChat}
                                 disabled={isLoading}
-                                title="Attach a reference document or paste a base recipe"
+                                title={showInlineLiveChat ? 'Close Live Audio panel' : 'Talk with Emma Live (0.10 Tokens/min)'}
                             >
-                                📎 {hasFollowUpRef ? 'Ref Added' : 'Reference'}
+                                {showInlineLiveChat ? '🛑 Close Live' : '🎙️ Go Live'}
                             </button>
                             <button 
                                 type="submit" 

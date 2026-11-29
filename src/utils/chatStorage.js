@@ -72,9 +72,9 @@ export async function loadRecentChats(userId) {
  * Save or update a chat session in the database for up to 30 days.
  */
 export async function saveChatSession(userId, sessionData) {
-    const { id, engineMode = 'chat', dietaryPrefs = {}, chatHistory = [] } = sessionData || {};
+    const { id, engineMode = 'chat', title: customTitle = '', dietaryPrefs = {}, chatHistory = [] } = sessionData || {};
     const sanitizedHistory = sanitizeChatHistoryForStorage(chatHistory);
-    const title = deriveChatTitle(sanitizedHistory, engineMode);
+    const title = String(customTitle || '').trim() || deriveChatTitle(sanitizedHistory, engineMode);
 
     if (!userId) {
         return { session: null, chats: [] };

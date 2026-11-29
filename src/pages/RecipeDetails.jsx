@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import {
@@ -22,6 +22,7 @@ import {
   fetchPublishedRecipesCatalog,
   buildPublishedRecipesPromptSection,
 } from '../utils/emmaRecipeContext';
+import { saveChatSession } from '../utils/chatStorage';
 import {
   RECIPE_IDEAS_PROMPT_PROTOCOL,
   extractRecipeIdeas,
@@ -138,6 +139,8 @@ const RecipeDetails = () => {
     setTitleFeedback(null);
     setIsVariantModalOpen(false);
     setIsStoryModalOpen(false);
+    setIsSocialStudioOpen(false);
+    recipeChatSessionIdRef.current = null;
   }, [id]);
 
   useEffect(() => {
@@ -151,6 +154,8 @@ const RecipeDetails = () => {
   const { speechState, activeKey, handleSpeak } = useEmmaVoice();
   const [chatMessage, setChatMessage] = useState('');
   const chatInputRef = useRef(null);
+  const chatHistoryWindowRef = useRef(null);
+  const recipeChatSessionIdRef = useRef(null);
 
   useEffect(() => {
     const el = chatInputRef.current;
@@ -394,6 +399,79 @@ const RecipeDetails = () => {
       }
     }
   }, [loading, recipe]);
+
+  // --- LIVE AUDIO TRANSCRIPTION & RECENT CHATS PERSISTENCE ---
+  const handleLiveTranscriptTurn = useCallback(({ role, text }) => {
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return;
+
+    setChatHistory((prev) => {
+      const next = [...prev];
+      if (next.length === 0 && role === 'model') {
+        next.push({
+          role: 'user',
+          parts: [{ text: 'Started Live Audio session with Emma.' }],
+          displayParts: { userText: 'Started Live Audio session', isVoice: true },
+        });
+      }
+      const last = next[next.length - 1];
+      if (last && last.role === role) {
+        const prevText = (last.parts?.[0]?.text || '').trim();
+        const merged = prevText ? `${prevText}\n${cleanText}` : cleanText;
+        next[next.length - 1] = {
+          ...last,
+          parts: [{ text: merged }],
+          displayParts:
+            role === 'user'
+              ? { ...last.displayParts, userText: merged, isVoice: true }
+              : last.displayParts,
+        };
+      } else if (role === 'user') {
+        next.push({
+          role: 'user',
+          parts: [{ text: cleanText }],
+          displayParts: { userText: cleanText, isVoice: true },
+        });
+      } else {
+        next.push({
+          role: 'model',
+          parts: [{ text: cleanText }],
+        });
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (chatHistoryWindowRef.current) {
+      chatHistoryWindowRef.current.scrollTop = chatHistoryWindowRef.current.scrollHeight;
+    }
+  }, [chatHistory]);
+
+  useEffect(() => {
+    if (!user?.id || !recipe?.id || !Array.isArray(chatHistory) || chatHistory.length === 0) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      const hasVoice = chatHistory.some((m) => m?.displayParts?.isVoice);
+      const rawTitle = recipe.title || `Recipe #${recipe.id}`;
+      const prefix = hasVoice ? '🎙️ ' : '💬 ';
+      const sessionTitle = `${prefix}${rawTitle}`.slice(0, 80);
+
+      saveChatSession(user.id, {
+        id: recipeChatSessionIdRef.current,
+        engineMode: 'chat',
+        title: sessionTitle,
+        chatHistory,
+      }).then((result) => {
+        if (result?.session?.id) {
+          recipeChatSessionIdRef.current = result.session.id;
+        }
+      });
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [chatHistory, user?.id, recipe?.id, recipe?.title]);
 
   // --- LOCALIZED CHAT HANDLER ---
   const handleChatSubmit = async (e) => {
@@ -1945,8 +2023,9 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
                 {/* --- THE LIVE CHAT COMPONENT --- */}
                 {showLiveChat && (
-                    <div className="no-print" style={{ margin: '0 1.5rem 2rem 1.5rem' }}>
+                    <div className="no-print" style={{ margin: '0 1.5rem 1rem 1.5rem' }}>
                         <LiveChat
+                            compact={true}
                             recipeContext={`The user is currently viewing the recipe: "${recipe.title}". Ingredients: ${recipe.ingredients?.map(i => i.ingredient_name).join(', ')}`}
                             publishedRecipesContext={buildPublishedRecipesPromptSection(publishedCatalog, 120, { vocalMode: true, currentUser: user })}
                             chatContext={
@@ -1957,6 +2036,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                                         .join('\n\n')
                                     : null
                             }
+                            onTranscriptTurn={handleLiveTranscriptTurn}
                             preConfirmed={true}
                             autoStart={true}
                         />
@@ -1969,7 +2049,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     </h3>
 
                     {chatHistory.length > 0 && (
-                        <div className="chat-history-window" style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem', paddingRight: '0.5rem' }}>
+                        <div ref={chatHistoryWindowRef} className="chat-history-window" style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem', paddingRight: '0.5rem' }}>
                             {chatHistory.map((msg, idx) => {
                                 const rawText = msg.parts?.[0]?.text || '';
                                 const isModel = msg.role === 'model';

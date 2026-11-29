@@ -418,50 +418,51 @@ const LiveChat = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '0.5rem',
-          padding: '0.4rem 0.75rem',
+          gap: '0.6rem',
+          padding: '0.55rem 0.9rem',
+          borderRadius: '12px',
+          backgroundColor: isLive ? '#fff5f5' : '#f8fafc',
+          border: `1px solid ${isLive ? '#feb2b2' : '#cbd5e1'}`,
           fontFamily: 'sans-serif',
-          fontSize: '0.78rem',
+          fontSize: '0.82rem',
           flexWrap: 'wrap',
         }}
       >
         <span
           style={{
             fontWeight: 700,
-            color: audioError ? '#c53030' : isLive ? '#22543d' : '#4a5568',
+            color: audioError ? '#c53030' : isLive ? '#c53030' : '#334155',
           }}
         >
-          {audioError ? `⚠️ ${audioError}` : isLive ? '🔴 Live Audio' : `🎙️ ${status}`}
+          {audioError ? `⚠️ ${audioError}` : isLive ? `🔴 ${status}` : `🎙️ ${status}`}
         </span>
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.6rem',
+            gap: '0.65rem',
             fontWeight: 700,
             color: isLive ? '#c53030' : '#4a5568',
           }}
         >
           <span>⏱️ {formatElapsedTime(elapsedSeconds)}</span>
           <span>🪙 {sessionTokensSpent.toFixed(2)} tok</span>
-          {!isLive && (
-            <button
-              type="button"
-              onClick={startLiveSession}
-              style={{
-                padding: '0.2rem 0.55rem',
-                fontSize: '0.74rem',
-                fontWeight: 700,
-                backgroundColor: '#38a169',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer',
-              }}
-            >
-              Start
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={isLive ? () => cleanupSession() : startLiveSession}
+            style={{
+              padding: '0.26rem 0.65rem',
+              fontSize: '0.76rem',
+              fontWeight: 700,
+              backgroundColor: isLive ? '#d9534f' : '#38a169',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            {isLive ? 'End' : 'Start'}
+          </button>
         </div>
       </div>
     );
