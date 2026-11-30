@@ -79,6 +79,8 @@ const RecipeDetails = () => {
   const [imageStyleOptions, setImageStyleOptions] = useState({ ...DEFAULT_IMAGE_STYLE_OPTIONS });
   const [selectedPreviewPath, setSelectedPreviewPath] = useState(null);
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
+  const [isGeneratingGalleryAi, setIsGeneratingGalleryAi] = useState(false);
+  const [galleryAiPaid, setGalleryAiPaid] = useState(false);
   const [photoActionMsg, setPhotoActionMsg] = useState(null);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
@@ -133,6 +135,7 @@ const RecipeDetails = () => {
   useEffect(() => {
     setSelectedPreviewPath(null);
     setPhotoActionMsg(null);
+    setGalleryAiPaid(false);
     setUsdaFeedback(null);
     setIsEditingTitle(false);
     setTitleError(null);
@@ -661,6 +664,64 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       setPhotoActionMsg(err?.message || 'Failed to upload photos.');
     } finally {
       setIsUploadingPhotos(false);
+    }
+  };
+
+  const handleGenerateOwnerGalleryAiImage = async () => {
+    if (!recipe || !isRecipeCreator || isGeneratingGalleryAi || isUploadingPhotos) return;
+
+    if (!galleryAiPaid && Number(user?.generation_tokens ?? 0) < 0.5) {
+      await promptPurchaseTokens(0.5, 'Generating a New AI Dish Photo');
+      return;
+    }
+
+    setIsGeneratingGalleryAi(true);
+    setPhotoActionMsg(null);
+    try {
+      if (!galleryAiPaid) {
+        const tokenRes = await spendToken(0.5, 'Generating a New AI Dish Photo');
+        if (tokenRes?.cancelled) return;
+        if (!tokenRes?.success) {
+          setPhotoActionMsg(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
+          return;
+        }
+        setGalleryAiPaid(true);
+      }
+
+      const base64Data = await generateRecipeImage(
+        recipe.title || 'Whole Food Plant-Based Dish',
+        imageStyleOptions
+      );
+      if (!base64Data) {
+        setPhotoActionMsg("Emma's camera jammed! Click Retry AI Image to try again at no cost (0 tokens).");
+        return;
+      }
+
+      const res = await api.addRecipePhotos(
+        recipe.id,
+        [`data:image/jpeg;base64,${base64Data}`],
+        false,
+        'ai'
+      );
+      if (res?.success) {
+        setGalleryAiPaid(false);
+        const updatedImages = Array.isArray(res.images) ? res.images : [];
+        const newestUrl = updatedImages[updatedImages.length - 1]?.image_url || res.image_url;
+        setRecipe((prev) => ({
+          ...prev,
+          image_url: res.image_url || prev.image_url,
+          imageUrl: res.image_url || prev.imageUrl,
+          images: updatedImages.length > 0 ? updatedImages : prev.images,
+        }));
+        if (newestUrl) {
+          setSelectedPreviewPath(newestUrl);
+        }
+        setPhotoActionMsg('New AI dish photo added! Click "Set Cover" on its thumbnail to make it your public cover.');
+      }
+    } catch (err) {
+      setPhotoActionMsg(err?.message || 'Could not generate AI dish photo.');
+    } finally {
+      setIsGeneratingGalleryAi(false);
     }
   };
 
@@ -1227,17 +1288,31 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
               📸 Dish Photos ({galleryImages.length})
             </span>
             {isRecipeCreator && (
-              <label className={`recipe-gallery-upload-btn ${isUploadingPhotos ? 'disabled' : ''}`}>
-                {isUploadingPhotos ? '⏳ Uploading...' : '➕ Add Dish Photos'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleUploadAdditionalPhotos}
-                  disabled={isUploadingPhotos}
-                  hidden
-                />
-              </label>
+              <div className="recipe-gallery-actions">
+                <button
+                  type="button"
+                  className="recipe-gallery-ai-btn"
+                  onClick={handleGenerateOwnerGalleryAiImage}
+                  disabled={isGeneratingGalleryAi || isUploadingPhotos}
+                >
+                  {isGeneratingGalleryAi
+                    ? '🎨 Painting...'
+                    : galleryAiPaid
+                      ? '🔄 Retry AI Image (Free)'
+                      : '🎨 New AI Image (0.5 Tokens)'}
+                </button>
+                <label className={`recipe-gallery-upload-btn ${isUploadingPhotos ? 'disabled' : ''}`}>
+                  {isUploadingPhotos ? '⏳ Uploading...' : '➕ Add Dish Photos'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleUploadAdditionalPhotos}
+                    disabled={isUploadingPhotos || isGeneratingGalleryAi}
+                    hidden
+                  />
+                </label>
+              </div>
             )}
           </div>
 

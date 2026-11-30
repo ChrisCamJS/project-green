@@ -18,6 +18,12 @@ import './RecipeDetails.css';
 import { useToast } from '../context/ToastContext';
 import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
 
+const API_URL = import.meta.env.VITE_API_BASE_URL || '';
+const resolveImageSrc = (rawPath) => {
+    if (!rawPath) return '/belle-house-fiesta-bowl.jpg';
+    return (rawPath.startsWith('http') || rawPath.startsWith('data:')) ? rawPath : `${API_URL}${rawPath}`;
+};
+
 /**
  * Formats a numeric database value cleanly for display (strips trailing .00).
  */
@@ -218,6 +224,9 @@ const EditRecipe = () => {
     const [isPublishingWorkshop, setIsPublishingWorkshop] = useState(false);
     const [upgradeFeedback, setUpgradeFeedback] = useState(null);
     const [imageStyleOptions, setImageStyleOptions] = useState({ ...DEFAULT_IMAGE_STYLE_OPTIONS });
+    const [galleryImages, setGalleryImages] = useState([]);
+    const [isGeneratingGalleryAiImage, setIsGeneratingGalleryAiImage] = useState(false);
+    const [galleryPhotoBusy, setGalleryPhotoBusy] = useState(false);
     const [recipeForm, setRecipeForm] = useState({
         title: '',
         description: '',
@@ -264,6 +273,16 @@ const EditRecipe = () => {
                     isGlutenFree: Boolean(Number(data.is_gluten_free ?? (data.isGlutenFree ? 1 : 0))) || getRecipeDietaryFlags(data).glutenFree,
                     isSugarFree: Boolean(Number(data.is_sugar_free ?? (data.isSugarFree ? 1 : 1))),
                 });
+
+                const primaryImg = data.image_url || data.imageUrl || '';
+                const imgSource = data.image_source || data.imageSource || 'none';
+                if (Array.isArray(data.images) && data.images.length > 0) {
+                    setGalleryImages(data.images);
+                } else if (primaryImg && !String(primaryImg).includes('default-veggie-vault-placeholder')) {
+                    setGalleryImages([{ id: 0, image_url: primaryImg, source: imgSource }]);
+                } else {
+                    setGalleryImages([]);
+                }
             } catch (err) {
                 console.error('Failed to fetch recipe for editing:', err);
                 addToast('Could not find that recipe in the Vault.', 'error');
@@ -407,6 +426,85 @@ const EditRecipe = () => {
             addToast(err?.message || 'Could not generate AI image.', 'error');
         } finally {
             setIsGeneratingAiImage(false);
+        }
+    };
+
+    const handleAdminGenerateGalleryAiImage = async () => {
+        if (isGeneratingGalleryAiImage || galleryPhotoBusy) return;
+        setIsGeneratingGalleryAiImage(true);
+        try {
+            const base64Data = await generateRecipeImage(
+                recipeForm.title || 'Whole Food Plant-Based Dish',
+                imageStyleOptions
+            );
+            if (!base64Data) {
+                addToast("Emma's camera jammed while generating the image. Please try again.", 'error');
+                return;
+            }
+            const res = await api.addRecipePhotos(
+                id,
+                [`data:image/jpeg;base64,${base64Data}`],
+                false,
+                'ai'
+            );
+            if (res?.success) {
+                if (Array.isArray(res.images)) setGalleryImages(res.images);
+                if (res.image_url) {
+                    setRecipeForm((prev) => ({
+                        ...prev,
+                        imageUrl: res.image_url,
+                        imageSource: prev.imageSource === 'none' ? 'ai' : prev.imageSource,
+                    }));
+                }
+                addToast('New AI dish image added! Click "Set as Main" to use it as the display image.', 'success');
+            }
+        } catch (err) {
+            addToast(err?.message || 'Could not generate AI image.', 'error');
+        } finally {
+            setIsGeneratingGalleryAiImage(false);
+        }
+    };
+
+    const handleSetPrimaryGalleryPhoto = async (imageUrl) => {
+        if (!imageUrl || galleryPhotoBusy) return;
+        setGalleryPhotoBusy(true);
+        try {
+            const res = await api.setPrimaryRecipePhoto(id, imageUrl);
+            if (res?.success) {
+                if (Array.isArray(res.images)) setGalleryImages(res.images);
+                setRecipeForm((prev) => ({
+                    ...prev,
+                    imageUrl: res.image_url || imageUrl,
+                    imageSource: res.image_source || prev.imageSource,
+                }));
+                addToast('Main display image updated!', 'success');
+            }
+        } catch (err) {
+            addToast(err?.message || 'Could not set main display image.', 'error');
+        } finally {
+            setGalleryPhotoBusy(false);
+        }
+    };
+
+    const handleDeleteGalleryPhoto = async (imageId) => {
+        if (!imageId || galleryPhotoBusy) return;
+        setGalleryPhotoBusy(true);
+        try {
+            const res = await api.deleteRecipePhoto(id, imageId);
+            if (res?.success) {
+                if (Array.isArray(res.images)) setGalleryImages(res.images);
+                if (res.image_url) {
+                    setRecipeForm((prev) => ({
+                        ...prev,
+                        imageUrl: res.image_url,
+                    }));
+                }
+                addToast('Photo removed from gallery.', 'info');
+            }
+        } catch (err) {
+            addToast(err?.message || 'Could not remove photo.', 'error');
+        } finally {
+            setGalleryPhotoBusy(false);
         }
     };
 
@@ -866,6 +964,86 @@ const EditRecipe = () => {
                                     placeholder="Optional culinary notes or Emma's Deep Dive analysis..."
                                 />
                             </div>
+                        </div>
+
+                        <div className={styles.galleryCard}>
+                            <div className={styles.galleryHeader}>
+                                <div>
+                                    <h3 className={styles.galleryTitle}>🎨 Dish Photos &amp; AI Image Manager</h3>
+                                    <p className={styles.gallerySub}>
+                                        Generate a new AI dish photo at any time and choose which image is used as the main display photo.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleAdminGenerateGalleryAiImage}
+                                    disabled={isGeneratingGalleryAiImage || galleryPhotoBusy}
+                                    className={styles.galleryAiBtn}
+                                >
+                                    {isGeneratingGalleryAiImage ? '🎨 Painting AI Photo...' : '🎨 Generate New AI Image'}
+                                </button>
+                            </div>
+
+                            <div style={{ marginBottom: '0.85rem' }}>
+                                <ImageStyleOptions
+                                    value={imageStyleOptions}
+                                    onChange={setImageStyleOptions}
+                                    disabled={isGeneratingGalleryAiImage || galleryPhotoBusy}
+                                    compact
+                                />
+                            </div>
+
+                            {galleryImages.length === 0 ? (
+                                <p className={styles.galleryEmpty}>
+                                    No dish photos in this recipe&apos;s gallery yet. Generate an AI image above or upload one below.
+                                </p>
+                            ) : (
+                                <div className={styles.galleryGrid}>
+                                    {galleryImages.map((img, idx) => {
+                                        const isPrimary = String(img.image_url || '') === String(recipeForm.imageUrl || '').split(',')[0].trim();
+                                        return (
+                                            <div
+                                                key={img.id || `${img.image_url}-${idx}`}
+                                                className={`${styles.galleryItem} ${isPrimary ? styles.galleryItemPrimary : ''}`}
+                                            >
+                                                <img
+                                                    src={resolveImageSrc(img.image_url)}
+                                                    alt={`Dish option ${idx + 1}`}
+                                                    className={styles.galleryThumb}
+                                                />
+                                                <div className={styles.galleryItemFooter}>
+                                                    <span className={styles.gallerySourceTag}>
+                                                        {img.source === 'ai' ? '✨ AI' : '📷 Upload'}
+                                                    </span>
+                                                    {isPrimary ? (
+                                                        <span className={styles.galleryMainBadge}>✓ Main Photo</span>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleSetPrimaryGalleryPhoto(img.image_url)}
+                                                            disabled={galleryPhotoBusy || isGeneratingGalleryAiImage}
+                                                            className={styles.gallerySetMainBtn}
+                                                        >
+                                                            Set as Main
+                                                        </button>
+                                                    )}
+                                                    {img.id > 0 && galleryImages.length > 1 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteGalleryPhoto(img.id)}
+                                                            disabled={galleryPhotoBusy || isGeneratingGalleryAiImage}
+                                                            className={styles.galleryDelBtn}
+                                                            title="Delete photo from gallery"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
 
                         <div className={styles.formRow}>

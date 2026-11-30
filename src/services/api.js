@@ -561,10 +561,10 @@ export const api = {
     },
 
     // RECIPE PHOTO GALLERY
-    addRecipePhotos: (recipeId, images, setPrimary = false) => {
+    addRecipePhotos: (recipeId, images, setPrimary = false, source = 'user') => {
         return fetchWrapper('/recipes/photos', {
             method: 'POST',
-            body: JSON.stringify({ recipe_id: recipeId, images, set_primary: setPrimary }),
+            body: JSON.stringify({ recipe_id: recipeId, images, set_primary: setPrimary, source }),
         });
     },
 
