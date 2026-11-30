@@ -2,7 +2,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { DEFAULT_IMAGE_STYLE_OPTIONS } from '../services/geminiApi';
+import { DEFAULT_IMAGE_STYLE_OPTIONS, sendChatMessage } from '../services/geminiApi';
+import { cleanRecipeTitle } from '../utils/promptBuilder';
 import VoiceDictationButton from './VoiceDictationButton';
 import ImageStyleOptions from './RecipeDashboard/ImageStyleOptions';
 import './CreateVariantModal.css';
@@ -33,6 +34,7 @@ export default function CreateVariantModal({
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuggestingTitle, setIsSuggestingTitle] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
   const textareaRef = useRef(null);
@@ -48,6 +50,7 @@ export default function CreateVariantModal({
     setIncludeMicros(true);
     setErrorMsg(null);
     setIsSubmitting(false);
+    setIsSuggestingTitle(false);
   }, [isOpen, parentRecipe]);
 
   useEffect(() => {
@@ -105,6 +108,36 @@ export default function CreateVariantModal({
       return trimmed ? `${trimmed}. ${chipText}` : chipText;
     });
     setErrorMsg(null);
+  };
+
+  const handleSuggestVariantTitle = async () => {
+    const trimmedChanges = changesRequested.trim();
+    if (!trimmedChanges) {
+      setErrorMsg('Describe your recipe changes above first so Emma can pick a matching title!');
+      textareaRef.current?.focus();
+      return;
+    }
+    if (isSuggestingTitle || isSubmitting) return;
+
+    setIsSuggestingTitle(true);
+    setErrorMsg(null);
+    try {
+      const prompt = `Original recipe title: "${parentRecipe.title}"\nRequested variant changes: "${trimmedChanges}"\n\nReturn ONLY one appetizing, descriptive recipe title (max 75 characters) for this plant-based remix. Do NOT include quotes, brackets, emojis, or explanations.`;
+      const reply = await sendChatMessage(
+        [{ role: 'user', parts: [{ text: prompt }] }],
+        'You are Emma, a British Whole-Food Plant-Based culinary expert. Reply with only a single clean recipe title.',
+        { purpose: 'free_chat' }
+      );
+      const firstLine = String(reply || '').split('\n')[0];
+      const cleaned = cleanRecipeTitle(firstLine).slice(0, 200);
+      if (cleaned) {
+        setVariantTitle(cleaned);
+      }
+    } catch (err) {
+      setErrorMsg(err?.message || 'Emma could not suggest a title right now.');
+    } finally {
+      setIsSuggestingTitle(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -255,16 +288,27 @@ export default function CreateVariantModal({
             <label htmlFor="variant-title-input" className="variant-form-label">
               2. Variant Name / Title
             </label>
-            <input
-              id="variant-title-input"
-              type="text"
-              className="variant-text-input"
-              value={variantTitle}
-              onChange={(e) => setVariantTitle(e.target.value)}
-              placeholder="Give your remix an appetizing name..."
-              maxLength={200}
-              disabled={isSubmitting}
-            />
+            <div className="variant-title-row">
+              <input
+                id="variant-title-input"
+                type="text"
+                className="variant-text-input"
+                value={variantTitle}
+                onChange={(e) => setVariantTitle(e.target.value)}
+                placeholder="Give your remix an appetizing name, or let Emma pick..."
+                maxLength={200}
+                disabled={isSubmitting || isSuggestingTitle}
+              />
+              <button
+                type="button"
+                className="variant-suggest-title-btn"
+                onClick={handleSuggestVariantTitle}
+                disabled={isSubmitting || isSuggestingTitle}
+                title="Have Emma suggest a new title based on the original recipe and your changes"
+              >
+                {isSuggestingTitle ? '✨ Naming...' : '✨ Let Emma Name It'}
+              </button>
+            </div>
           </div>
 
           {/* 3. Image Choice */}

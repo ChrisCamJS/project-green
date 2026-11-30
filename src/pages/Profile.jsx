@@ -18,6 +18,7 @@ import {
   enablePushNotifications,
   disablePushNotifications,
 } from '../utils/devicePermissions';
+import { getStoredTheme, applyTheme } from '../utils/themeUtils';
 import './Profile.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -150,6 +151,15 @@ export default function Profile() {
     }
   });
   const [homeFeedSavedMsg, setHomeFeedSavedMsg] = useState('');
+  const [themeMode, setThemeMode] = useState(() => getStoredTheme());
+  const [themeSavedMsg, setThemeSavedMsg] = useState('');
+
+  const handleChangeTheme = (nextTheme) => {
+    const applied = applyTheme(nextTheme);
+    setThemeMode(applied);
+    setThemeSavedMsg(applied === 'dark' ? '✓ Dark mode enabled' : '✓ Light mode enabled');
+    setTimeout(() => setThemeSavedMsg(''), 2500);
+  };
 
   const handleChangeDefaultHomeFeed = (nextFeed) => {
     const normalized = nextFeed === 'stories' ? 'stories' : 'recipes';
@@ -1192,6 +1202,34 @@ export default function Profile() {
                 </button>
                 {homeFeedSavedMsg && (
                   <span className="profile-default-feed-saved">{homeFeedSavedMsg}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="profile-allergies-box">
+              <div className="profile-allergies-header">
+                <span>🌗 Appearance Theme</span>
+                <small>Switch between Light and Dark mode across The Veggie Vault on this device.</small>
+              </div>
+              <div className="profile-default-feed-row">
+                <button
+                  type="button"
+                  className={`profile-kind-pill ${themeMode === 'light' ? 'active' : ''}`}
+                  onClick={() => handleChangeTheme('light')}
+                  aria-pressed={themeMode === 'light'}
+                >
+                  ☀️ Light
+                </button>
+                <button
+                  type="button"
+                  className={`profile-kind-pill ${themeMode === 'dark' ? 'active' : ''}`}
+                  onClick={() => handleChangeTheme('dark')}
+                  aria-pressed={themeMode === 'dark'}
+                >
+                  🌙 Dark
+                </button>
+                {themeSavedMsg && (
+                  <span className="profile-default-feed-saved">{themeSavedMsg}</span>
                 )}
               </div>
             </div>

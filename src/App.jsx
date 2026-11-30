@@ -25,7 +25,10 @@ import Sitemap from './pages/Sitemap';
 import StoryReader from './pages/StoryReader';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Contact from './pages/Contact';
+import { applyTheme, getStoredTheme } from './utils/themeUtils';
 import './App.css'
+
+applyTheme(getStoredTheme());
 
 function App() {
   return (

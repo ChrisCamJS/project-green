@@ -135,14 +135,16 @@
 .variant-textarea-wrap {
   position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+  width: 100%;
 }
 
 .variant-textarea {
   flex: 1;
-  min-height: 82px;
-  padding: 0.75rem 0.9rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 0.75rem 3.25rem 0.75rem 0.9rem;
   border-radius: 10px;
   border: 1.5px solid #cbd5e1;
   font-family: inherit;
@@ -152,6 +154,15 @@
   resize: vertical;
 }
 
+.variant-textarea-mic {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+}
+
 .variant-textarea:focus,
 .variant-text-input:focus {
   outline: none;
@@ -159,7 +170,16 @@
   box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
 }
 
+.variant-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
 .variant-text-input {
+  flex: 1 1 240px;
+  min-width: 0;
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
   border: 1.5px solid #cbd5e1;
@@ -167,6 +187,29 @@
   font-size: 0.96rem;
   font-weight: 600;
   color: #0f172a;
+}
+
+.variant-suggest-title-btn {
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  border: 1.5px solid #c4b5fd;
+  background: #f5f3ff;
+  color: #5b21b6;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.variant-suggest-title-btn:hover:not(:disabled) {
+  background: #ede9fe;
+  border-color: #8b5cf6;
+}
+
+.variant-suggest-title-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .variant-image-mode-grid {

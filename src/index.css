@@ -140,3 +140,62 @@ footer {
   color: #888;
   font-size: 0.9em;
 }
+
+/* --- Light / Dark Theme Support --- */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-light: #0f172a;
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --bg-subtle: #1e293b;
+  --bg-input: #0f172a;
+  --text-main: #e2e8f0;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border-subtle: #334155;
+}
+
+html[data-theme='dark'] body {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .main-header,
+html[data-theme='dark'] .site-footer,
+html[data-theme='dark'] footer {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .recipe-card,
+html[data-theme='dark'] .recipe-details-card,
+html[data-theme='dark'] .profile-card,
+html[data-theme='dark'] .profile-section-card,
+html[data-theme='dark'] .profile-edit-card,
+html[data-theme='dark'] .recipe-chat-container,
+html[data-theme='dark'] .beta-feedback-dialog,
+html[data-theme='dark'] .social-studio-modal-dialog,
+html[data-theme='dark'] .social-studio-modal-header {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] input:not([type='checkbox']):not([type='radio']):not([type='file']),
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] select {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .profile-allergies-box {
+  background-color: rgba(127, 29, 29, 0.22);
+  border-color: #7f1d1d;
+}
+
+html[data-theme='dark'] .profile-preferences-box {
+  background-color: rgba(20, 83, 45, 0.25);
+  border-color: #166534;
+}
