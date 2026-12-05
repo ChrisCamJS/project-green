@@ -144,7 +144,7 @@
   min-width: 0;
   box-sizing: border-box;
   min-height: 88px;
-  padding: 0.75rem 3.25rem 0.75rem 0.9rem;
+  padding: 0.75rem 4rem 0.75rem 0.9rem;
   border-radius: 10px;
   border: 1.5px solid #cbd5e1;
   font-family: inherit;
@@ -156,8 +156,8 @@
 
 .variant-textarea-mic {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 24px;
+  bottom: 12px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -528,4 +528,151 @@
 .variant-submit-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+html[data-theme='dark'] .variant-modal-card {
+  background: #111827;
+  border-color: #1f2937;
+  color: #e2e8f0;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme='dark'] .variant-form-label {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .variant-form-hint,
+html[data-theme='dark'] .variant-mode-desc,
+html[data-theme='dark'] .variant-upload-meta span,
+html[data-theme='dark'] .variant-metric-label {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .variant-chip-btn {
+  background: rgba(109, 40, 217, 0.22);
+  border-color: #6d28d9;
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .variant-chip-btn:hover:not(:disabled) {
+  background: rgba(109, 40, 217, 0.38);
+  border-color: #8b5cf6;
+}
+
+html[data-theme='dark'] .variant-textarea,
+html[data-theme='dark'] .variant-text-input {
+  background: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .variant-textarea::placeholder,
+html[data-theme='dark'] .variant-text-input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] .variant-textarea:focus,
+html[data-theme='dark'] .variant-text-input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+html[data-theme='dark'] .variant-suggest-title-btn {
+  background: rgba(109, 40, 217, 0.25);
+  border-color: #7c3aed;
+  color: #e9d5ff;
+}
+
+html[data-theme='dark'] .variant-suggest-title-btn:hover:not(:disabled) {
+  background: rgba(109, 40, 217, 0.42);
+}
+
+html[data-theme='dark'] .variant-mode-option {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .variant-mode-option.selected {
+  background: rgba(109, 40, 217, 0.22);
+  border-color: #8b5cf6;
+}
+
+html[data-theme='dark'] .variant-mode-title,
+html[data-theme='dark'] .variant-upload-meta strong,
+html[data-theme='dark'] .variant-metric-val {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .variant-mode-cost-pill.base {
+  background: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .variant-mode-cost-pill.ai {
+  background: rgba(109, 40, 217, 0.35);
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .variant-upload-trigger-btn {
+  background: #0b1120;
+  border-color: #7c3aed;
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .variant-upload-trigger-btn:hover:not(:disabled) {
+  background: rgba(109, 40, 217, 0.2);
+}
+
+html[data-theme='dark'] .variant-upload-preview {
+  background: #1e293b;
+  border-color: #6d28d9;
+}
+
+html[data-theme='dark'] .variant-upload-change-btn,
+html[data-theme='dark'] .variant-cancel-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .variant-masterpiece-toggle {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .variant-masterpiece-toggle.active {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.45) 0%, rgba(146, 64, 14, 0.35) 100%);
+  border-color: #d97706;
+}
+
+html[data-theme='dark'] .variant-masterpiece-title-row strong {
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .variant-masterpiece-info p {
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .variant-balance-bar {
+  background: rgba(20, 83, 45, 0.25);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .variant-balance-bar.insufficient,
+html[data-theme='dark'] .variant-error-banner {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .variant-metric-val.cost {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .variant-insufficient-row {
+  border-top-color: #991b1b;
+  color: #fca5a5;
 }

@@ -844,6 +844,7 @@ html[data-theme='dark'] .achievement-track-meta {
 }
 
 html[data-theme='dark'] .ach-share-modal,
+html[data-theme='dark'] .ach-tree-modal,
 html[data-theme='dark'] .achievements-modal-card {
     background: #111827;
     border: 1px solid #334155;
@@ -852,4 +853,70 @@ html[data-theme='dark'] .achievements-modal-card {
 
 html[data-theme='dark'] .ach-share-modal-header h3 {
     color: #f8fafc;
+}
+
+html[data-theme='dark'] .ach-share-close {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .ach-share-preview-card {
+    background: #0f172a;
+    border-color: #1f2937;
+}
+
+html[data-theme='dark'] .ach-share-link-row input {
+    background: #0b1120;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .ach-share-download-btn {
+    background: rgba(20, 83, 45, 0.35);
+    border-color: #166534;
+    color: #86efac;
+}
+
+html[data-theme='dark'] .ach-share-download-btn:hover {
+    background: #2f855a;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .ach-social-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .ach-social-btn:hover {
+    border-color: #4ade80;
+    background: rgba(20, 83, 45, 0.35);
+    color: #86efac;
+}
+
+html[data-theme='dark'] .ach-tree-summary {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .ach-tree-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+html[data-theme='dark'] .ach-tree-node.unlocked .ach-tree-card {
+    background: rgba(20, 83, 45, 0.25);
+    border-color: #166534;
+}
+
+html[data-theme='dark'] .ach-tree-node.next .ach-tree-card {
+    background: rgba(30, 64, 175, 0.2);
+    border-color: #2563eb;
+}
+
+html[data-theme='dark'] .ach-tree-desc,
+html[data-theme='dark'] .ach-tree-target-row {
+    color: #cbd5e1;
 }

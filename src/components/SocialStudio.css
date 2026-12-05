@@ -477,3 +477,145 @@
     padding: 0.9rem;
   }
 }
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+html[data-theme='dark'] .social-studio-modal-dialog {
+  background: #0f172a;
+  border-color: #1f2937;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .social-studio-modal-header {
+  background: #111827;
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .social-studio-modal-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .social-studio-modal-subtitle {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .social-studio-modal-close {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .social-studio-modal-close:hover {
+  background: #334155;
+}
+
+html[data-theme='dark'] .social-studio-image-wrap {
+  background: #0b1120;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .social-studio-badge {
+  background: rgba(20, 83, 45, 0.4);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .social-studio-badge.neutral {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .social-studio-copy-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .social-studio-copy-card:hover {
+  background: rgba(20, 83, 45, 0.25);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .social-studio-copy-card.copied {
+  background: rgba(20, 83, 45, 0.4);
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .social-studio-card-label {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .social-studio-copy-pill {
+  background: #0f172a;
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .social-studio-card-value {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .social-studio-card-value.mono {
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .social-studio-action-btn {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .social-studio-action-btn:hover,
+html[data-theme='dark'] .social-studio-action-btn.copied {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .social-studio-hashtag-chip {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .social-studio-hashtag-chip:hover {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .social-studio-platform-tab {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .social-studio-platform-tab:hover {
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .social-studio-platform-tab.active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .social-studio-caption-box {
+  background: #0b1120;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .social-studio-caption-box:hover {
+  background: rgba(20, 83, 45, 0.2);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .social-studio-caption-box.copied {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .social-studio-caption-footer {
+  color: #94a3b8;
+}

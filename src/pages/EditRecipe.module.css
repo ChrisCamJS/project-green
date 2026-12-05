@@ -389,3 +389,139 @@
     line-height: 1;
     cursor: pointer;
 }
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+:global(html[data-theme='dark']) .adminContainer {
+    background-color: transparent;
+}
+
+:global(html[data-theme='dark']) .adminHeader h2 {
+    color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .editSubtitle {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .editSubtitle strong {
+    color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .statusToggleBar {
+    background: #111827;
+    border-color: #1f2937;
+}
+
+:global(html[data-theme='dark']) .statusLabel {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .draftBadge {
+    background: rgba(120, 53, 15, 0.4);
+    color: #fcd34d;
+    box-shadow: inset 0 0 0 1px #b45309;
+}
+
+:global(html[data-theme='dark']) .publishBadge {
+    background: rgba(20, 83, 45, 0.4);
+    color: #86efac;
+    box-shadow: inset 0 0 0 1px #166534;
+}
+
+:global(html[data-theme='dark']) .adminForm {
+    background: #111827;
+    border: 1px solid #1f2937;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .formGroup label {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .formGroup input,
+:global(html[data-theme='dark']) .formGroup textarea,
+:global(html[data-theme='dark']) .formGroup select {
+    background-color: #0b1120;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .formGroup input::placeholder,
+:global(html[data-theme='dark']) .formGroup textarea::placeholder {
+    color: #64748b;
+}
+
+:global(html[data-theme='dark']) .formGroup input:focus,
+:global(html[data-theme='dark']) .formGroup textarea:focus {
+    background-color: #0b1120;
+    border-color: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.14);
+}
+
+:global(html[data-theme='dark']) .formActions {
+    border-top-color: #1f2937;
+}
+
+:global(html[data-theme='dark']) .cancelBtn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+:global(html[data-theme='dark']) .cancelBtn:hover {
+    background-color: #334155;
+    color: #ffffff;
+    border-color: #475569;
+}
+
+:global(html[data-theme='dark']) .galleryCard {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+:global(html[data-theme='dark']) .galleryTitle {
+    color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .gallerySub,
+:global(html[data-theme='dark']) .galleryEmpty {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .galleryItem {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+:global(html[data-theme='dark']) .galleryItemPrimary {
+    border-color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .gallerySourceTag {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .galleryMainBadge {
+    background: rgba(20, 83, 45, 0.45);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .gallerySetMainBtn {
+    background: rgba(20, 83, 45, 0.35);
+    border-color: #166534;
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .gallerySetMainBtn:hover:not(:disabled) {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+:global(html[data-theme='dark']) .galleryDelBtn {
+    background: rgba(127, 29, 29, 0.35);
+    border-color: #991b1b;
+    color: #fca5a5;
+}

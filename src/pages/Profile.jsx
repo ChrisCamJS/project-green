@@ -116,6 +116,8 @@ export default function Profile() {
   const storiesSectionRef = useRef(null);
   const [storiesPage, setStoriesPage] = useState(1);
   const [showVisitorStories, setShowVisitorStories] = useState(false);
+  const [followingList, setFollowingList] = useState([]);
+  const [followingLoading, setFollowingLoading] = useState(false);
 
   const handleOpenFollowersSection = () => {
     setActiveTab('followers');
@@ -289,6 +291,22 @@ export default function Profile() {
       setPendingAvatarBase64('');
       setRemoveAvatar(false);
       setEmailForm({ email: p.email || '', currentPassword: '' });
+
+      if (p.is_own_profile) {
+        setFollowingLoading(true);
+        api.getFollowedUsers()
+          .then((followData) => {
+            setFollowingList(Array.isArray(followData?.following) ? followData.following : []);
+          })
+          .catch(() => {
+            setFollowingList([]);
+          })
+          .finally(() => {
+            setFollowingLoading(false);
+          });
+      } else {
+        setFollowingList([]);
+      }
     } catch (err) {
       setError(err.message || 'Chef profile could not be found.');
     } finally {
@@ -751,18 +769,8 @@ export default function Profile() {
           )}
         </div>
 
-        <AchievementsSection
-          achievements={profile.achievements}
-          ownerProfile={{
-            id: profile.id,
-            username: profile.username,
-            displayName: displayTitle,
-            profileImage: avatarSrc,
-          }}
-        />
-
         {profile.is_own_profile && (
-          <div className="profile-tabs" role="tablist">
+          <div className="profile-tabs" role="tablist" aria-label="Profile navigation">
             <button
               type="button"
               role="tab"
@@ -784,11 +792,29 @@ export default function Profile() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'achievements'}
+              className={`profile-tab-btn ${activeTab === 'achievements' ? 'active' : ''}`}
+              onClick={() => setActiveTab('achievements')}
+            >
+              🏆 Achievements
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'followers'}
               className={`profile-tab-btn ${activeTab === 'followers' ? 'active' : ''}`}
               onClick={() => setActiveTab('followers')}
             >
               👥 Followers ({profile.follower_count ?? 0})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'following'}
+              className={`profile-tab-btn ${activeTab === 'following' ? 'active' : ''}`}
+              onClick={() => setActiveTab('following')}
+            >
+              🤝 Following ({profile.following_count ?? followingList.length})
             </button>
             <button
               type="button"
@@ -818,6 +844,18 @@ export default function Profile() {
               🔒 Email &amp; Password
             </button>
           </div>
+        )}
+
+        {(!profile.is_own_profile || activeTab === 'achievements') && (
+          <AchievementsSection
+            achievements={profile.achievements}
+            ownerProfile={{
+              id: profile.id,
+              username: profile.username,
+              displayName: displayTitle,
+              profileImage: avatarSrc,
+            }}
+          />
         )}
       </section>
 
@@ -999,6 +1037,56 @@ export default function Profile() {
           ) : (
             <div className="profile-empty-recipes">
               <p>You don&apos;t have any followers yet. Share your profile link or publish a Masterpiece to grow your following!</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* TAB: FOLLOWING (OWN PROFILE ONLY) */}
+      {profile.is_own_profile && activeTab === 'following' && (
+        <section className="profile-panel-card" aria-label="Chefs You Follow">
+          <h2>🤝 Chefs You Follow ({profile.following_count ?? followingList.length})</h2>
+          <p className="profile-panel-subtitle">
+            Chefs you follow — their recipes appear first in your Home feed.
+          </p>
+
+          {followingLoading ? (
+            <div className="profile-empty-recipes">
+              <p>Loading followed chefs...</p>
+            </div>
+          ) : followingList.length > 0 ? (
+            <div className="profile-followers-grid">
+              {followingList.map((chef) => {
+                const cAvatar = resolveAssetUrl(chef.profile_image);
+                const cName = chef.display_name || chef.username;
+                const cInitial = (cName || 'C').charAt(0).toUpperCase();
+                return (
+                  <Link
+                    key={chef.id}
+                    to={`/profile/${encodeURIComponent(chef.username || chef.id)}`}
+                    className="profile-follower-card"
+                  >
+                    {cAvatar ? (
+                      <img src={cAvatar} alt={cName} className="profile-follower-avatar" />
+                    ) : (
+                      <div className="profile-follower-avatar-fallback">{cInitial}</div>
+                    )}
+                    <div className="profile-follower-info">
+                      <strong>{cName}</strong>
+                      <span>@{chef.username}</span>
+                      <small>
+                        🍽️ {Number(chef.recipe_count || 0)}{' '}
+                        {Number(chef.recipe_count || 0) === 1 ? 'Recipe' : 'Recipes'}
+                        {chef.location ? ` · 📍 ${chef.location}` : ''}
+                      </small>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="profile-empty-recipes">
+              <p>You aren&apos;t following any chefs yet. Explore the feed to discover plant-based creators!</p>
             </div>
           )}
         </section>
