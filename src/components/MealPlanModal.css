@@ -267,3 +267,121 @@
   background-color: #a0aec0;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+html[data-theme='dark'] .meal-plan-modal-card {
+  background-color: #111827;
+  color: #f8fafc;
+  border-color: #166534;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .meal-plan-modal-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .meal-plan-modal-close {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .meal-plan-modal-close:hover {
+  background: #334155;
+}
+
+html[data-theme='dark'] .meal-plan-recipe-preview {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .meal-plan-preview-img {
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .meal-plan-preview-info h4 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .meal-plan-status-pill.published {
+  background-color: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .meal-plan-status-pill.draft {
+  background-color: rgba(120, 53, 15, 0.45);
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .meal-plan-feedback-success {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .meal-plan-feedback-error {
+  background-color: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .meal-plan-field label,
+html[data-theme='dark'] .meal-plan-label {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .meal-plan-field input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] .meal-plan-field input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] .meal-plan-field input:focus {
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .meal-plan-chip {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .meal-plan-chip.active {
+  background-color: #2f855a;
+  border-color: #2f855a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .meal-plan-slot-pill {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .meal-plan-slot-pill.active {
+  background-color: rgba(20, 83, 45, 0.4);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .meal-plan-cancel-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .meal-plan-cancel-btn:hover {
+  background-color: #334155;
+}
+
+html[data-theme='dark'] .meal-plan-save-btn:disabled {
+  background-color: #334155;
+  color: #94a3b8;
+}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { api } from '../services/api';
+import './AdminBetaTrackerPanel.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -107,23 +108,11 @@ export default function AdminBetaTrackerPanel({ addToast }) {
     );
 
     return (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div
-                style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '1rem',
-                    padding: '1rem 1.25rem',
-                    borderRadius: '14px',
-                    background: enabled ? '#fefce8' : '#f8fafc',
-                    border: `1px solid ${enabled ? '#fde047' : '#cbd5e1'}`,
-                }}
-            >
+        <section className="beta-tracker-section">
+            <div className={`beta-tracker-banner ${enabled ? 'is-enabled' : ''}`}>
                 <div>
-                    <h3 style={{ margin: 0, fontSize: '1.08rem' }}>🐛 Beta Feedback Tracker</h3>
-                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.86rem', color: '#475569' }}>
+                    <h3>🐛 Beta Feedback Tracker</h3>
+                    <p>
                         {enabled
                             ? 'Header "🐛 Beta" button is currently LIVE so beta testers can submit bugs and screenshots.'
                             : 'Header "🐛 Beta" button is currently HIDDEN. Turn it back on for future beta patches.'}
@@ -155,16 +144,7 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                             key={st}
                             type="button"
                             onClick={() => setStatusFilter(st)}
-                            style={{
-                                padding: '0.35rem 0.75rem',
-                                borderRadius: '9999px',
-                                border: '1px solid #cbd5e1',
-                                background: statusFilter === st ? '#16a34a' : '#ffffff',
-                                color: statusFilter === st ? '#ffffff' : '#334155',
-                                fontWeight: 600,
-                                fontSize: '0.82rem',
-                                cursor: 'pointer',
-                            }}
+                            className={`beta-tracker-filter-btn ${statusFilter === st ? 'active' : ''}`}
                         >
                             {st === 'all' ? `All (${items.length})` : `${st.replace('_', ' ')} (${items.filter((i) => i.status === st).length})`}
                         </button>
@@ -173,24 +153,16 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                 <button
                     type="button"
                     onClick={loadFeedback}
-                    style={{
-                        padding: '0.35rem 0.75rem',
-                        borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        background: '#ffffff',
-                        fontSize: '0.82rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                    }}
+                    className="beta-tracker-refresh-btn"
                 >
                     🔄 Refresh
                 </button>
             </div>
 
             {loading ? (
-                <p style={{ color: '#64748b' }}>Loading beta feedback submissions...</p>
+                <p className="beta-tracker-loading">Loading beta feedback submissions...</p>
             ) : filteredItems.length === 0 ? (
-                <div style={{ padding: '1.5rem', textAlign: 'center', borderRadius: '12px', border: '1px dashed #cbd5e1', color: '#64748b' }}>
+                <div className="beta-tracker-empty">
                     No beta feedback items in this view yet.
                 </div>
             ) : (
@@ -198,28 +170,20 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                     {filteredItems.map((item) => (
                         <article
                             key={item.id}
-                            style={{
-                                padding: '1rem 1.15rem',
-                                borderRadius: '12px',
-                                background: '#ffffff',
-                                border: '1px solid #e2e8f0',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: '0.6rem',
-                            }}
+                            className="beta-tracker-card"
                         >
                             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
-                                    <span style={{ fontSize: '0.78rem', fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: '999px', background: '#f1f5f9' }}>
+                                    <span className="beta-tracker-cat-pill">
                                         {CATEGORY_LABELS[item.category] || item.category}
                                     </span>
-                                    <strong style={{ fontSize: '0.98rem' }}>#{item.id} — {item.title}</strong>
+                                    <strong className="beta-tracker-title">#{item.id} — {item.title}</strong>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                                     <select
                                         value={item.status}
                                         onChange={(e) => handleStatusChange(item, e.target.value)}
-                                        style={{ padding: '0.28rem 0.5rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 600 }}
+                                        className="beta-tracker-status-select"
                                         aria-label={`Status for feedback ${item.id}`}
                                     >
                                         {STATUS_OPTIONS.map((opt) => (
@@ -229,14 +193,14 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                                     <button
                                         type="button"
                                         onClick={() => handleDelete(item.id)}
-                                        style={{ padding: '0.28rem 0.55rem', borderRadius: '8px', border: '1px solid #fecaca', background: '#fef2f2', color: '#b91c1c', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                                        className="beta-tracker-del-btn"
                                     >
                                         Delete
                                     </button>
                                 </div>
                             </div>
 
-                            <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: '0.9rem', color: '#1e293b', lineHeight: 1.45 }}>
+                            <p className="beta-tracker-desc">
                                 {item.description}
                             </p>
 
@@ -249,7 +213,7 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                                                 key={idx}
                                                 type="button"
                                                 onClick={() => setPreviewImage(url)}
-                                                style={{ padding: 0, border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden', width: '110px', height: '78px', cursor: 'zoom-in', background: '#f8fafc' }}
+                                                className="beta-tracker-thumb-btn"
                                                 title="Click to enlarge screenshot"
                                             >
                                                 <img src={url} alt={`Feedback ${item.id} screenshot ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
@@ -259,7 +223,7 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                                 </div>
                             )}
 
-                            <div style={{ fontSize: '0.76rem', color: '#64748b', display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                            <div className="beta-tracker-meta">
                                 <span>👤 {item.username || 'Guest'}{item.email ? ` (${item.email})` : ''}</span>
                                 {item.viewport && <span>📱 {item.viewport}</span>}
                                 {item.page_url && <span>📍 {item.page_url}</span>}

@@ -222,3 +222,93 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+html[data-theme='dark'] .admin-context-panel {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .admin-context-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .admin-context-subtitle,
+html[data-theme='dark'] .admin-context-loading {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .admin-context-badge.active {
+  background: rgba(20, 83, 45, 0.4);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .admin-context-badge.empty {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .admin-context-meta-bar {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .admin-context-upload-btn {
+  background: rgba(126, 34, 206, 0.3);
+  border-color: #9333ea;
+  color: #e9d5ff;
+}
+
+html[data-theme='dark'] .admin-context-upload-btn:hover:not(:disabled) {
+  background: rgba(126, 34, 206, 0.45);
+}
+
+html[data-theme='dark'] .admin-context-formats,
+html[data-theme='dark'] .admin-context-char-count {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .admin-context-alert.error {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .admin-context-alert.success {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .admin-context-field label {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .admin-context-field input,
+html[data-theme='dark'] .admin-context-field textarea {
+  background: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .admin-context-field input:focus,
+html[data-theme='dark'] .admin-context-field textarea:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+html[data-theme='dark'] .admin-context-delete-btn {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .admin-context-delete-btn:hover:not(:disabled) {
+  background: rgba(127, 29, 29, 0.55);
+}

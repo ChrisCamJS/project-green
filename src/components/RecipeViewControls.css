@@ -174,3 +174,69 @@
         left: auto;
     }
 }
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .recipe-view-total {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .recipe-view-label {
+    color: #cbd5e1;
+}
+
+html[data-theme='dark'] .rvc-dropdown-btn {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .rvc-dropdown-btn:hover {
+    border-color: #4ade80;
+}
+
+html[data-theme='dark'] .rvc-dropdown-btn.active {
+    background-color: rgba(20, 83, 45, 0.4);
+    border-color: #166534;
+    color: #86efac;
+}
+
+html[data-theme='dark'] .rvc-dropdown-menu {
+    background: #111827;
+    border-color: #334155;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .rvc-section-title {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .rvc-pill {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .rvc-pill:hover {
+    border-color: #4ade80;
+}
+
+html[data-theme='dark'] .rvc-pill.active {
+    background-color: #2e7d32;
+    border-color: #2e7d32;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .endless-load-more-btn {
+    background: #1e293b;
+    border-color: #166534;
+    color: #86efac;
+}
+
+html[data-theme='dark'] .endless-load-more-btn:hover {
+    background: #2e7d32;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .endless-all-loaded {
+    color: #94a3b8;
+}

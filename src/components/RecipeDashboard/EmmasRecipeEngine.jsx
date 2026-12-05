@@ -1126,6 +1126,28 @@ const EmmasRecipeEngine = () => {
                                     imageStyleOptions={imageStyleOptions}
                                     onUpdateImageStyleOptions={setImageStyleOptions}
                                     onEditRecipe={handleFocusFollowUpInput}
+                                    initialSavedRecipeId={msg.savedRecipeId || null}
+                                    initialIsPublished={Boolean(msg.isPublishedMasterpiece)}
+                                    onRecipeSaved={(recipeId, isPublic) => {
+                                        setChatHistory((prev) => {
+                                            const next = prev.map((item, idx) =>
+                                                idx === index
+                                                    ? { ...item, savedRecipeId: recipeId, isPublishedMasterpiece: Boolean(isPublic) }
+                                                    : item
+                                            );
+                                            if (currentSessionId) {
+                                                saveChatSession(user?.id, {
+                                                    id: currentSessionId,
+                                                    engineMode,
+                                                    dietaryPrefs,
+                                                    chatHistory: next,
+                                                }).then(({ chats }) => {
+                                                    if (Array.isArray(chats)) setRecentChats(chats);
+                                                }).catch(() => {});
+                                            }
+                                            return next;
+                                        });
+                                    }}
                                 />
                                 {mergedIdeas.length > 0 && (
                                     <RecipeIdeaActions

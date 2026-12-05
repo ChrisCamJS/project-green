@@ -1,5 +1,5 @@
 // src/components/RecipeDashboard/RecipeResult.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import EmmaMarkdown from '../EmmaMarkdown';
 import { api } from '../../services/api';
@@ -175,19 +175,22 @@ const RecipeResult = ({
   onToggleLiveChat = null,
   externalShowLiveChat = false,
   onEditRecipe = null,
+  initialSavedRecipeId = null,
+  initialIsPublished = false,
+  onRecipeSaved = null,
 }) => {
   const navigate = useNavigate();
   const { user, spendToken, confirmTokenUsage, promptPurchaseTokens } = useAuth(); 
 
   const [isSaving, setIsSaving] = useState(false);
-  const [savedRecipeId, setSavedRecipeId] = useState(null);
+  const [savedRecipeId, setSavedRecipeId] = useState(initialSavedRecipeId);
   const [localImageUrl, setLocalImageUrl] = useState(null);
   const [imageSource, setImageSource] = useState(null);
   const [isGeneratingAiImage, setIsGeneratingAiImage] = useState(false);
   const [draftAiImagePaid, setDraftAiImagePaid] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isPublishingDraft, setIsPublishingDraft] = useState(false);
-  const [isPublishedMasterpiece, setIsPublishedMasterpiece] = useState(false);
+  const [isPublishedMasterpiece, setIsPublishedMasterpiece] = useState(Boolean(initialIsPublished));
   const [isUpgradedToMasterpiece, setIsUpgradedToMasterpiece] = useState(false);
   const [isUpgradingToMasterpiece, setIsUpgradingToMasterpiece] = useState(false);
   const [upgradeImageFailed, setUpgradeImageFailed] = useState(false);
@@ -214,6 +217,40 @@ const RecipeResult = ({
 
   const displayImageUrl = localImageUrl || imageUrl;
   const effectiveIsDraft = isDraft && !isUpgradedToMasterpiece;
+  const onRecipeSavedRef = useRef(onRecipeSaved);
+  onRecipeSavedRef.current = onRecipeSaved;
+
+  useEffect(() => {
+    if (initialSavedRecipeId) {
+      setSavedRecipeId(initialSavedRecipeId);
+      setIsPublishedMasterpiece(Boolean(initialIsPublished));
+      return;
+    }
+    if (savedRecipeId || isChat || !user?.id || !recipeMarkdown) return;
+    const { title } = extractMarkdownNutritionInputs(recipeMarkdown);
+    const normalizedTitle = title?.trim().toLowerCase();
+    if (!normalizedTitle) return;
+
+    let cancelled = false;
+    api.getFavorites()
+      .then((favs) => {
+        if (cancelled || !Array.isArray(favs)) return;
+        const match = favs.find(
+          (r) => typeof r?.title === 'string' && r.title.trim().toLowerCase() === normalizedTitle
+        );
+        if (match?.id) {
+          const isPublic = Boolean(match.isPublic);
+          setSavedRecipeId(match.id);
+          setIsPublishedMasterpiece(isPublic);
+          if (onRecipeSavedRef.current) onRecipeSavedRef.current(match.id, isPublic);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialSavedRecipeId, initialIsPublished, savedRecipeId, isChat, user?.id, recipeMarkdown]);
   const effectiveGeneratingImage = isGeneratingImage || isGeneratingAiImage;
   const effectiveImageGenFailed = imageGenFailed || upgradeImageFailed;
   const isNaturallyGf = useMemo(() => {
@@ -368,6 +405,9 @@ const RecipeResult = ({
           : (!effectiveIsDraft && Boolean(resolvedImageUrl));
         if (wasPublished) {
           setIsPublishedMasterpiece(true);
+        }
+        if (res?.recipeId && onRecipeSaved) {
+          onRecipeSaved(res.recipeId, wasPublished);
         }
         const successMsg = effectiveIsDraft
           ? 'Smashing! Your recipe draft has been locked in the Veggie Vault.'

@@ -285,3 +285,96 @@
     color: #155d27;
     text-decoration: underline;
 }
+
+/* Dark Mode Overrides */
+:global(html[data-theme='dark']) .loginCard {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-top: 5px solid var(--primary-green);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme='dark']) .loginCard h2 {
+    color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .loginCard p {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .errorMessage {
+    background-color: rgba(127, 29, 29, 0.35);
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+}
+
+:global(html[data-theme='dark']) .successMessage {
+    background-color: rgba(20, 83, 45, 0.35);
+    color: #86efac;
+    border-color: #166534;
+}
+
+:global(html[data-theme='dark']) .formGroup label,
+:global(html[data-theme='dark']) .inputGroup label,
+:global(html[data-theme='dark']) .rememberLabel {
+    color: #e2e8f0;
+}
+
+:global(html[data-theme='dark']) .formGroup input,
+:global(html[data-theme='dark']) .inputGroup input {
+    background-color: #0b1120;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .formGroup input::placeholder,
+:global(html[data-theme='dark']) .inputGroup input::placeholder {
+    color: #64748b;
+}
+
+:global(html[data-theme='dark']) .formGroup input:focus,
+:global(html[data-theme='dark']) .inputGroup input:focus {
+    border-color: #4ade80;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.18);
+}
+
+:global(html[data-theme='dark']) .passwordToggle {
+    color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .passwordToggle:hover {
+    background-color: rgba(74, 222, 128, 0.12);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .strengthBarTrack {
+    background-color: #334155;
+}
+
+:global(html[data-theme='dark']) .strengthMeta {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .checkPassed {
+    color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .checkPending {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .matchSuccess {
+    color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .matchError {
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .toggleText span {
+    color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .toggleText span:hover {
+    color: #86efac;
+}

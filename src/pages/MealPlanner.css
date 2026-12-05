@@ -2849,3 +2849,193 @@ html[data-theme='dark'] .mp-week-usda-banner {
   background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
   color: #fde68a;
 }
+
+/* Add Meal, Sauce or Condiment Modal Dark Mode */
+html[data-theme='dark'] .mp-entry-mode-tabs button {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-entry-mode-tabs button.active {
+  background-color: rgba(20, 83, 45, 0.4);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-picker-tabs button {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-picker-tabs button.active {
+  background-color: #2f855a;
+  border-color: #2f855a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .mp-picker-recipes-list {
+  background-color: #0b1120;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-picker-status {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-picker-recipe-item {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-picker-recipe-item.selected {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+}
+
+html[data-theme='dark'] .mp-picker-recipe-meta strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-picker-recipe-meta > span {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-status-pill.published {
+  background-color: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-status-pill.draft {
+  background-color: rgba(120, 53, 15, 0.45);
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .mp-status-pill.usda {
+  background-color: rgba(120, 53, 15, 0.45);
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .mp-schedule-grid label,
+html[data-theme='dark'] .mp-notes-label {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-addons-builder {
+  background-color: #0f172a;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-addons-header h4 {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-addons-header p {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-addon-chip {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-addon-chip.usda {
+  background-color: rgba(120, 53, 15, 0.25);
+  border-color: #b45309;
+}
+
+html[data-theme='dark'] .mp-addon-chip-text strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-addon-chip-text span {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-addon-chip-controls button {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-addons-tabs button {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-addons-tabs button.active {
+  background-color: rgba(20, 83, 45, 0.4);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-usda-results-list {
+  background-color: #0b1120;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-usda-item {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-usda-item:hover {
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .mp-usda-item.selected {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .mp-usda-item-main strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-usda-item-sub {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-usda-pick-pill {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-usda-portion-bar {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-usda-portion-inputs label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-usda-portion-inputs input,
+html[data-theme='dark'] .mp-usda-portion-inputs select,
+html[data-theme='dark'] .mp-recipe-addon-filters input,
+html[data-theme='dark'] .mp-recipe-addon-cat,
+html[data-theme='dark'] .mp-recipe-addon-dropdown,
+html[data-theme='dark'] .mp-recipe-addon-servings input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-usda-preview-summary {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-usda-selected-banner {
+  background-color: rgba(20, 83, 45, 0.3);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-recipe-addon-panel {
+  background-color: #1e293b;
+  border-color: #334155;
+}

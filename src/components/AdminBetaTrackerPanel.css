@@ -1,0 +1,232 @@
+.beta-tracker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.beta-tracker-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.beta-tracker-banner.is-enabled {
+  background: #fefce8;
+  border-color: #fde047;
+}
+
+.beta-tracker-banner h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #0f172a;
+}
+
+.beta-tracker-banner p {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+.beta-tracker-filter-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.beta-tracker-filter-btn.active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+.beta-tracker-refresh-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.beta-tracker-loading {
+  color: #64748b;
+}
+
+.beta-tracker-empty {
+  padding: 1.5rem;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  color: #64748b;
+}
+
+.beta-tracker-card {
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.beta-tracker-cat-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.beta-tracker-title {
+  font-size: 0.98rem;
+  color: #0f172a;
+}
+
+.beta-tracker-status-select {
+  padding: 0.28rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.beta-tracker-del-btn {
+  padding: 0.28rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.beta-tracker-desc {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
+.beta-tracker-thumb-btn {
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 110px;
+  height: 78px;
+  cursor: zoom-in;
+  background: #f8fafc;
+}
+
+.beta-tracker-meta {
+  font-size: 0.76rem;
+  color: #64748b;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .beta-tracker-banner {
+  background: #111827;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .beta-tracker-banner.is-enabled {
+  background: rgba(120, 53, 15, 0.25);
+  border-color: #b45309;
+}
+
+html[data-theme='dark'] .beta-tracker-banner h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .beta-tracker-banner p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .beta-tracker-filter-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .beta-tracker-filter-btn.active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .beta-tracker-refresh-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .beta-tracker-loading {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .beta-tracker-empty {
+  background: #0f172a;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .beta-tracker-card {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .beta-tracker-cat-pill {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .beta-tracker-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .beta-tracker-status-select {
+  background: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .beta-tracker-del-btn {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .beta-tracker-desc {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .beta-tracker-thumb-btn {
+  background: #0b1120;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .beta-tracker-meta {
+  color: #94a3b8;
+}

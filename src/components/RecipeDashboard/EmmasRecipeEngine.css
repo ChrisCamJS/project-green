@@ -2386,10 +2386,101 @@ html[data-theme='dark'] .emma-banter-bubble {
   border-left-color: #8b5cf6 !important;
 }
 
+html[data-theme='dark'] .emma-banter-bubble p,
+html[data-theme='dark'] .emma-banter-bubble li {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .emma-banter-bubble strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .emma-banter-bubble blockquote,
+html[data-theme='dark'] .recipe-content blockquote {
+  background-color: rgba(139, 92, 246, 0.12);
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .chat-markdown strong {
+  background-color: rgba(20, 83, 45, 0.4);
+  color: #86efac;
+}
+
 html[data-theme='dark'] .user-message {
-  background-color: #1e293b;
+  background: #1e293b;
   border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .user-message strong {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .recipe-result-card {
+  background-color: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .recipe-content {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-content p,
+html[data-theme='dark'] .recipe-content li {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .recipe-content h1 {
+  color: #f8fafc;
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .recipe-content h2 {
+  color: #86efac;
+  border-left-color: #4ade80;
+  background: linear-gradient(90deg, rgba(20, 83, 45, 0.35) 0%, rgba(20, 83, 45, 0) 100%);
+}
+
+html[data-theme='dark'] .recipe-content h3 {
   color: #f1f5f9;
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .recipe-content strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .recipe-content ol li::marker {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .recipe-content hr {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .export-pdf-btn {
+  background-color: rgba(107, 70, 193, 0.25);
+  color: #d8b4fe;
+  border-color: #7c3aed;
+}
+
+html[data-theme='dark'] .export-txt-btn {
+  background-color: rgba(30, 64, 175, 0.25);
+  color: #93c5fd;
+  border-color: #2563eb;
+}
+
+html[data-theme='dark'] .recent-chats-btn {
+  background-color: rgba(20, 83, 45, 0.35);
+  color: #86efac;
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .new-chat-btn {
+  background: rgba(127, 29, 29, 0.35);
+  color: #fca5a5;
+  border-color: #991b1b;
 }
 
 html[data-theme='dark'] .inline-live-chat-panel {
