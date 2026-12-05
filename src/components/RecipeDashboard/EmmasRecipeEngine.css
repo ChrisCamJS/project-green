@@ -2465,10 +2465,20 @@ html[data-theme='dark'] .export-pdf-btn {
   border-color: #7c3aed;
 }
 
+html[data-theme='dark'] .export-pdf-btn:hover:not(:disabled) {
+  background-color: rgba(107, 70, 193, 0.45);
+  color: #ede9fe;
+}
+
 html[data-theme='dark'] .export-txt-btn {
   background-color: rgba(30, 64, 175, 0.25);
   color: #93c5fd;
   border-color: #2563eb;
+}
+
+html[data-theme='dark'] .export-txt-btn:hover:not(:disabled) {
+  background-color: rgba(30, 64, 175, 0.45);
+  color: #dbeafe;
 }
 
 html[data-theme='dark'] .recent-chats-btn {
@@ -2477,10 +2487,21 @@ html[data-theme='dark'] .recent-chats-btn {
   border-color: #166534;
 }
 
+html[data-theme='dark'] .recent-chats-btn:hover:not(:disabled),
+html[data-theme='dark'] .recent-chats-btn.active {
+  background-color: rgba(20, 83, 45, 0.55);
+  color: #dcfce7;
+}
+
 html[data-theme='dark'] .new-chat-btn {
   background: rgba(127, 29, 29, 0.35);
   color: #fca5a5;
   border-color: #991b1b;
+}
+
+html[data-theme='dark'] .new-chat-btn:hover:not(:disabled) {
+  background: rgba(127, 29, 29, 0.55);
+  color: #fee2e2;
 }
 
 html[data-theme='dark'] .inline-live-chat-panel {
@@ -2494,4 +2515,41 @@ html[data-theme='dark'] .chat-tool-btn.live-audio-toggle-btn {
   background-color: #1e293b;
   border-color: #334155;
   color: #e2e8f0;
+}
+
+html[data-theme='dark'] .emma-chat-card {
+  background-color: #111827;
+  border-color: #1f2937;
+  border-left-color: #4ade80;
+  color: #e2e8f0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .emma-chat-header {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .emma-avatar {
+  background-color: rgba(20, 83, 45, 0.4);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .emma-name {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .emma-subtitle {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .emma-chat-card .recipe-content,
+html[data-theme='dark'] .emma-chat-card .recipe-content p,
+html[data-theme='dark'] .emma-chat-card .recipe-content li {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .user-ref-badge {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
 }

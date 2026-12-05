@@ -742,3 +742,122 @@
 .result-dietary-pill.sugar-free {
   background-color: #b7791f;
 }
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+html[data-theme='dark'] .draft-workshop-card {
+  background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
+  border-color: #166534;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .draft-workshop-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .draft-workshop-header p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .workshop-status-pill.draft {
+  background-color: rgba(120, 53, 15, 0.45);
+  color: #fde68a;
+  border-color: #b45309;
+}
+
+html[data-theme='dark'] .workshop-status-pill.published {
+  background-color: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .workshop-check {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .workshop-check.done {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .workshop-feedback {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .workshop-btn.vault-link-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .workshop-btn.vault-link-btn:hover {
+  background-color: #334155;
+}
+
+html[data-theme='dark'] .vault-btn.saving,
+html[data-theme='dark'] .view-live-btn.unpublished,
+html[data-theme='dark'] .view-live-btn:disabled {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+}
+
+.result-top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.result-top-bar .result-dietary-badges {
+  margin-bottom: 0;
+}
+
+.result-live-chat-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: #e6fffa;
+  color: #319795;
+  border: 2px solid #81e6d9;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+@media (max-width: 600px) {
+  .result-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .result-live-chat-btn {
+    align-self: flex-end;
+  }
+}
+
+.result-live-chat-btn.active {
+  background: #fed7d7;
+  color: #c53030;
+  border-color: #feb2b2;
+}
+
+html[data-theme='dark'] .result-live-chat-btn {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .result-live-chat-btn.active {
+  background: rgba(127, 29, 29, 0.4);
+  border-color: #991b1b;
+  color: #fca5a5;
+}

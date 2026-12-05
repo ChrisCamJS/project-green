@@ -300,14 +300,7 @@ const EmmasRecipeEngine = () => {
                 user?.dietary_preferences || ''
             );
             
-            const isShouldGenerateMasterpieceImg = engineMode === 'full' && baseHistory.length === 0;
             const activeImageOpts = imageOptionsOverride || imageStyleOptions;
-            if (isShouldGenerateMasterpieceImg) {
-                setIsGeneratingImage(true);
-                setImageGenFailed(false);
-                setLastImagePrompt(imageSubjectHint);
-            }
-
             const isFreeChatMode = engineMode === 'chat';
             const modelReplyText = await sendChatMessage(
                 isFreeChatMode ? apiHistory.slice(-12) : apiHistory,
@@ -315,19 +308,32 @@ const EmmasRecipeEngine = () => {
                 isFreeChatMode ? { purpose: 'free_chat' } : {}
             );
 
-            let emmaCommentary = '';
-            let recipeMarkdown = modelReplyText;
+            const hasFormattedRecipe =
+                !isChatActive &&
+                /^#\s+.+/m.test(modelReplyText) &&
+                /##\s*(?:Ingredients|Instructions)/i.test(modelReplyText);
 
-            if (!isChatActive) {
-                const titleMatchIndex = modelReplyText.indexOf('# ');
+            let emmaCommentary = '';
+            let recipeMarkdown = '';
+
+            if (isChatActive) {
+                recipeMarkdown = modelReplyText;
+            } else if (hasFormattedRecipe) {
+                const titleMatchIndex = modelReplyText.search(/^#\s+/m);
                 if (titleMatchIndex > 0) {
                     emmaCommentary = modelReplyText.substring(0, titleMatchIndex).trim();
                     recipeMarkdown = modelReplyText.substring(titleMatchIndex).trim();
+                } else {
+                    recipeMarkdown = modelReplyText.trim();
                 }
                 recipeMarkdown = recipeMarkdown.replace(
                     /^(#\s+)(?:\*+\s*)?\[([^\]]+)\](?:\s*\*+)?(\s*(?:\r?\n|$))/,
                     '$1$2$3'
                 );
+            } else {
+                // Emma asked substitution or clarification questions before generating the recipe
+                emmaCommentary = modelReplyText.trim();
+                recipeMarkdown = '';
             }
 
             const finalHistory = [
@@ -342,18 +348,21 @@ const EmmasRecipeEngine = () => {
             setChatHistory(finalHistory);
             setCurrentSessionId(activeSessionId);
 
-            if (isShouldGenerateMasterpieceImg) {
+            const shouldGenerateMasterpieceNow =
+                engineMode === 'full' &&
+                hasFormattedRecipe &&
+                !recipeImage;
+
+            if (shouldGenerateMasterpieceNow) {
+                setIsGeneratingImage(true);
+                setImageGenFailed(false);
                 const resolvedImagePrompt = extractGeneratedDishPrompt(recipeMarkdown, imageSubjectHint);
                 setLastImagePrompt(resolvedImagePrompt);
                 triggerMasterpieceImageGeneration(resolvedImagePrompt, activeImageOpts);
-            }
 
-            if (
-                engineMode === 'full' &&
-                baseHistory.length === 0 &&
-                localStorage.getItem('emmaMasterpieceSaveReminderDismissed') !== 'true'
-            ) {
-                setShowMasterpieceSaveModal(true);
+                if (localStorage.getItem('emmaMasterpieceSaveReminderDismissed') !== 'true') {
+                    setShowMasterpieceSaveModal(true);
+                }
             }
 
             const { chats } = await saveChatSession(user?.id, {
@@ -1064,7 +1073,10 @@ const EmmasRecipeEngine = () => {
                         );
                     } else {
                         const rawCommentary = msg.displayParts?.commentary;
-                        const rawRecipeText = msg.displayParts?.recipe || msg.parts?.[0]?.text || '';
+                        const rawRecipeText =
+                            msg.displayParts?.recipe !== undefined
+                                ? msg.displayParts.recipe
+                                : (msg.parts?.[0]?.text || '');
                         const { cleanText: cleanCommentary, ideas: commentaryIdeas } = rawCommentary
                             ? extractRecipeIdeas(rawCommentary)
                             : { cleanText: '', ideas: [] };
@@ -1114,6 +1126,7 @@ const EmmasRecipeEngine = () => {
                                     </div>
                                 )}
                                 
+                                {cleanRecipeText && (
                                 <RecipeResult 
                                     recipeMarkdown={cleanRecipeText} 
                                     imageUrl={engineMode === 'full' ? recipeImage : null} 
@@ -1149,6 +1162,7 @@ const EmmasRecipeEngine = () => {
                                         });
                                     }}
                                 />
+                                )}
                                 {mergedIdeas.length > 0 && (
                                     <RecipeIdeaActions
                                         ideas={mergedIdeas}

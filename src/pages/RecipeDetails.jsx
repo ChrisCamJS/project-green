@@ -2076,26 +2076,6 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
         {user ? (
             <>
-                {/* --- LIVE AUDIO CHAT TOGGLE --- */}
-                <div className="no-print" style={{ margin: '0 1.5rem 1rem 1.5rem', display: 'flex', justifyContent: 'flex-end' }}>
-                    <button
-                        type="button"
-                        onClick={handleToggleDetailsLiveChat}
-                        style={{
-                            background: showLiveChat ? '#fed7d7' : '#e6fffa',
-                            color: showLiveChat ? '#c53030' : '#319795',
-                            border: `2px solid ${showLiveChat ? '#feb2b2' : '#81e6d9'}`,
-                            padding: '8px 16px',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            fontWeight: 'bold',
-                            transition: 'all 0.2s'
-                        }}
-                    >
-                        {showLiveChat ? '🛑 Close Live Chat' : '🎙️ Ask Emma Live'}
-                    </button>
-                </div>
-
                 {/* --- THE LIVE CHAT COMPONENT --- */}
                 {showLiveChat && (
                     <div className="no-print" style={{ margin: '0 1.5rem 1rem 1.5rem' }}>
@@ -2172,18 +2152,27 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                             className="recipe-chat-input"
                             disabled={isChatting}
                         />
-                        <VoiceDictationButton
-                            value={chatMessage}
-                            onChange={setChatMessage}
-                            disabled={isChatting}
-                        />
-                        <button
-                            type="submit"
-                            disabled={isChatting || !chatMessage.trim()}
-                            className="recipe-chat-submit-btn"
-                        >
-                            {isChatting ? 'Thinking...' : 'Ask'}
-                        </button>
+                        <div className="recipe-chat-actions">
+                            <button
+                                type="button"
+                                onClick={handleToggleDetailsLiveChat}
+                                className={`recipe-live-chat-btn ${showLiveChat ? 'active' : ''}`}
+                            >
+                                {showLiveChat ? '🛑 Close Live' : '🎙️ Ask Emma Live'}
+                            </button>
+                            <VoiceDictationButton
+                                value={chatMessage}
+                                onChange={setChatMessage}
+                                disabled={isChatting}
+                            />
+                            <button
+                                type="submit"
+                                disabled={isChatting || !chatMessage.trim()}
+                                className="recipe-chat-submit-btn"
+                            >
+                                {isChatting ? 'Thinking...' : 'Ask'}
+                            </button>
+                        </div>
                     </form>
                 </div>
             </>

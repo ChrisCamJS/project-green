@@ -1,11 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { applyTheme, getStoredTheme } from '../utils/themeUtils';
 import './Footer.css';
 
 const Footer = () => {
   const { user, logout } = useAuth();
   const isAdmin = Boolean(user?.is_admin === 1 || user?.is_admin === true || user?.role === 'admin');
+  const [theme, setTheme] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
+      ? 'dark'
+      : getStoredTheme()
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
+    const observer = new MutationObserver(() => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      setTheme(current);
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const handleToggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(applyTheme(next));
+  };
 
   return (
     <footer className="vault-footer" role="contentinfo">
@@ -68,6 +89,16 @@ const Footer = () => {
                     <li><Link to="/forgot-password">Reset Forgotten Password</Link></li>
                   </>
                 )}
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleToggleTheme}
+                    className="footer-text-btn"
+                    aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  >
+                    {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
+                  </button>
+                </li>
               </ul>
             </div>
           </nav>

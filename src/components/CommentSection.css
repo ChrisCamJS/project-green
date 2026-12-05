@@ -290,3 +290,9 @@ html[data-theme='dark'] .image-upload-btn {
   color: #e2e8f0;
   border: 1px solid #334155;
 }
+
+html[data-theme='dark'] .submit-btn:disabled {
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+}

@@ -867,34 +867,24 @@ const RecipeResult = ({
       ))}
 
       {/* Live Chat Toggle Button */}
-      {!isChat && (
-          <button 
-              type="button"
-              onClick={handleToggleRecipeLiveChat}
-              style={{ 
-                  float: 'right', 
-                  background: showLiveChat ? '#fed7d7' : '#e6fffa', 
-                  color: showLiveChat ? '#c53030' : '#319795', 
-                  border: `2px solid ${showLiveChat ? '#feb2b2' : '#81e6d9'}`, 
-                  padding: '8px 16px', 
-                  borderRadius: '8px', 
-                  cursor: 'pointer', 
-                  fontWeight: 'bold',
-                  marginBottom: '1rem',
-                  transition: 'all 0.2s'
-              }}
+      <div className="result-top-bar">
+        {(isOilFree || isGlutenFree || isSugarFree) && (
+          <div className="result-dietary-badges">
+            {isOilFree && <span className="result-dietary-pill oil-free">Oil-Free</span>}
+            {isGlutenFree && <span className="result-dietary-pill gluten-free">Gluten-Free</span>}
+            {isSugarFree && <span className="result-dietary-pill sugar-free">Refined Sugar-Free</span>}
+          </div>
+        )}
+        {!isChat && (
+          <button
+            type="button"
+            onClick={handleToggleRecipeLiveChat}
+            className={`result-live-chat-btn ${showLiveChat ? 'active' : ''}`}
           >
-              {showLiveChat ? '🛑 Close Live Chat' : '🎙️ Ask Emma Live'}
+            {showLiveChat ? '🛑 Close Live Chat' : '🎙️ Ask Emma Live'}
           </button>
-      )}
-
-      {(isOilFree || isGlutenFree || isSugarFree) && (
-        <div className="result-dietary-badges">
-          {isOilFree && <span className="result-dietary-pill oil-free">Oil-Free</span>}
-          {isGlutenFree && <span className="result-dietary-pill gluten-free">Gluten-Free</span>}
-          {isSugarFree && <span className="result-dietary-pill sugar-free">Refined Sugar-Free</span>}
-        </div>
-      )}
+        )}
+      </div>
 
       {/* The Inline Live Chat Box */}
       {showLiveChat && !isChat && (

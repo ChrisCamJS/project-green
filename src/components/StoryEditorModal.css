@@ -638,10 +638,22 @@ html[data-theme='dark'] .story-tool-upload-btn {
   color: #e9d5ff;
 }
 
+html[data-theme='dark'] .story-tool-upload-btn:hover {
+  background: rgba(107, 33, 168, 0.45);
+  color: #f3e8ff;
+}
+
 html[data-theme='dark'] .story-tool-youtube-btn {
   background: rgba(127, 29, 29, 0.3);
   border-color: #991b1b;
   color: #fca5a5;
+}
+
+html[data-theme='dark'] .story-tool-youtube-btn:hover,
+html[data-theme='dark'] .story-tool-youtube-btn.active {
+  background: rgba(127, 29, 29, 0.5);
+  border-color: #dc2626;
+  color: #fee2e2;
 }
 
 html[data-theme='dark'] .story-tool-html-btn {
@@ -682,6 +694,11 @@ html[data-theme='dark'] .story-auto-excerpt-btn {
   background: rgba(107, 33, 168, 0.25);
   border-color: #7e22ce;
   color: #e9d5ff;
+}
+
+html[data-theme='dark'] .story-auto-excerpt-btn:hover:not(:disabled) {
+  background: rgba(107, 33, 168, 0.45);
+  color: #f3e8ff;
 }
 
 html[data-theme='dark'] .story-editor-footer {

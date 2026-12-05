@@ -380,7 +380,7 @@ export function buildReferencePayload({
     effectiveUserText =
       engineMode === 'chat'
         ? 'Please review this reference document/recipe and share your thoughts.'
-        : 'Use the provided reference recipe/document as the base and generate a complete Whole-Food Plant-Based recipe adapted to my dietary settings.';
+        : 'Please analyze this imported recipe for any non-plant-based, restricted, or avoided ingredients, ask me about any key substitutions you recommend, and then build the Whole-Food Plant-Based version.';
   }
 
   const baseApiLead =

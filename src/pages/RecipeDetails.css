@@ -1191,6 +1191,33 @@
   box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.15);
 }
 
+.recipe-chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.recipe-live-chat-btn {
+  margin-right: auto;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  border: 2px solid #81e6d9;
+  background: #e6fffa;
+  color: #319795;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.recipe-live-chat-btn.active {
+  background: #fed7d7;
+  color: #c53030;
+  border-color: #feb2b2;
+}
+
 .recipe-chat-submit-btn {
   flex-shrink: 0;
   white-space: nowrap;
@@ -1210,6 +1237,7 @@
 
 .recipe-chat-submit-btn:disabled {
   background-color: #d1d5db;
+  color: #4b5563;
   cursor: not-allowed;
 }
 
@@ -1225,6 +1253,11 @@
     min-height: 112px;
     padding: 0.85rem 0.95rem;
     overflow-y: auto;
+  }
+
+  .recipe-chat-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .recipe-chat-submit-btn {
@@ -2164,4 +2197,22 @@ html[data-theme='dark'] .recipe-chat-input {
   background-color: #0b1120;
   border-color: #334155;
   color: #f8fafc;
+}
+
+html[data-theme='dark'] .recipe-live-chat-btn {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .recipe-live-chat-btn.active {
+  background: rgba(127, 29, 29, 0.4);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .recipe-chat-submit-btn:disabled {
+  background-color: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
 }

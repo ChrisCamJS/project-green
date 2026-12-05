@@ -208,96 +208,41 @@ export const AuthProvider = ({ children }) => {
                     aria-modal="true"
                     aria-labelledby="token-confirm-title"
                     onClick={handleCancelTokenPrompt}
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        backgroundColor: 'rgba(15, 23, 42, 0.58)',
-                        backdropFilter: 'blur(4px)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '1rem',
-                        zIndex: 10000,
-                    }}
+                    className="token-confirm-backdrop"
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        style={{
-                            backgroundColor: '#ffffff',
-                            borderRadius: '14px',
-                            maxWidth: '460px',
-                            width: '100%',
-                            padding: '1.65rem',
-                            boxShadow: '0 24px 48px rgba(0, 0, 0, 0.22)',
-                            border: '2px solid #48bb78',
-                            color: '#1a202c',
-                            fontFamily: 'inherit',
-                        }}
+                        className="token-confirm-card"
                     >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.85rem' }}>
-                            <h3 id="token-confirm-title" style={{ margin: 0, fontSize: '1.25rem', color: '#1a202c' }}>
+                            <h3 id="token-confirm-title" className="token-confirm-title">
                                 🪙 Confirm Token Usage
                             </h3>
-                            <span
-                                style={{
-                                    backgroundColor: '#fefcbf',
-                                    color: '#975a16',
-                                    border: '1px solid #f6e05e',
-                                    padding: '0.28rem 0.7rem',
-                                    borderRadius: '9999px',
-                                    fontSize: '0.84rem',
-                                    fontWeight: 700,
-                                    whiteSpace: 'nowrap',
-                                }}
-                            >
+                            <span className="token-confirm-badge">
                                 {promptCost} {tokenUnit}
                             </span>
                         </div>
 
-                        <p style={{ margin: '0 0 1rem 0', color: '#2d3748', lineHeight: 1.5, fontSize: '0.98rem' }}>
+                        <p className="token-confirm-action">
                             <strong>Action:</strong> {tokenPrompt.actionLabel}
                         </p>
 
-                        <div
-                            style={{
-                                backgroundColor: '#f7fafc',
-                                border: '1px solid #e2e8f0',
-                                borderRadius: '10px',
-                                padding: '0.85rem 1rem',
-                                marginBottom: '1rem',
-                                fontSize: '0.92rem',
-                                color: '#4a5568',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: '0.35rem',
-                            }}
-                        >
+                        <div className="token-confirm-summary">
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <span>Current Balance:</span>
                                 <strong>{Number(currentBalance.toFixed(2))} tokens</strong>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <span>Cost if You Continue:</span>
-                                <strong style={{ color: '#c05621' }}>-{Number(promptCost.toFixed(2))} {tokenUnit.toLowerCase()}</strong>
+                                <strong className="token-confirm-cost">-{Number(promptCost.toFixed(2))} {tokenUnit.toLowerCase()}</strong>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e2e8f0', paddingTop: '0.35rem', marginTop: '0.15rem' }}>
+                            <div className="token-confirm-remaining-row">
                                 <span>Remaining Balance:</span>
-                                <strong style={{ color: '#276749' }}>{Number(projectedBalance.toFixed(2))} tokens</strong>
+                                <strong className="token-confirm-remaining">{Number(projectedBalance.toFixed(2))} tokens</strong>
                             </div>
                         </div>
 
-                        <label
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.55rem',
-                                fontSize: '0.9rem',
-                                color: '#4a5568',
-                                marginBottom: '1.25rem',
-                                cursor: 'pointer',
-                                userSelect: 'none',
-                            }}
-                        >
+                        <label className="token-confirm-checkbox-label">
                             <input
                                 type="checkbox"
                                 checked={dontAskAgain}
@@ -311,32 +256,14 @@ export const AuthProvider = ({ children }) => {
                             <button
                                 type="button"
                                 onClick={handleCancelTokenPrompt}
-                                style={{
-                                    padding: '0.6rem 1.1rem',
-                                    borderRadius: '8px',
-                                    border: '1px solid #cbd5e0',
-                                    backgroundColor: '#ffffff',
-                                    color: '#4a5568',
-                                    fontWeight: 600,
-                                    fontSize: '0.92rem',
-                                    cursor: 'pointer',
-                                }}
+                                className="token-confirm-cancel-btn"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="button"
                                 onClick={handleConfirmTokenPrompt}
-                                style={{
-                                    padding: '0.6rem 1.2rem',
-                                    borderRadius: '8px',
-                                    border: 'none',
-                                    backgroundColor: '#2f855a',
-                                    color: '#ffffff',
-                                    fontWeight: 700,
-                                    fontSize: '0.92rem',
-                                    cursor: 'pointer',
-                                }}
+                                className="token-confirm-proceed-btn"
                             >
                                 Continue ({promptCost} {tokenUnit})
                             </button>
