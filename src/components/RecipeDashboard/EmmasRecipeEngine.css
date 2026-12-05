@@ -2553,3 +2553,124 @@ html[data-theme='dark'] .user-ref-badge {
   border-color: #334155;
   color: #cbd5e1;
 }
+
+html[data-theme='dark'] .welcome-modal-content {
+  background: #111827;
+  border-color: #166534;
+  color: #f8fafc;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .welcome-modal-content h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .welcome-modal-content p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .modal-preferences {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .checkbox-label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .reference-section {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .reference-section.open {
+  background-color: #111827;
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .reference-toggle-btn {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .reference-toggle-btn.has-ref {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .reference-toggle-btn:hover:not(:disabled) {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .reference-toggle-arrow,
+html[data-theme='dark'] .reference-help-text {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .reference-summary-pill {
+  background-color: rgba(17, 94, 89, 0.35);
+  border-color: #0f766e;
+  color: #5eead4;
+}
+
+html[data-theme='dark'] .reference-drawer {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .reference-upload-btn {
+  background-color: rgba(30, 64, 175, 0.25);
+  border-color: #2563eb;
+  color: #93c5fd;
+}
+
+html[data-theme='dark'] .reference-upload-btn:hover:not(.disabled) {
+  background-color: rgba(30, 64, 175, 0.45);
+}
+
+html[data-theme='dark'] .reference-gdrive-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .reference-gdrive-btn:hover:not(:disabled) {
+  background-color: #334155;
+}
+
+html[data-theme='dark'] .reference-file-chip {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .reference-chip-kind {
+  background-color: rgba(20, 83, 45, 0.6);
+  color: #dcfce7;
+}
+
+html[data-theme='dark'] .reference-remove-btn {
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .reference-error-msg {
+  background-color: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .reference-paste-header label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .reference-clear-paste-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .reference-paste-textarea {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .reference-paste-textarea::placeholder {
+  color: #64748b;
+}

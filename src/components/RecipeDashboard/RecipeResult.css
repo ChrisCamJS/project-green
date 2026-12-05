@@ -861,3 +861,43 @@ html[data-theme='dark'] .result-live-chat-btn.active {
   border-color: #991b1b;
   color: #fca5a5;
 }
+
+html[data-theme='dark'] .advanced-micros-content {
+  background-color: #111827;
+  border-color: #5b21b6;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .advanced-micros-header {
+  border-bottom-color: #3b0764;
+}
+
+html[data-theme='dark'] .advanced-micros-content h3 {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .advanced-micros-content p,
+html[data-theme='dark'] .advanced-micros-content li {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .advanced-micros-content strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .calc-micros-btn {
+  background-color: rgba(30, 64, 175, 0.28);
+  color: #93c5fd;
+  border-color: #2563eb;
+}
+
+html[data-theme='dark'] .calc-micros-btn:hover:not(.calculating) {
+  background-color: rgba(30, 64, 175, 0.48);
+  color: #dbeafe;
+}
+
+html[data-theme='dark'] .calc-micros-btn.calculating {
+  background-color: #1e293b;
+  color: #64748b;
+  border-color: #334155;
+}
