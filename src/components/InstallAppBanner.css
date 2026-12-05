@@ -247,3 +247,74 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .pwa-guide-backdrop {
+  background-color: rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme='dark'] .pwa-guide-modal {
+  background-color: #111827;
+  color: #f8fafc;
+  border-color: #2f855a;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .pwa-guide-icon {
+  border-color: #2f855a;
+}
+
+html[data-theme='dark'] .pwa-guide-title-row h3 {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .pwa-guide-title-row p {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .pwa-guide-close-x {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .pwa-guide-close-x:hover {
+  background-color: #334155;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .pwa-guide-tab {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .pwa-guide-tab:hover {
+  background-color: #283548;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .pwa-guide-tab.active {
+  background-color: rgba(47, 133, 90, 0.22);
+  border-color: #48bb78;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .pwa-guide-body {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .pwa-guide-steps {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .pwa-guide-steps strong {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .pwa-guide-steps code {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}

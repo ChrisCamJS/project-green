@@ -51,7 +51,10 @@ async function fetchWrapper(endpoint, options = {}) {
                     ? `/login?redirect=${encodeURIComponent(currentPath)}`
                     : '/login'; // Or reload so AuthContext resets
             }
-            throw new Error(data.error || data.message || 'Something went wrong with the API!');
+            const apiErr = new Error(data.error || data.message || 'Something went wrong with the API!');
+            apiErr.status = response.status;
+            apiErr.data = data;
+            throw apiErr;
         }
 
         const method = String(options.method || 'GET').toUpperCase();
@@ -536,10 +539,13 @@ export const api = {
     },
 
     // AI PROXY (KEEPS GEMINI API KEY SERVER-SIDE)
-    aiChat: (contents, systemInstruction, purpose = null) => {
+    aiChat: (contents, systemInstruction, purpose = null, extra = {}) => {
         const body = { contents, systemInstruction };
         if (purpose) {
             body.purpose = purpose;
+        }
+        if (extra?.confirmTokenFallback) {
+            body.confirm_token_fallback = true;
         }
         return fetchWrapper('/ai/chat', {
             method: 'POST',
@@ -749,6 +755,20 @@ export const api = {
         return fetchWrapper('/admin/settings/signup-tokens', {
             method: 'PUT',
             body: JSON.stringify({ default_signup_tokens: Number(defaultSignupTokens) }),
+        });
+    },
+
+    getAdminAiLimitsSetting: () => {
+        return fetchWrapper('/admin/settings/ai-limits');
+    },
+
+    saveAdminAiLimitsSetting: ({ dailyFreeChatLimit, dailyFreeDraftLimit }) => {
+        return fetchWrapper('/admin/settings/ai-limits', {
+            method: 'PUT',
+            body: JSON.stringify({
+                daily_free_chat_limit: Number(dailyFreeChatLimit),
+                daily_free_draft_limit: Number(dailyFreeDraftLimit),
+            }),
         });
     }
 };

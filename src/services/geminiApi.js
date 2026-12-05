@@ -8,14 +8,54 @@ export const sendChatMessage = async (chatHistory, systemInstructionText, option
     parts,
   }));
 
+  const purpose = options?.purpose || null;
+
   try {
     const data = await api.aiChat(
       apiContents,
       { parts: [{ text: systemInstructionText }] },
-      options?.purpose || null
+      purpose
     );
+    if (data?.tokensRemaining !== undefined && options?.syncTokenBalance) {
+      options.syncTokenBalance(data.tokensRemaining);
+    }
     return data.text;
   } catch (error) {
+    const errData = error?.data;
+    if (error?.status === 429 && errData?.code === 'DAILY_LIMIT_REACHED') {
+      const tokenCost = Number(errData.token_cost ?? 0.05);
+      const dailyLimit = Number(errData.daily_limit ?? (errData.limit_type === 'recipe_draft' ? 10 : 20));
+      const actionLabel =
+        errData.limit_type === 'recipe_draft'
+          ? `Continue Recipe Drafts past ${dailyLimit}/day (${tokenCost} Tokens/prompt)`
+          : `Continue Emma Chat past ${dailyLimit}/day (${tokenCost} Tokens/msg)`;
+
+      if (!errData.can_continue_with_tokens) {
+        if (options?.promptPurchaseTokens) {
+          await options.promptPurchaseTokens(tokenCost, actionLabel);
+        }
+        throw error;
+      }
+
+      if (options?.confirmTokenUsage) {
+        const confirmed = await options.confirmTokenUsage(tokenCost, actionLabel);
+        if (!confirmed) {
+          const cancelErr = new Error('Token usage cancelled.');
+          cancelErr.cancelled = true;
+          throw cancelErr;
+        }
+        const paidData = await api.aiChat(
+          apiContents,
+          { parts: [{ text: systemInstructionText }] },
+          purpose,
+          { confirmTokenFallback: true }
+        );
+        if (paidData?.tokensRemaining !== undefined && options?.syncTokenBalance) {
+          options.syncTokenBalance(paidData.tokensRemaining);
+        }
+        return paidData.text;
+      }
+    }
     console.error("Gemini Chat API Error:", error);
     throw error;
   }

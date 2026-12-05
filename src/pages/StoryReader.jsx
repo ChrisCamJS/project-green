@@ -8,6 +8,7 @@ import StoryCard from '../components/StoryCard';
 import { resolveStoryAssetUrl, formatStoryDate } from '../utils/storyUtils';
 import StoryEditorModal from '../components/StoryEditorModal';
 import VariantBadge from '../components/VariantBadge';
+import { showAlert } from '../utils/alertModal';
 import { navigateToLogin } from '../utils/authRedirect';
 import './StoryReader.css';
 
@@ -131,7 +132,7 @@ const StoryReader = () => {
         }
       }
     } catch (err) {
-      alert(err?.message || 'Could not delete story.');
+      showAlert(err?.message || 'Could not delete story.');
       setIsDeleting(false);
     }
   };

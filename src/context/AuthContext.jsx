@@ -181,6 +181,16 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    const syncTokenBalance = (tokensRemaining) => {
+        if (tokensRemaining === undefined || tokensRemaining === null || Number.isNaN(Number(tokensRemaining))) return;
+        setUser((prev) => {
+            if (!prev) return prev;
+            const updatedUser = { ...prev, generation_tokens: Number(tokensRemaining) };
+            localStorage.setItem('vault_user', JSON.stringify(updatedUser));
+            return updatedUser;
+        });
+    };
+
     const currentBalance = Number(user?.generation_tokens ?? 0);
     const promptCost = Number(tokenPrompt?.cost ?? 0);
     const projectedBalance = Math.max(0, currentBalance - promptCost);
@@ -198,6 +208,7 @@ export const AuthProvider = ({ children }) => {
                 updateUser,
                 confirmTokenUsage,
                 promptPurchaseTokens,
+                syncTokenBalance,
             }}
         >
             {children}

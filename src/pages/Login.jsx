@@ -4,6 +4,7 @@ import styles from './Login.module.css';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { consumeLoginRedirect } from '../utils/authRedirect';
+import { showAlert } from '../utils/alertModal';
 
 const Login = () => {
     // Grabbing the login dispatcher from AuthContext
@@ -62,7 +63,7 @@ const Login = () => {
                 const isAdmin = response.user.is_admin === 1 || response.user.is_admin === '1' || response.user.is_admin === true;
                 const identifier = response.user.username;
                 
-                alert(isAdmin 
+                await showAlert(isAdmin 
                     ? `Welcome back, ${identifier} => You're wielding Admin privileges!` 
                     : `Welcome back to the vault, ${identifier}!`
                 );

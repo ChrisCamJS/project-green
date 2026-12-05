@@ -40,6 +40,9 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
   // Default new-account signup tokens setting
   const [defaultSignupTokens, setDefaultSignupTokens] = useState('10');
   const [savingSignupTokens, setSavingSignupTokens] = useState(false);
+  const [dailyFreeChatLimit, setDailyFreeChatLimit] = useState('20');
+  const [dailyFreeDraftLimit, setDailyFreeDraftLimit] = useState('10');
+  const [savingAiLimits, setSavingAiLimits] = useState(false);
 
   const loadUsage = useCallback(async () => {
     setLoading(true);
@@ -70,6 +73,19 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
       .then((res) => {
         if (active && res?.success && res.default_signup_tokens !== undefined) {
           setDefaultSignupTokens(String(res.default_signup_tokens));
+        }
+      })
+      .catch(() => {});
+    api
+      .getAdminAiLimitsSetting()
+      .then((res) => {
+        if (active && res?.success) {
+          if (res.daily_free_chat_limit !== undefined) {
+            setDailyFreeChatLimit(String(res.daily_free_chat_limit));
+          }
+          if (res.daily_free_draft_limit !== undefined) {
+            setDailyFreeDraftLimit(String(res.daily_free_draft_limit));
+          }
         }
       })
       .catch(() => {});
@@ -201,6 +217,35 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
     }
   };
 
+  const handleSaveAiLimits = async (e) => {
+    e.preventDefault();
+    const chatNum = Number(dailyFreeChatLimit);
+    const draftNum = Number(dailyFreeDraftLimit);
+    if (
+      !Number.isInteger(chatNum) || chatNum < 0 || chatNum > 10000 ||
+      !Number.isInteger(draftNum) || draftNum < 0 || draftNum > 10000
+    ) {
+      addToast?.('Daily limits must be whole numbers between 0 and 10,000.', 'error');
+      return;
+    }
+    setSavingAiLimits(true);
+    try {
+      const res = await api.saveAdminAiLimitsSetting({
+        dailyFreeChatLimit: chatNum,
+        dailyFreeDraftLimit: draftNum,
+      });
+      if (res?.success) {
+        setDailyFreeChatLimit(String(res.daily_free_chat_limit));
+        setDailyFreeDraftLimit(String(res.daily_free_draft_limit));
+        addToast?.(res.message || 'Daily free AI limits updated!', 'success');
+      }
+    } catch (err) {
+      addToast?.(err?.message || 'Failed to save daily AI limits.', 'error');
+    } finally {
+      setSavingAiLimits(false);
+    }
+  };
+
   const handleToggleSuspend = async (target) => {
     if (suspendingId || target.is_admin) return;
     const nextSuspended = !target.is_suspended;
@@ -322,6 +367,46 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           </div>
           <button type="submit" className="usage-grant-submit-btn" disabled={savingSignupTokens}>
             {savingSignupTokens ? 'Saving...' : 'Save Default'}
+          </button>
+        </form>
+      </div>
+
+      <div className="usage-grant-card">
+        <div className="usage-grant-header">
+          <h4>🚦 Daily Free AI Limits (24h Rolling)</h4>
+          <span>After hitting these free daily caps, users continue at 0.05 Tokens/prompt (Masterpieces stay unlimited with tokens)</span>
+        </div>
+        <form className="usage-grant-form" onSubmit={handleSaveAiLimits}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Chats/Day:</span>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              max="10000"
+              className="usage-grant-amount"
+              value={dailyFreeChatLimit}
+              onChange={(e) => setDailyFreeChatLimit(e.target.value)}
+              aria-label="Daily free text chat limit"
+              required
+            />
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Drafts/Day:</span>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              max="10000"
+              className="usage-grant-amount"
+              value={dailyFreeDraftLimit}
+              onChange={(e) => setDailyFreeDraftLimit(e.target.value)}
+              aria-label="Daily free recipe draft limit"
+              required
+            />
+          </label>
+          <button type="submit" className="usage-grant-submit-btn" disabled={savingAiLimits}>
+            {savingAiLimits ? 'Saving...' : 'Save Limits'}
           </button>
         </form>
       </div>

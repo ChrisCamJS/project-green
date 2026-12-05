@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import UserHoverFollow from './UserHoverFollow';
+import { showAlert } from '../utils/alertModal';
 import './CommentSection.css';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
@@ -164,7 +165,7 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
       }
     } catch (error) {
       console.error('Failed to delete comment:', error);
-      alert(error?.message || 'Could not delete comment. Please try again.');
+      showAlert(error?.message || 'Could not delete comment. Please try again.');
     } finally {
       setIsDeleting(false);
     }

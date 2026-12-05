@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import EmmaMarkdown from '../EmmaMarkdown';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alertModal';
 import { inferGlutenFreeFromRecipe } from '../../utils/dietaryUtils';
 import {
   sendChatMessage,
@@ -414,10 +415,10 @@ const RecipeResult = ({
           : (wasPublished
               ? 'Brilliant! The full recipe and image have been safely vaulted and published!'
               : (res?.message || 'Your Masterpiece text has been saved to drafts while the image is pending—retry generating the photo below at no cost to publish!'));
-        alert(successMsg);
+        showAlert(successMsg);
       } catch (error) {
         console.error('Failed to save to the vault:', error);
-        alert('Oh dear. Something went pear-shaped while saving to the database.');
+        showAlert('Oh dear. Something went pear-shaped while saving to the database.');
       } finally {
         setIsSaving(false);
       }
@@ -442,7 +443,7 @@ const RecipeResult = ({
         const tokenRes = await spendToken(0.5, 'Generating an AI Dish Photo');
         if (tokenRes?.cancelled) return;
         if (!tokenRes?.success) {
-          alert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
+          showAlert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
           return;
         }
         setDraftAiImagePaid(true);
@@ -453,7 +454,7 @@ const RecipeResult = ({
       if (!base64Data) {
         const retryMsg = "Emma's camera jammed while painting your dish! You can retry generating the AI image for free (0 tokens).";
         setUpgradeStatusMsg(retryMsg);
-        alert(retryMsg);
+        showAlert(retryMsg);
         return;
       }
 
@@ -468,7 +469,7 @@ const RecipeResult = ({
       setUpgradeStatusMsg(res?.message || 'AI image saved to your recipe!');
     } catch (err) {
       console.error('Failed to generate draft AI image:', err);
-      alert(err.message || 'Could not generate AI image.');
+      showAlert(err.message || 'Could not generate AI image.');
     } finally {
       setIsGeneratingAiImage(false);
     }
@@ -547,7 +548,7 @@ const RecipeResult = ({
       const tokenRes = await spendToken(0.5, 'Regenerating Masterpiece Photo');
       if (tokenRes?.cancelled) return;
       if (!tokenRes?.success) {
-        alert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
+        showAlert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
         return;
       }
       setPaidMismatchRegenPaid(true);
@@ -582,7 +583,7 @@ const RecipeResult = ({
         setUpgradeStatusMsg(res?.message || 'Dish photo uploaded!');
       } catch (err) {
         console.error('Failed to upload draft photo:', err);
-        alert(err.message || 'Could not upload dish photo.');
+        showAlert(err.message || 'Could not upload dish photo.');
       } finally {
         setIsUploadingImage(false);
       }
@@ -603,7 +604,7 @@ const RecipeResult = ({
       const tokenRes = await spendToken(0.5, 'Generating Masterpiece Nutritional Analysis');
       if (tokenRes?.cancelled) return;
       if (!tokenRes?.success) {
-        alert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
+        showAlert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
         return;
       }
 
@@ -635,7 +636,7 @@ const RecipeResult = ({
       setUpgradeStatusMsg(res?.message || 'Masterpiece nutritional analysis saved!');
     } catch (err) {
       console.error('Failed to upgrade draft nutrition:', err);
-      alert(err.message || 'Could not generate Masterpiece nutrition.');
+      showAlert(err.message || 'Could not generate Masterpiece nutrition.');
     } finally {
       setIsCalculatingMicros(false);
     }
@@ -655,7 +656,7 @@ const RecipeResult = ({
       }
     } catch (err) {
       console.error('Failed to publish draft:', err);
-      alert(err.message || 'Could not publish draft.');
+      showAlert(err.message || 'Could not publish draft.');
     } finally {
       setIsPublishingDraft(false);
     }
@@ -671,7 +672,7 @@ const RecipeResult = ({
     const tokenRes = await spendToken(1, 'Upgrading Recipe to a Full Masterpiece');
     if (tokenRes?.cancelled) return;
     if (!tokenRes?.success) {
-      alert(tokenRes?.message || 'Unable to deduct 1 token.');
+      showAlert(tokenRes?.message || 'Unable to deduct 1 token.');
       return;
     }
 

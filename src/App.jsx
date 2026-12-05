@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
+import AlertModal from './components/AlertModal';
 import { FollowProvider } from './context/FollowContext';
 import Home from './pages/Home';
 import AdminDashboard from './pages/AdminDashboard';
@@ -78,6 +79,7 @@ function App() {
         </Layout>
         </FollowProvider>
       </Router>
+      <AlertModal />
     </>
   );
 }

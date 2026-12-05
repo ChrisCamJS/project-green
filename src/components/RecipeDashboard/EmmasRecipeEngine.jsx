@@ -33,6 +33,7 @@ import {
 import { exportChatToTxt, exportChatToPdf } from '../../utils/chatExport';
 import { useEmmaVoice } from '../../hooks/useEmmaVoice';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alertModal';
 import RecipeForm from './RecipeForm';
 import RecipeResult from './RecipeResult';
 import LiveChat from '../LiveChat'; 
@@ -42,7 +43,7 @@ const EmmasRecipeEngine = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const initialPrefill = location.state?.prefillPrompt ? location.state : null;
-    const { user, spendToken, promptPurchaseTokens } = useAuth();
+    const { user, spendToken, confirmTokenUsage, promptPurchaseTokens, syncTokenBalance } = useAuth();
     const currentUserName = user?.username || 'Love';
 
     const { speechState, handleSpeak } = useEmmaVoice();
@@ -257,7 +258,7 @@ const EmmasRecipeEngine = () => {
             }
             
             if (!tokenResult?.success) {
-                alert(`Cheeky! The till wouldn't open: ${tokenResult?.message || 'Unable to verify tokens.'}`);
+                showAlert(`Cheeky! The till wouldn't open: ${tokenResult?.message || 'Unable to verify tokens.'}`);
                 return; 
             }
         }
@@ -302,10 +303,21 @@ const EmmasRecipeEngine = () => {
             
             const activeImageOpts = imageOptionsOverride || imageStyleOptions;
             const isFreeChatMode = engineMode === 'chat';
+            const isDraftMode = engineMode === 'draft';
+            const chatPurpose = isFreeChatMode
+                ? 'free_chat'
+                : isDraftMode
+                    ? 'recipe_draft'
+                    : null;
             const modelReplyText = await sendChatMessage(
                 isFreeChatMode ? apiHistory.slice(-12) : apiHistory,
                 systemInstructions,
-                isFreeChatMode ? { purpose: 'free_chat' } : {}
+                {
+                    ...(chatPurpose ? { purpose: chatPurpose } : {}),
+                    confirmTokenUsage,
+                    promptPurchaseTokens,
+                    syncTokenBalance,
+                }
             );
 
             const hasFormattedRecipe =
@@ -376,7 +388,9 @@ const EmmasRecipeEngine = () => {
         } catch (err) {
             console.error("Dashboard caught an error:", err);
             setIsGeneratingImage(false);
-            setError(err.message || "Something went wrong. Try again.");
+            if (!err?.cancelled) {
+                setError(err.message || "Something went wrong. Try again.");
+            }
         } finally {
             setIsLoading(false);
         }

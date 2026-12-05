@@ -8,6 +8,7 @@ import SEOHead from '../components/SEOHead';
 import EmmaMarkdown from '../components/EmmaMarkdown';
 import RecipeIdeaActions from '../components/RecipeIdeaActions';
 import VoiceDictationButton from '../components/VoiceDictationButton';
+import { showAlert } from '../utils/alertModal';
 import { extractRecipeIdeas } from '../utils/recipeIdeas';
 import FitnessTrackerPanel from '../components/FitnessTrackerPanel';
 import LiveChat from '../components/LiveChat';
@@ -544,7 +545,7 @@ export default function MealPlanner() {
         showToastBanner('Updated planned meal & nutrition totals!');
       }
     } catch (err) {
-      alert(err.message || 'Could not update meal plan.');
+      showAlert(err.message || 'Could not update meal plan.');
     } finally {
       setEditSaving(false);
     }
@@ -848,7 +849,7 @@ export default function MealPlanner() {
         }
       }
     } catch (err) {
-      alert(err.message || 'Failed to remove meal.');
+      showAlert(err.message || 'Failed to remove meal.');
     }
   };
 

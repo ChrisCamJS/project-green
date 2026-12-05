@@ -8,6 +8,7 @@ import StoryEditorModal from '../components/StoryEditorModal';
 import CreateVariantModal from '../components/CreateVariantModal';
 import RecipeFilterToolbar from '../components/RecipeFilterToolbar';
 import { filterRecipesList } from '../utils/recipeFilterUtils';
+import { showAlert } from '../utils/alertModal';
 import { resolveRecipeImageUrl } from '../utils/mealPlanUtils';
 import './Favorites.css';
 
@@ -122,7 +123,7 @@ export default function Favorites() {
       }
     } catch (err) {
       console.error('Failed to unfollow user:', err);
-      alert(err.message || 'Could not remove user from your following list.');
+      showAlert(err.message || 'Could not remove user from your following list.');
     } finally {
       setUnfollowingId(null);
     }
@@ -187,7 +188,7 @@ export default function Favorites() {
       setIsStoryEditorOpen(true);
     } catch (err) {
       console.error('Failed to load story for editing:', err);
-      alert(err.message || 'Could not load story details for editing.');
+      showAlert(err.message || 'Could not load story details for editing.');
     } finally {
       setEditingLoadingId(null);
     }
@@ -204,7 +205,7 @@ export default function Favorites() {
       setMyStories((prev) => prev.filter((s) => s.id !== storyItem.id));
     } catch (err) {
       console.error('Failed to delete story:', err);
-      alert(err.message || 'Could not delete story.');
+      showAlert(err.message || 'Could not delete story.');
     } finally {
       setDeletingStoryId(null);
     }

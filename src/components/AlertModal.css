@@ -1,0 +1,150 @@
+.vault-alert-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.vault-alert-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.vault-alert-card.success {
+  border-color: #2f855a;
+}
+
+.vault-alert-card.error {
+  border-color: #dc2626;
+}
+
+.vault-alert-card.info {
+  border-color: #3b82f6;
+}
+
+.vault-alert-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vault-alert-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vault-alert-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vault-alert-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.vault-alert-message {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: #334155;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vault-alert-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.vault-alert-ok-btn {
+  padding: 0.58rem 1.35rem;
+  border-radius: 9px;
+  border: none;
+  background: #2f855a;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.vault-alert-ok-btn:hover {
+  background: #276749;
+}
+
+.vault-alert-card.error .vault-alert-ok-btn {
+  background: #dc2626;
+}
+
+.vault-alert-card.error .vault-alert-ok-btn:hover {
+  background: #b91c1c;
+}
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .vault-alert-card {
+  background: #111827;
+  color: #f8fafc;
+  border-color: #334155;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .vault-alert-card.success {
+  border-color: #16a34a;
+}
+
+html[data-theme='dark'] .vault-alert-card.error {
+  border-color: #dc2626;
+}
+
+html[data-theme='dark'] .vault-alert-card.info {
+  border-color: #3b82f6;
+}
+
+html[data-theme='dark'] .vault-alert-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vault-alert-close {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .vault-alert-close:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .vault-alert-message {
+  color: #cbd5e1;
+}

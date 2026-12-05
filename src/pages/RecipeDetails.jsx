@@ -8,6 +8,7 @@ import {
 } from '../services/geminiApi';
 import { getMicroCalculationInstructions, parseMicrosFromDeepDive, stripDuplicateMicroLines, cleanRecipeYields } from '../utils/promptBuilder';
 import { useEmmaVoice } from '../hooks/useEmmaVoice';
+import { showAlert } from '../utils/alertModal';
 import { useAuth } from '../context/AuthContext';
 import SEOHead from '../components/SEOHead';
 import { SITE_URL, DEFAULT_OG_IMAGE, cleanSeoText, toIsoDuration } from '../utils/seoUtils';
@@ -56,7 +57,7 @@ const RecipeDetails = () => {
   // --- STATE & ROUTING ---
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, spendToken, confirmTokenUsage, promptPurchaseTokens } = useAuth();
+  const { user, spendToken, confirmTokenUsage, promptPurchaseTokens, syncTokenBalance } = useAuth();
   const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
   const [isSocialStudioOpen, setIsSocialStudioOpen] = useState(false);
@@ -520,9 +521,13 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
           const reply = await sendChatMessage(updatedHistory.slice(-10), systemPrompt, {
             purpose: 'free_chat',
+            confirmTokenUsage,
+            promptPurchaseTokens,
+            syncTokenBalance,
           });
           setChatHistory([...updatedHistory, { role: 'model', parts: [{ text: reply }] }]);
       } catch (err) {
+          if (err?.cancelled) return;
           setChatHistory([
             ...updatedHistory,
             {
@@ -893,7 +898,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
         const tokenRes = await spendToken(0.5, 'Generating an AI Dish Photo');
         if (tokenRes?.cancelled) return;
         if (!tokenRes?.success) {
-          alert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
+          showAlert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
           return;
         }
         setAiImagePaid(true);
@@ -906,7 +911,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       if (!base64Data) {
         const retryMsg = "Emma's camera jammed! Click retry to try generating your AI photo again at no cost (0 tokens).";
         setUpgradeFeedback(retryMsg);
-        alert(retryMsg);
+        showAlert(retryMsg);
         return;
       }
 
@@ -927,7 +932,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       }
     } catch (err) {
       console.error('Failed to generate AI image:', err);
-      alert(err.message || 'Could not generate AI image.');
+      showAlert(err.message || 'Could not generate AI image.');
     } finally {
       setIsGeneratingAiImage(false);
     }
@@ -958,7 +963,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
         }
       } catch (err) {
         console.error('Failed to publish photo:', err);
-        alert(err.message || 'Failed to upload dish photo.');
+        showAlert(err.message || 'Failed to upload dish photo.');
       } finally {
         setIsPublishing(false);
       }
@@ -978,7 +983,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       const tokenRes = await spendToken(0.5, 'Generating Masterpiece Nutritional Analysis');
       if (tokenRes?.cancelled) return;
       if (!tokenRes?.success) {
-        alert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
+        showAlert(tokenRes?.message || 'Unable to deduct 0.5 tokens.');
         return;
       }
 
@@ -1033,7 +1038,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       }
     } catch (err) {
       console.error('Failed to upgrade recipe nutrition:', err);
-      alert(err.message || 'Could not generate Masterpiece nutrition.');
+      showAlert(err.message || 'Could not generate Masterpiece nutrition.');
     } finally {
       setIsUpgradingNutrition(false);
     }
@@ -1074,7 +1079,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
     const tokenRes = await spendToken(1, 'Upgrading Recipe to a Full Masterpiece');
     if (tokenRes?.cancelled) return;
     if (!tokenRes?.success) {
-      alert(tokenRes?.message || 'Unable to deduct 1 token.');
+      showAlert(tokenRes?.message || 'Unable to deduct 1 token.');
       return;
     }
 
@@ -1153,7 +1158,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       );
     } catch (err) {
       console.error('Failed to upgrade draft to full Masterpiece:', err);
-      alert(err?.message || 'Could not complete full Masterpiece upgrade.');
+      showAlert(err?.message || 'Could not complete full Masterpiece upgrade.');
     } finally {
       setIsGeneratingAiImage(false);
       setIsUpgradingNutrition(false);
@@ -1177,7 +1182,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
       }
     } catch (err) {
       console.error('Failed to publish draft:', err);
-      alert(err.message || 'Could not publish recipe.');
+      showAlert(err.message || 'Could not publish recipe.');
     } finally {
       setIsPublishing(false);
     }

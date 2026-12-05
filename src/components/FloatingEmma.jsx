@@ -39,7 +39,7 @@ const DEFAULT_PREFS = {
 };
 
 export default function FloatingEmma() {
-  const { user } = useAuth();
+  const { user, confirmTokenUsage, promptPurchaseTokens, syncTokenBalance } = useAuth();
   const { pathname } = useLocation();
   const { speechState, activeKey, handleSpeak, stopSpeech } = useEmmaVoice();
 
@@ -319,6 +319,9 @@ export default function FloatingEmma() {
 
       const replyText = await sendChatMessage(apiHistory, fullSystemInstructions, {
         purpose: 'free_chat',
+        confirmTokenUsage,
+        promptPurchaseTokens,
+        syncTokenBalance,
       });
 
       setChatHistory([
@@ -329,7 +332,9 @@ export default function FloatingEmma() {
         },
       ]);
     } catch (err) {
-      setError(err?.message || 'Emma hit a snag. Please try again.');
+      if (!err?.cancelled) {
+        setError(err?.message || 'Emma hit a snag. Please try again.');
+      }
     } finally {
       setIsLoading(false);
     }

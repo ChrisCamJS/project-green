@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import { showAlert } from '../utils/alertModal';
 import './FavoriteButton.css';
 
 export default function FavoriteButton({ recipeId, initialFavorited = false, onToggle }) {
@@ -17,7 +18,7 @@ export default function FavoriteButton({ recipeId, initialFavorited = false, onT
     e.stopPropagation();
 
     if (!user) {
-      alert('Please log in to save recipes to your favorites.');
+      showAlert('Please log in to save recipes to your favorites.');
       return;
     }
 
