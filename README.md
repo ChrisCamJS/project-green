@@ -7,8 +7,8 @@
 ## 🛠️ Tech Stack
 
 - **Frontend:** React 19 + Vite 7, React Router v7, Vanilla CSS (modular & component-scoped stylesheets), PWA install support, responsive 3-zone desktop header with account dropdown & mobile drawer (`<= 1080px`).
-- **AI, Voice & Nutrition:** Google Gemini API proxied securely through the backend (`pantry-rebuild-api`), ephemeral Live Audio tokens, structured JSON variant diffing & photography, scored female British Web Speech TTS & voice-to-text dictation, and deterministic USDA FoodData Central calculations with local MySQL caching.
-- **Backend API & SEO Pre-Rendering:** PHP 8+ REST API (`pantry-rebuild-api`) with PDO/MySQL, HTTPS cross-origin session authentication, `.env`-configured authenticated SMTP email (`MailService`), pure-PHP VAPID Web Push notifications (`WebPushService`), `dsojevic/profanity-list` text moderation, Gemini Vision image safety scanning, GD EXIF stripping & WebP re-encoding, `DOMDocument` HTML allowlist XSS sanitization, Stripe Checkout token purchases, and server-side Open Graph / Schema.org pre-rendering (`OgImageService`, `bot-handler.php`, `story-meta.php`, `profile-meta.php`, `sitemap.php`).
+- **AI, Voice & Nutrition:** Google Gemini API proxied securely through the backend API (`https://api.theveggievault.com/public`), ephemeral Live Audio tokens, structured JSON variant diffing & photography, scored female British Web Speech TTS & voice-to-text dictation, and deterministic USDA FoodData Central calculations with local MySQL caching.
+- **Backend API & SEO Pre-Rendering:** PHP 8+ REST API (`api.theveggievault.com`) with PDO/MySQL, HTTPS cross-origin session authentication, `.env`-configured authenticated SMTP email (`MailService`), pure-PHP VAPID Web Push notifications (`WebPushService`), `dsojevic/profanity-list` text moderation, Gemini Vision image safety scanning, GD EXIF stripping & WebP re-encoding, `DOMDocument` HTML allowlist XSS sanitization, Stripe Checkout token purchases, and server-side Open Graph / Schema.org pre-rendering (`OgImageService`, `bot-handler.php`, `story-meta.php`, `profile-meta.php`, `sitemap.php`).
 
 ---
 
@@ -61,7 +61,7 @@
 - **Progressive Achievement Badges, Pop-Ups & Progression Tree (10 Tracks):** Earn 4-level achievement badges across **Masterpiece Chef**, **Community Chatterbox**, **Meal Prep Strategist**, **Active Explorer**, **Calorie Crusher**, **Vault Supporter**, **Flavor Remixer**, **Culinary Muse**, **Vault Storyteller**, and **Beloved Author**. Unlocks trigger real-time notifications and an interactive **Achievement Unlock Modal**, badges render in a 2-column mobile grid, and clicking any **Achievement Progress** card opens the full **Progression Tree Modal**.
 
 ### 🔐 Security, Moderation & Admin Vault Control
-- **Server-Side AI Proxy & Ephemeral Live Tokens:** All Gemini text, image, and Live Audio token requests are authenticated and proxied through `pantry-rebuild-api` (`/ai/chat`, `/ai/image`, `/ai/live-token`) so `GEMINI_API_KEY` never appears in frontend bundles or browser network requests.
+- **Server-Side AI Proxy & Ephemeral Live Tokens:** All Gemini text, image, and Live Audio token requests are authenticated and proxied through the backend API (`/ai/chat`, `/ai/image`, `/ai/live-token`) so `GEMINI_API_KEY` never appears in frontend bundles or browser network requests.
 - **Community Language Filter:** Server-side moderation backed by `dsojevic/profanity-list` (with word-boundary matching, leetspeak/obfuscation detection, and culinary safe-word awareness) validates comments, user profile fields, registration usernames, recipe variant descriptions, story content, and user-edited recipe titles.
 - **Gemini Vision Image Upload Moderation:** All user-uploaded images (profile avatars, recipe cover/gallery photos, variant cover photos, comment attachments, story cover/inline images, and admin uploads) are scanned in memory with Gemini Vision safety checks before writing any file to disk.
 - **Auth, Push Notifications & Upload Hardening:** Idempotent email verification, password strength meter, **Remember me on this device** (30-day persistent session), show/hide password toggle, password reset emails, configurable beta invite codes, validated image uploads, sanitized error responses, and opt-in **Push Notifications** (`sw.js` + `WebPushService`) in **Profile → Email & Password** for installed PWAs and supported browsers.
@@ -81,15 +81,16 @@
    ```bash
    npm install
    ```
-2. **Database Migrations (`pantry-rebuild-api/migrations/`):**
-   Apply the MySQL migrations when provisioning or updating a live database:
+2. **Database Migrations (Backend `migrations/`):**
+   Apply the MySQL migrations on the backend when provisioning or updating a live database:
    - `migrations/add_recipe_variants.sql` — adds variant lineage (`parent_recipe_id`, `root_recipe_id`, `variant_summary`, `is_masterpiece`) to `recipes` and `DECIMAL(10,2)` precision to `users.generation_tokens`.
    - `migrations/add_recipe_stories.sql` — creates `recipe_stories`, `story_likes`, and adds `notifications.story_slug`.
 3. **Configure environment variables** in `.env` at the project root:
    ```env
-   VITE_API_BASE_URL=http://localhost/pantry-rebuild-api/public
+   # VITE_API_BASE_URL=http://localhost/pantry-rebuild-api/public
+   VITE_API_BASE_URL=https://api.theveggievault.com/public
    ```
-   *(Keep `GEMINI_API_KEY`, `USDA_API_KEY`, and Stripe secrets strictly in `pantry-rebuild-api/.env` on the backend—never in the frontend `.env`.)*
+   *(Keep `GEMINI_API_KEY`, `USDA_API_KEY`, and Stripe secrets strictly in the backend `.env`—never in the frontend `.env`.)*
 4. **Start the development server:**
    ```bash
    npm run dev

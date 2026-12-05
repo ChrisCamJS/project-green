@@ -2,7 +2,7 @@ import { SITE_URL, DEFAULT_OG_IMAGE, cleanSeoText } from './seoUtils';
 import { getRecipeDietaryFlags } from './dietaryUtils';
 import { cleanRecipeYields } from './promptBuilder';
 
-const API_URL = import.meta.env.VITE_API_BASE_URL || 'https://theveggievault.com/pantry-rebuild-api';
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.theveggievault.com/public';
 
 const KEYWORD_HASHTAG_RULES = [
   { pattern: /\b(breakfast|muffin|pancake|waffle|oatmeal|oat|granola|toast|scramble)\b/i, tags: ['#PlantBasedBreakfast', '#HealthyBreakfast'] },
@@ -31,7 +31,7 @@ export const resolveRecipeShareImageUrl = (recipe) => {
   if (!rawPath) return DEFAULT_OG_IMAGE;
   if (/^(https?:|data:|blob:)/i.test(rawPath)) return rawPath;
   if (rawPath.startsWith('/')) {
-    return rawPath.includes('pantry-rebuild-api') ? `${SITE_URL}${rawPath}` : `${API_URL}${rawPath}`;
+    return `${API_URL}${rawPath}`;
   }
   return `${API_URL}/${rawPath}`;
 };

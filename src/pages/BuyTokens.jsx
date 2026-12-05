@@ -161,7 +161,7 @@ const BuyTokens = () => {
     if (!config.stripeConfigured) {
       setBanner({
         type: 'error',
-        text: 'Stripe credentials are still placeholders. Please add STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY in pantry-rebuild-api/.env first.',
+        text: 'Stripe credentials are still placeholders. Please add STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY in the backend .env first.',
       });
       return;
     }
@@ -229,9 +229,9 @@ const BuyTokens = () => {
       {!loadingConfig && !config.stripeConfigured && (
         <div className="buy-tokens-setup-warning" role="alert">
           <strong>⚠️ Admin Stripe Setup Required:</strong> Placeholder credentials are still in{' '}
-          <code>pantry-rebuild-api/.env</code>. Replace <code>STRIPE_SECRET_KEY</code>,{' '}
+          the backend <code>.env</code>. Replace <code>STRIPE_SECRET_KEY</code>,{' '}
           <code>STRIPE_PUBLISHABLE_KEY</code>, <code>STRIPE_WEBHOOK_SECRET</code>, and{' '}
-          <code>FRONTEND_URL</code> in <code>pantry-rebuild-api/.env</code> with your Stripe keys
+          <code>FRONTEND_URL</code> in the backend <code>.env</code> with your Stripe keys
           (and toggle <em>Crypto</em> on in your Stripe Dashboard Payment Methods to enable USDC/stablecoins).
         </div>
       )}

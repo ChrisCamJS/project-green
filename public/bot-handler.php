@@ -127,7 +127,7 @@ foreach ($dbCandidates as $dbFile) {
 
 // 2. Fallback to the public PHP API endpoint if direct DB lookup did not resolve
 if (!$recipe && function_exists('curl_init')) {
-    $apiUrl = 'https://theveggievault.com/pantry-rebuild-api/public/recipes/single?id=' . urlencode((string)$recipeId);
+    $apiUrl = 'https://api.theveggievault.com/public/recipes/single?id=' . urlencode((string)$recipeId);
 
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $apiUrl);
@@ -170,13 +170,13 @@ if (
         $normalizedPath = '/images' . $normalizedPath;
     }
     $encodedPath = implode('/', array_map('rawurlencode', explode('/', ltrim($normalizedPath, '/'))));
-    $image = 'https://theveggievault.com/pantry-rebuild-api/public/' . $encodedPath;
+    $image = 'https://api.theveggievault.com/public/' . $encodedPath;
 }
 
 $isVariantRecipe = !empty($recipe['parent_recipe_id']) || !empty($recipe['parentRecipeId']);
 
 if ($isVariantRecipe) {
-    $image = 'https://theveggievault.com/pantry-rebuild-api/public/recipes/variant-og-image?id=' . $recipeId;
+    $image = 'https://api.theveggievault.com/public/recipes/variant-og-image?id=' . $recipeId;
 }
 
 if (!empty($recipe) && class_exists('\App\Services\OgImageService')) {
