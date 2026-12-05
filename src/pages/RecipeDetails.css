@@ -2050,3 +2050,118 @@
     color: #2f855a;
   }
 }
+
+/* ============================================================
+   SINGLE RECIPE PAGE DARK MODE
+   ============================================================ */
+html[data-theme='dark'] .recipe-details-card {
+  background-color: #111827;
+  border: 1px solid #1f2937;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-section-title,
+html[data-theme='dark'] .recipe-suggested-heading,
+html[data-theme='dark'] .recipe-chat-heading,
+html[data-theme='dark'] .recipe-gallery-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .recipe-section-title {
+  border-bottom-color: #334155;
+}
+
+html[data-theme='dark'] .recipe-ingredient-item {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .recipe-ingredient-text,
+html[data-theme='dark'] .recipe-ingredient-name,
+html[data-theme='dark'] .recipe-instruction-text,
+html[data-theme='dark'] .recipe-instruction-text p,
+html[data-theme='dark'] .recipe-instruction-text li {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-ingredient-highlight {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .recipe-ingredient-bullet {
+  background-color: rgba(22, 163, 74, 0.25);
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .recipe-instruction-number {
+  background-color: rgba(124, 58, 237, 0.3);
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .recipe-meta-bar,
+html[data-theme='dark'] .recipe-meta-item,
+html[data-theme='dark'] .recipe-creator-row,
+html[data-theme='dark'] .recipe-empty-state {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .recipe-creator-pill,
+html[data-theme='dark'] .recipe-meta-pill {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-gallery-bar {
+  background-color: #0f172a;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .recipe-details-action-btn,
+html[data-theme='dark'] .recipe-more-trigger-btn,
+html[data-theme='dark'] .recipe-share-popover,
+html[data-theme='dark'] .recipe-more-popover {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .recipe-share-option,
+html[data-theme='dark'] .recipe-more-option {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-share-option:hover,
+html[data-theme='dark'] .recipe-more-option:hover {
+  background-color: #0f172a;
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .recipe-deep-dive-container {
+  background-color: #1e1b2e !important;
+  border-left-color: #8b5cf6 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme='dark'] .recipe-deep-dive-container .recipe-deep-dive-title {
+  color: #ddd6fe !important;
+}
+
+html[data-theme='dark'] .recipe-deep-dive-container p,
+html[data-theme='dark'] .recipe-deep-dive-container li,
+html[data-theme='dark'] .recipe-deep-dive-container h1,
+html[data-theme='dark'] .recipe-deep-dive-container h2,
+html[data-theme='dark'] .recipe-deep-dive-container h3,
+html[data-theme='dark'] .recipe-deep-dive-container h4 {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme='dark'] .recipe-chat-container {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .recipe-chat-input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}

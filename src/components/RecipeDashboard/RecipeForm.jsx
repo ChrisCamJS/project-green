@@ -216,11 +216,9 @@ const RecipeForm = ({
   };
 
   const getButtonText = () => {
-    if (isLoading) return "Emma's having a think...";
-    if (engineMode === 'chat') return "Chat with Emma (free)";
-    if (engineMode === 'draft') return "Create Recipe (free)";
-    if (isBroke) return "🪙 Create Full Masterpiece (Top Up Tokens)";
-    return "Create Full Masterpiece";
+    if (isLoading) return "Sending...";
+    if (isBroke && engineMode === 'full') return "🪙 Top Up Tokens";
+    return "Send";
   };
 
   const pastedWordCount = pastedReference.trim()

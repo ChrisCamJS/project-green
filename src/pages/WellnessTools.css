@@ -319,3 +319,63 @@
     border-color: #94a3b8;
     color: #0f172a;
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .wellness-page-container {
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .wellness-title {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .wellness-subtitle,
+html[data-theme='dark'] .calc-guest-prompt {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .wellness-user-banner {
+    background: linear-gradient(135deg, rgba(20, 83, 45, 0.25) 0%, #111827 100%);
+    border-color: #166534;
+}
+
+html[data-theme='dark'] .wellness-banner-title {
+    color: #86efac;
+}
+
+html[data-theme='dark'] .wellness-banner-stat-chip,
+html[data-theme='dark'] .wellness-banner-guest {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .wellness-banner-stat-chip .stat-label {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .wellness-banner-stat-chip .stat-val {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .calculator-card {
+    background-color: #111827;
+    border: 1px solid #1f2937;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .calc-save-action-bar {
+    border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .calc-secondary-action-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .calc-secondary-action-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}

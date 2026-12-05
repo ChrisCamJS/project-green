@@ -168,3 +168,26 @@
   font-size: 0.85rem;
   color: #4a5d4f;
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .rft-dropdown-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .rft-dropdown-btn.active {
+  background-color: rgba(20, 83, 45, 0.28);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rft-dropdown-menu {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .rft-status {
+  color: #94a3b8;
+}

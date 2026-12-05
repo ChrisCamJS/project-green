@@ -767,3 +767,89 @@
         padding: 0.2rem 0.48rem;
     }
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .achievements-section {
+    background: #111827;
+    border-color: #1f2937;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .achievements-header h3 {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .achievement-badge-card,
+html[data-theme='dark'] .achievement-badge-card.level-2,
+html[data-theme='dark'] .achievement-badge-card.level-3,
+html[data-theme='dark'] .achievement-badge-card.level-4 {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-color: #b45309;
+    color: #f1f5f9;
+}
+
+html[data-theme='dark'] .achievement-level-pill {
+    background: rgba(245, 158, 11, 0.24);
+    border: 1px solid #d97706;
+    color: #fde68a;
+}
+
+html[data-theme='dark'] .achievement-badge-name {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .achievement-badge-track {
+    color: #93c5fd;
+}
+
+html[data-theme='dark'] .achievement-badge-desc {
+    color: #cbd5e1;
+}
+
+html[data-theme='dark'] .achievement-earned-date {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .achievement-badge-share-btn {
+    background: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .achievement-badge-share-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .achievement-track-card {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .achievement-track-top {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .achievement-track-lvl {
+    color: #4ade80;
+}
+
+html[data-theme='dark'] .achievement-progress-bar {
+    background: #0f172a;
+}
+
+html[data-theme='dark'] .achievement-track-meta {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .ach-share-modal,
+html[data-theme='dark'] .achievements-modal-card {
+    background: #111827;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .ach-share-modal-header h3 {
+    color: #f8fafc;
+}

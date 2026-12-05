@@ -128,3 +128,45 @@
 .card-fat .macro-name { color: #0c4a6e; }
 .card-fat .macro-grams { color: #0891b2; }
 .card-fat .macro-cals { color: #22d3ee; }
+
+/* Dark Mode */
+html[data-theme='dark'] .header-pink {
+  border-bottom-color: #831843;
+}
+
+html[data-theme='dark'] .dropdown-pink {
+  background-color: #2a1220;
+  border-color: #831843;
+  color: #fbcfe8;
+}
+
+html[data-theme='dark'] .custom-config-panel {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .panel-title {
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .custom-label {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .card-protein {
+  background: rgba(159, 18, 57, 0.22);
+  border-color: #9f1239;
+}
+html[data-theme='dark'] .card-protein .macro-name { color: #fda4af; }
+
+html[data-theme='dark'] .card-carbs {
+  background: rgba(20, 83, 45, 0.25);
+  border-color: #166534;
+}
+html[data-theme='dark'] .card-carbs .macro-name { color: #86efac; }
+
+html[data-theme='dark'] .card-fat {
+  background: rgba(12, 74, 110, 0.25);
+  border-color: #0369a1;
+}
+html[data-theme='dark'] .card-fat .macro-name { color: #7dd3fc; }

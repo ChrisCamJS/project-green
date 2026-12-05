@@ -415,3 +415,32 @@
     gap: 2rem;
   }
 }
+
+html[data-theme='dark'] .nutrition-panel,
+html[data-theme='dark'] .nutrition-card,
+html[data-theme='dark'] .nutritional-vault {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .nutrition-panel h3,
+html[data-theme='dark'] .nutrition-panel h4,
+html[data-theme='dark'] .nutrition-card h3,
+html[data-theme='dark'] .nutrition-card h4,
+html[data-theme='dark'] .macro-value,
+html[data-theme='dark'] .micro-name {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .macro-label,
+html[data-theme='dark'] .micro-value,
+html[data-theme='dark'] .nutrition-subtext {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .macro-box,
+html[data-theme='dark'] .micro-row {
+  background-color: #1e293b;
+  border-color: #334155;
+}

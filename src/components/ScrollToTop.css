@@ -62,3 +62,17 @@
     gap: 0.3rem;
   }
 }
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .scroll-to-top-button-div .btn {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .scroll-to-top-button-div .btn:hover {
+  background-color: #10b981;
+  color: #ffffff;
+  border-color: #10b981;
+}

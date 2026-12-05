@@ -290,3 +290,39 @@
 .mp-fitness-import-confirm:hover:not(:disabled) {
     opacity: 0.92;
 }
+
+html[data-theme='dark'] .mp-fitness-panel {
+    background: #111827;
+    border-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-fitness-header h3,
+html[data-theme='dark'] .mp-fitness-item-info {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-fitness-sub,
+html[data-theme='dark'] .mp-fitness-empty,
+html[data-theme='dark'] .mp-fitness-item-meta,
+html[data-theme='dark'] .mp-fitness-mins-unit,
+html[data-theme='dark'] .mp-fitness-presets-label {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-fitness-item,
+html[data-theme='dark'] .mp-fitness-preset-chip,
+html[data-theme='dark'] .mp-fitness-import-btn,
+html[data-theme='dark'] .mp-fitness-import-row {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-fitness-import-preview {
+    background: #0f172a;
+    border-color: #1e3a8a;
+}
+
+html[data-theme='dark'] .mp-fitness-import-head {
+    color: #93c5fd;
+}

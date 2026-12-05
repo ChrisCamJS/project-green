@@ -632,3 +632,117 @@
     display: none;
   }
 }
+
+html[data-theme='dark'] .logo-container h1 a {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .nav-item-link {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .nav-item-link:hover,
+html[data-theme='dark'] .nav-item-link.active {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .hamburger span {
+  background-color: #e2e8f0;
+}
+
+html[data-theme='dark'] .account-menu-trigger {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .account-dropdown {
+  background-color: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .account-dropdown-header {
+  border-bottom-color: #1e293b;
+}
+
+html[data-theme='dark'] .account-dropdown-signed {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .account-dropdown-user {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .account-dropdown-item {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .account-dropdown-item:hover {
+  background-color: #1e293b;
+}
+
+html[data-theme='dark'] .account-dropdown-divider {
+  background-color: #1e293b;
+}
+
+html[data-theme='dark'] .account-dropdown-logout {
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .account-dropdown-logout:hover {
+  background-color: rgba(127, 29, 29, 0.25);
+}
+
+html[data-theme='dark'] .mobile-drawer,
+html[data-theme='dark'] .mobile-drawer.open {
+  background-color: #0f172a;
+  border-top-color: #1e293b;
+  border-bottom-color: #334155;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .mobile-user-banner {
+  background-color: rgba(20, 83, 45, 0.28);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .mobile-user-welcome {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .mobile-user-sub,
+html[data-theme='dark'] .mobile-drawer-section-title {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mobile-nav-list a,
+html[data-theme='dark'] .mobile-nav-list button {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mobile-nav-list a:hover,
+html[data-theme='dark'] .mobile-nav-list button:hover {
+  background-color: #1e293b;
+}
+
+html[data-theme='dark'] .mobile-nav-list a.active {
+  background-color: rgba(22, 163, 74, 0.2);
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .mobile-nav-list .mobile-logout-btn {
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .beta-feedback-header-btn.mobile-drawer-beta-btn {
+  background-color: rgba(146, 64, 14, 0.28);
+  border-color: #b45309;
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .install-app-btn.mobile-drawer-install-btn {
+  background-color: rgba(20, 83, 45, 0.3);
+  border-color: #166534;
+  color: #86efac;
+}

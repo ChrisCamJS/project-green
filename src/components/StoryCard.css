@@ -231,3 +231,43 @@
   color: #4c1d95;
   text-decoration: underline;
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .story-card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .story-card:hover {
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .story-card-title,
+html[data-theme='dark'] .story-card-title a,
+html[data-theme='dark'] .story-card-author-name {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-card-excerpt,
+html[data-theme='dark'] .story-card-date {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .story-card-recipe-tag {
+  background-color: rgba(20, 83, 45, 0.35);
+  color: #86efac;
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .story-card-footer {
+  border-top-color: #334155;
+}
+
+html[data-theme='dark'] .story-card-read-link {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .story-card-read-link:hover {
+  color: #ddd6fe;
+}

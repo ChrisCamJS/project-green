@@ -2029,3 +2029,378 @@
 .mobile-context-btn-secondary:hover {
   background-color: #f7fafc;
 }
+
+/* ============================================================
+   SLEEK CHAT MODE SWITCHER & MASTERPIECE FLIP TOGGLE
+   ============================================================ */
+.forge-mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+}
+
+.forge-mode-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 14px;
+  background: #edf2f7;
+  border: 1px solid #e2e8f0;
+}
+
+.forge-mode-tab {
+  position: relative;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  background: transparent;
+  color: #475569;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.forge-mode-tab:hover {
+  color: #0f172a;
+}
+
+.forge-mode-tab.active {
+  background: #ffffff;
+  color: #166534;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.forge-masterpiece-toggle-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.forge-masterpiece-toggle-row.is-on {
+  background: #f5f3ff;
+  border-color: #a78bfa;
+}
+
+.forge-masterpiece-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.forge-masterpiece-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.forge-masterpiece-toggle-row.is-on .forge-masterpiece-title {
+  color: #5b21b6;
+}
+
+.forge-masterpiece-sub {
+  font-size: 0.77rem;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.forge-switch-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.forge-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.forge-switch-track {
+  width: 46px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 0.18s ease;
+  box-sizing: border-box;
+}
+
+.forge-switch-input:checked + .forge-switch-track {
+  background: #7c3aed;
+}
+
+.forge-switch-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  transition: transform 0.18s ease;
+}
+
+.forge-switch-input:checked + .forge-switch-track .forge-switch-thumb {
+  transform: translateX(20px);
+}
+
+@media (min-width: 601px) {
+  .forge-mode-tab[data-tooltip]::after,
+  .forge-masterpiece-toggle-row[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    max-width: 260px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .forge-mode-tab[data-tooltip]:hover::after,
+  .forge-masterpiece-toggle-row[data-tooltip]:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .recipe-dashboard-container {
+    margin: 0.45rem auto;
+    padding: 1rem 0.9rem;
+    border-radius: 16px;
+  }
+
+  .dashboard-header {
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .dashboard-header h2 {
+    font-size: 1.55rem;
+  }
+
+  .dashboard-header p {
+    font-size: 0.88rem;
+  }
+
+  .recipe-form {
+    gap: 1rem;
+  }
+
+  .chat-submit-split-row {
+    gap: 0.5rem;
+  }
+}
+
+/* ============================================================
+   FLAVOR FORGE DARK MODE THEME
+   ============================================================ */
+html[data-theme='dark'] .recipe-dashboard-container {
+  background-color: #111827;
+  border: 1px solid #1f2937;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .dashboard-header {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .dashboard-header h2,
+html[data-theme='dark'] .input-group label,
+html[data-theme='dark'] .recent-chats-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .dashboard-header p {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .forge-mode-switcher {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+html[data-theme='dark'] .forge-mode-tab {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .forge-mode-tab:hover {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .forge-mode-tab.active {
+  background: #1e293b;
+  color: #4ade80;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .forge-masterpiece-toggle-row {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .forge-masterpiece-toggle-row.is-on {
+  background: rgba(109, 40, 217, 0.18);
+  border-color: #7c3aed;
+}
+
+html[data-theme='dark'] .forge-masterpiece-title {
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .forge-masterpiece-toggle-row.is-on .forge-masterpiece-title {
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .forge-masterpiece-sub {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .forge-switch-track {
+  background: #334155;
+}
+
+html[data-theme='dark'] .input-group textarea,
+html[data-theme='dark'] .follow-up-input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .input-group textarea::placeholder,
+html[data-theme='dark'] .follow-up-input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] .recent-chats-panel {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+html[data-theme='dark'] .recent-chats-header {
+  border-bottom-color: #1e293b;
+}
+
+html[data-theme='dark'] .recent-chat-item {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recent-chat-item:hover {
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .recent-chat-item.active-session {
+  background-color: rgba(22, 163, 74, 0.16);
+  border-color: #22c55e;
+}
+
+html[data-theme='dark'] .clear-chats-btn {
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .clear-chats-btn:hover {
+  background-color: rgba(127, 29, 29, 0.25);
+}
+
+html[data-theme='dark'] .image-style-studio {
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.22) 0%, rgba(20, 83, 45, 0.22) 100%);
+  border-color: #5b21b6;
+}
+
+html[data-theme='dark'] .image-style-studio.compact {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .style-studio-toggle {
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .style-toggle-chevron {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .style-reset-btn {
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+/* Slower, smoother slide animation for Customize Photo dropdown */
+.image-style-studio .collapsible-drawer-shell {
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    visibility 0s linear 0.45s;
+}
+
+.image-style-studio .collapsible-drawer-shell.is-open {
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    visibility 0s linear 0s;
+}
+
+html[data-theme='dark'] .recent-chat-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .recent-chat-meta {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .emma-banter-bubble {
+  background-color: #1e1b2e !important;
+  color: #e2e8f0 !important;
+  border-left-color: #8b5cf6 !important;
+}
+
+html[data-theme='dark'] .user-message {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .inline-live-chat-panel {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .follow-up-ref-btn,
+html[data-theme='dark'] .chat-tool-btn.live-audio-toggle-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}

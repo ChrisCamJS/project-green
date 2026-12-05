@@ -528,3 +528,95 @@
     position: static;
   }
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .buy-tokens-page {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .buy-tokens-nav-link {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .buy-tokens-hero {
+  background: linear-gradient(135deg, rgba(20, 83, 45, 0.28) 0%, #111827 100%);
+  border: 1px solid #166534;
+}
+
+html[data-theme='dark'] .buy-tokens-hero-copy h1 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .buy-tokens-subtitle,
+html[data-theme='dark'] .balance-card-label,
+html[data-theme='dark'] .balance-card-unit,
+html[data-theme='dark'] .balance-card-costs,
+html[data-theme='dark'] .bundle-rate,
+html[data-theme='dark'] .purchase-history-table th {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .buy-tokens-rate-pill {
+  background: rgba(120, 53, 15, 0.25);
+  border-color: #b45309;
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .buy-tokens-rate-pill div {
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .buy-tokens-balance-card,
+html[data-theme='dark'] .buy-tokens-card,
+html[data-theme='dark'] .summary-card {
+  background-color: #111827;
+  border: 1px solid #1f2937;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .balance-card-value {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .buy-tokens-card h2,
+html[data-theme='dark'] .bundle-name,
+html[data-theme='dark'] .bundle-tokens,
+html[data-theme='dark'] .custom-tokens-header label {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .bundle-card,
+html[data-theme='dark'] .custom-tokens-box,
+html[data-theme='dark'] .custom-quick-pill {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .bundle-card.selected,
+html[data-theme='dark'] .custom-quick-pill.active,
+html[data-theme='dark'] .custom-quick-pill:hover {
+  background-color: rgba(20, 83, 45, 0.3);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .bundle-price {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .custom-token-input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .purchase-history-table th,
+html[data-theme='dark'] .purchase-history-table td {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .purchase-status-pill {
+  background-color: rgba(20, 83, 45, 0.35);
+  color: #86efac;
+}

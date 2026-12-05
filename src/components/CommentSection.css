@@ -259,3 +259,34 @@
   font-size: 0.9rem;
   margin-right: 0.5rem;
 }
+
+html[data-theme='dark'] .comment-section {
+  border-top-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .comment-form,
+html[data-theme='dark'] .comment-card {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .commenting-as-bar,
+html[data-theme='dark'] .comment-body,
+html[data-theme='dark'] .comment-text {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .comment-input,
+html[data-theme='dark'] .comment-textarea {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .image-upload-btn {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}

@@ -161,3 +161,43 @@
   margin: 0 auto;
   line-height: 1.4;
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .calc-header {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .calc-main-title,
+html[data-theme='dark'] .results-value {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .calc-subtitle,
+html[data-theme='dark'] .input-label,
+html[data-theme='dark'] .results-label,
+html[data-theme='dark'] .results-disclaimer {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .styled-input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .edu-dropdown {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .results-container {
+  background: #0f172a;
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .results-badge {
+  background-color: #1e293b;
+  border-color: #166534;
+  color: #86efac;
+}

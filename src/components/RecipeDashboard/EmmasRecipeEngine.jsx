@@ -835,28 +835,60 @@ const EmmasRecipeEngine = () => {
 
             {chatHistory.length === 0 && (
                 <>
-                    <div className="mode-selector-container">
-                        <label
-                            className={`mode-label ${engineMode === 'full' ? 'active' : ''}`}
-                            data-tooltip="Generates a complete recipe with custom AI dish photography, full micronutrient breakdown, and Emma's Deep Dive."
-                        >
-                            <input type="radio" name="engineMode" value="full" checked={engineMode === 'full'} onChange={(e) => handleModeChange(e.target.value)} />
-                            📸 Create Masterpiece (1 Token)
-                        </label>
-                        <label
-                            className={`mode-label ${engineMode === 'draft' ? 'active' : ''}`}
-                            data-tooltip="Quickly generates a plant-based recipe with ingredients, instructions, and macros (no AI photo or deep dive)."
-                        >
-                            <input type="radio" name="engineMode" value="draft" checked={engineMode === 'draft'} onChange={(e) => handleModeChange(e.target.value)} />
-                            📝 Create Recipe
-                        </label>
-                        <label
-                            className={`mode-label ${engineMode === 'chat' ? 'active' : ''}`}
-                            data-tooltip="Free-form cooking, nutrition, and recipe Q&A with Emma — includes optional Live Audio chat."
-                        >
-                            <input type="radio" name="engineMode" value="chat" checked={engineMode === 'chat'} onChange={(e) => handleModeChange(e.target.value)} />
-                            💬 Chat /w Emma
-                        </label>
+                    <div className="forge-mode-panel">
+                        <div className="forge-mode-switcher" role="tablist" aria-label="Flavor Forge Mode">
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={engineMode === 'chat'}
+                                className={`forge-mode-tab ${engineMode === 'chat' ? 'active' : ''}`}
+                                data-tooltip="Free-form cooking, nutrition, and recipe Q&A with Emma — includes optional Live Audio chat."
+                                onClick={() => handleModeChange('chat')}
+                            >
+                                💬 Chat
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={engineMode !== 'chat'}
+                                className={`forge-mode-tab ${engineMode !== 'chat' ? 'active' : ''}`}
+                                data-tooltip="Create a brand-new custom plant-based recipe or full Masterpiece with Emma."
+                                onClick={() => handleModeChange(engineMode === 'draft' ? 'draft' : 'full')}
+                            >
+                                🍳 Create Recipe
+                            </button>
+                        </div>
+
+                        {engineMode !== 'chat' && (
+                            <label
+                                className={`forge-masterpiece-toggle-row ${engineMode === 'full' ? 'is-on' : ''}`}
+                                data-tooltip="Toggle between Full Masterpiece (1 Token: AI dish photo, 13+ micronutrients & Deep Dive) and Quick Recipe Draft (Free)."
+                            >
+                                <div className="forge-masterpiece-copy">
+                                    <span className="forge-masterpiece-title">
+                                        {engineMode === 'full' ? '📸 Masterpiece Mode (1 Token)' : '📝 Quick Recipe Mode (Free)'}
+                                    </span>
+                                    <span className="forge-masterpiece-sub">
+                                        {engineMode === 'full'
+                                            ? 'Includes AI dish photo, full micronutrients & Deep Dive'
+                                            : 'Flip on for AI dish photo, full micronutrients & Deep Dive'}
+                                    </span>
+                                </div>
+                                <span className="forge-switch-wrap">
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
+                                        aria-checked={engineMode === 'full'}
+                                        checked={engineMode === 'full'}
+                                        onChange={(e) => handleModeChange(e.target.checked ? 'full' : 'draft')}
+                                        className="forge-switch-input"
+                                    />
+                                    <span className="forge-switch-track" aria-hidden="true">
+                                        <span className="forge-switch-thumb" />
+                                    </span>
+                                </span>
+                            </label>
+                        )}
                     </div>
 
                     <RecipeForm 

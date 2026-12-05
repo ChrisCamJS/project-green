@@ -244,3 +244,126 @@
   color: #64748b;
   font-style: italic;
 }
+
+/* ==========================================================================
+   Dark Mode Overrides
+   ========================================================================== */
+html[data-theme='dark'] .sitemap-header {
+  background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .sitemap-header h1 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .sitemap-header p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .sitemap-header-meta {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .sitemap-xml-pill {
+  background: rgba(20, 83, 45, 0.35);
+  border: 1px solid #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .sitemap-xml-pill:hover {
+  background: rgba(20, 83, 45, 0.55);
+}
+
+html[data-theme='dark'] .sitemap-card,
+html[data-theme='dark'] .sitemap-directory-card {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme='dark'] .sitemap-card h2,
+html[data-theme='dark'] .sitemap-directory-card h2 {
+  color: #f8fafc;
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .sitemap-list li {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .sitemap-list a {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .sitemap-list a:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .sitemap-list span {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .sitemap-chef-chip {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .sitemap-chef-chip:hover {
+  background: rgba(20, 83, 45, 0.3);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .sitemap-chef-chip small {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .sitemap-recipes-header {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .sitemap-filter-input {
+  background: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .sitemap-filter-input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] .sitemap-filter-input:focus {
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .sitemap-recipe-item {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .sitemap-recipe-item h3 a {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .sitemap-recipe-item h3 a:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .sitemap-recipe-desc {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .sitemap-recipe-meta {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .sitemap-recipe-meta a {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .sitemap-loading,
+html[data-theme='dark'] .sitemap-empty {
+  color: #94a3b8;
+}

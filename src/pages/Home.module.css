@@ -354,3 +354,16 @@
   }
 }
 
+/* Dark Mode Overrides */
+:global(html[data-theme='dark']) .title {
+  color: #f8fafc;
+}
+
+:global(html[data-theme='dark']) .subTitle {
+  color: #4ade80;
+}
+
+:global(html[data-theme='dark']) .loadingState {
+  color: #cbd5e1;
+}
+

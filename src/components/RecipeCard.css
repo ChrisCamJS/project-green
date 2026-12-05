@@ -371,3 +371,38 @@ article.recipe-card {
   background-color: #2f855a;
   color: #ffffff;
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .recipe-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .recipe-card .recipe-card-content .recipe-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .recipe-card-description,
+html[data-theme='dark'] .recipe-card-meta,
+html[data-theme='dark'] .recipe-card-author,
+html[data-theme='dark'] .prep-time,
+html[data-theme='dark'] .cook-time {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .recipe-card-connection-pill {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .plan-recipe-card-btn {
+  background-color: rgba(20, 83, 45, 0.28);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .plan-recipe-card-btn:hover {
+  background-color: #16a34a;
+  color: #ffffff;
+}

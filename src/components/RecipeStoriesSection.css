@@ -163,3 +163,57 @@
   color: #475569;
   line-height: 1.5;
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .recipe-stories-section {
+  background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+  border-color: #166534;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .recipe-stories-kicker {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .recipe-stories-heading {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .recipe-stories-sub,
+html[data-theme='dark'] .recipe-stories-loading {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .recipe-stories-pagination {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .recipe-stories-page-btn,
+html[data-theme='dark'] .recipe-stories-page-num {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-stories-page-btn:hover:not(:disabled) {
+  background: #334155;
+}
+
+html[data-theme='dark'] .recipe-stories-page-num.active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .recipe-stories-empty {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .recipe-stories-empty h3 {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .recipe-stories-empty p {
+  color: #cbd5e1;
+}

@@ -156,3 +156,43 @@
 
 .goal-label { color: #4b5563; }
 .goal-value { font-weight: 800; color: #4c1d95; }
+
+/* Dark Mode */
+html[data-theme='dark'] .header-purple {
+  border-bottom-color: #3b0764;
+}
+
+html[data-theme='dark'] .dropdown-purple {
+  background-color: #1e1b2e;
+  border-color: #4c1d95;
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .styled-select {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .goal-card {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .goal-card.selectable:hover {
+  background-color: #1e1b2e;
+  border-color: #8b5cf6;
+}
+
+html[data-theme='dark'] .goal-card.selected {
+  background: rgba(109, 40, 217, 0.25);
+  border-color: #8b5cf6;
+}
+
+html[data-theme='dark'] .goal-label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .goal-value {
+  color: #ddd6fe;
+}
