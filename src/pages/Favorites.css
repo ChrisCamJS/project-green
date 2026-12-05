@@ -877,3 +877,79 @@ html[data-theme='dark'] .unfollow-chef-btn {
   color: #fca5a5;
 }
 
+/* Recipe Picker Modal (Start a New Story & Start a New Variant) */
+html[data-theme='dark'] .vault-story-picker-header {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .vault-story-picker-header h2 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vault-story-picker-header p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .vault-story-picker-close {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .vault-story-picker-close:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .vault-story-picker-controls {
+  background: #0f172a;
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .vault-story-picker-search {
+  background: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vault-story-picker-search::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] .vault-picker-item {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .vault-picker-item:hover {
+  background: rgba(107, 33, 168, 0.22);
+  border-color: #8b5cf6;
+}
+
+html[data-theme='dark'] .vault-picker-thumb {
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .vault-picker-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vault-picker-subrow,
+html[data-theme='dark'] .vault-picker-empty {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .vault-picker-badge.saved {
+  background: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .vault-picker-badge.draft {
+  background: rgba(120, 53, 15, 0.45);
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .vault-picker-select-label {
+  color: #c4b5fd;
+}
+

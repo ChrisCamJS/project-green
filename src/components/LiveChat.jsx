@@ -1,6 +1,7 @@
 // src/components/LiveChat.jsx
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { EMMA_SYSTEM_INSTRUCTIONS } from '../config/emmaSystemPrompt';
+import './LiveChat.css';
 import { useAudioStream } from '../hooks/useAudioStream';
 import { AudioPlayer } from '../utils/AudioPlayer';
 import { useAuth } from '../context/AuthContext';
@@ -413,38 +414,13 @@ const LiveChat = ({
   // RENDER UI
   if (compact) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.6rem',
-          padding: '0.55rem 0.9rem',
-          borderRadius: '12px',
-          backgroundColor: isLive ? '#fff5f5' : '#f8fafc',
-          border: `1px solid ${isLive ? '#feb2b2' : '#cbd5e1'}`,
-          fontFamily: 'sans-serif',
-          fontSize: '0.82rem',
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className={`live-chat-compact-bar ${isLive ? 'is-live' : ''}`}>
         <span
-          style={{
-            fontWeight: 700,
-            color: audioError ? '#c53030' : isLive ? '#c53030' : '#334155',
-          }}
+          className={`live-chat-compact-status ${audioError ? 'is-error' : isLive ? 'is-live' : ''}`}
         >
           {audioError ? `⚠️ ${audioError}` : isLive ? `🔴 ${status}` : `🎙️ ${status}`}
         </span>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.65rem',
-            fontWeight: 700,
-            color: isLive ? '#c53030' : '#4a5568',
-          }}
-        >
+        <div className={`live-chat-compact-controls ${isLive ? 'is-live' : ''}`}>
           <span>⏱️ {formatElapsedTime(elapsedSeconds)}</span>
           <span>🪙 {sessionTokensSpent.toFixed(2)} tok</span>
           <button
@@ -469,50 +445,24 @@ const LiveChat = ({
   }
 
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif', textAlign: 'center', maxWidth: '480px', margin: '0 auto' }}>
-      <h2 style={{ marginTop: 0, marginBottom: '0.4rem' }}>The Veggie Vault — Live Audio Mode</h2>
-      <p style={{ margin: '0 0 0.75rem', fontSize: '0.86rem', color: '#4a5568' }}>
+    <div className="live-chat-full-wrap">
+      <h2>The Veggie Vault — Live Audio Mode</h2>
+      <p className="live-chat-full-sub">
         Metered rate: <strong>0.10 tokens/min</strong> (0.10 tokens charged on start, then every 60s).
       </p>
 
       {contextLabel && (
-        <div
-          style={{
-            display: 'inline-block',
-            marginBottom: '0.85rem',
-            padding: '0.32rem 0.85rem',
-            borderRadius: '9999px',
-            backgroundColor: '#f0fff4',
-            border: '1px solid #9ae6b4',
-            color: '#22543d',
-            fontSize: '0.84rem',
-            fontWeight: 600,
-          }}
-        >
+        <div className="live-chat-context-pill">
           {contextLabel}
         </div>
       )}
 
-      <p style={{ color: audioError ? '#d9534f' : '#333', margin: '0.5rem 0 0.75rem' }}>
+      <p className={`live-chat-full-status ${audioError ? 'is-error' : ''}`}>
         Status: <strong>{audioError || status}</strong>
       </p>
 
       {(isLive || sessionTokensSpent > 0) && (
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.75rem',
-            marginBottom: '1rem',
-            padding: '0.4rem 0.9rem',
-            borderRadius: '9999px',
-            backgroundColor: isLive ? '#fff5f5' : '#f7fafc',
-            border: `1px solid ${isLive ? '#feb2b2' : '#e2e8f0'}`,
-            color: isLive ? '#c53030' : '#4a5568',
-            fontSize: '0.84rem',
-            fontWeight: 700,
-          }}
-        >
+        <div className={`live-chat-session-pill ${isLive ? 'is-live' : ''}`}>
           <span>{isLive ? '🔴 LIVE' : 'Session Ended'}</span>
           <span>⏱️ {formatElapsedTime(elapsedSeconds)}</span>
           <span>🪙 {sessionTokensSpent.toFixed(2)} tokens used</span>
@@ -538,7 +488,7 @@ const LiveChat = ({
           {isLive ? 'End Live Audio Chat' : '🎙️ Chat Live with Emma (0.10 Tokens / min)'}
         </button>
       </div>
-      <p style={{ fontSize: '0.78rem', color: '#718096', marginTop: '0.6rem', marginBottom: 0 }}>
+      <p className="live-chat-full-note">
         Billed by usage at 0.10 tokens per minute (1 token = 10 mins).
       </p>
     </div>
