@@ -311,7 +311,7 @@
 }
 
 .recipe-header .recipe-title {
-  font-size: 2.35rem;
+  font-size: 1.9rem;
   font-weight: 900;
   letter-spacing: -0.03em;
   margin-bottom: 1rem;
@@ -333,7 +333,7 @@
 
 @media (min-width: 640px) {
   .recipe-header .recipe-title {
-    font-size: 3.1rem;
+    font-size: 2.5rem;
   }
 
   .recipe-header .recipe-title::after {
@@ -408,6 +408,34 @@
   padding: 0.35rem 0.85rem;
   border-radius: 9999px;
   backdrop-filter: blur(4px);
+}
+
+@media (max-width: 639px) {
+  .recipe-header {
+    padding: 1.75rem 1.25rem 1.4rem;
+  }
+
+  .recipe-content-grid {
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .recipe-main-col > section:first-child .recipe-section-title {
+    margin-top: 0;
+  }
+
+  .recipe-header .recipe-meta-tags,
+  .recipe-meta-tags {
+    gap: 0.4rem;
+  }
+
+  .recipe-meta-tag {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .recipe-meta-icon {
+    display: none;
+  }
 }
 
 /* --- Culinary Rationale --- */
@@ -1103,6 +1131,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 .recipe-section-heading-row .recipe-section-title {
@@ -1545,6 +1574,23 @@
 .recipe-gallery-upload-btn.disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .recipe-gallery-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .recipe-gallery-ai-btn,
+  .recipe-gallery-upload-btn {
+    justify-content: center;
+    padding: 0.44rem 0.5rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
 }
 
 .recipe-gallery-feedback {

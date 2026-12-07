@@ -644,3 +644,190 @@
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1.25rem;
 }
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .story-reader-loading,
+html[data-theme='dark'] .story-reader-error-box {
+  background: #111827;
+  border-color: #1f2937;
+  color: #e2e8f0;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .story-reader-spinner {
+  border-color: #334155;
+  border-top-color: #4ade80;
+}
+
+html[data-theme='dark'] .story-reader-back-link {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .story-reader-edit-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .story-reader-edit-btn:hover {
+  background: #334155;
+}
+
+html[data-theme='dark'] .story-reader-delete-btn {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .story-reader-article {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .story-reader-kicker {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .story-reader-draft-badge {
+  background: rgba(120, 53, 15, 0.4);
+  border-color: #b45309;
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .story-reader-headline {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-reader-lead {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .story-reader-byline-bar {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .story-reader-author-avatar {
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .story-reader-author-name {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-reader-author-box:hover .story-reader-author-name {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .story-reader-meta-line {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .story-reader-like-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .story-reader-like-btn:hover {
+  background: #283548;
+}
+
+html[data-theme='dark'] .story-reader-like-btn.liked {
+  background: rgba(159, 18, 57, 0.25);
+  border-color: #fb7185;
+  color: #fda4af;
+}
+
+html[data-theme='dark'] .story-reader-copy-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .story-reader-copy-btn:hover {
+  background: #334155;
+}
+
+html[data-theme='dark'] .story-recipe-ref-card {
+  background: linear-gradient(135deg, rgba(20, 83, 45, 0.22) 0%, rgba(49, 46, 129, 0.28) 100%);
+  border-color: #2f855a;
+}
+
+html[data-theme='dark'] .story-recipe-ref-tag {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .story-recipe-ref-title a {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-recipe-ref-title a:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .story-recipe-ref-creator {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .story-recipe-ref-macros {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .story-reader-content {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .story-reader-content h2 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-reader-content h3 {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .story-reader-content blockquote {
+  background: rgba(20, 83, 45, 0.25);
+  border-left-color: #22c55e;
+  color: #bbf7d0;
+}
+
+html[data-theme='dark'] .story-reader-content a {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .story-reader-share-bar {
+  background: #0f172a;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .story-reader-share-label {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-reader-toast {
+  background: rgba(20, 83, 45, 0.4);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .story-share-pill {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .story-share-pill:hover {
+  background: #334155;
+}
+
+html[data-theme='dark'] .story-share-pill.copy {
+  background: #2f855a;
+  border-color: #2f855a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .story-reader-related-heading {
+  color: #f8fafc;
+}

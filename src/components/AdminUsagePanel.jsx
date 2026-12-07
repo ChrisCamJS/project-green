@@ -5,6 +5,15 @@ import './AdminUsagePanel.css';
 
 const formatNumber = (val) => Number(val || 0).toLocaleString();
 
+const formatBytes = (val) => {
+  const bytes = Number(val || 0);
+  if (bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+};
+
 const formatUsd = (val) => {
   const num = Number(val || 0);
   if (num === 0) return '$0.00';
@@ -119,6 +128,9 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
       }
       if (sortBy === 'recipes') {
         return (b.recipes_created - a.recipes_created) || (b.total_requests - a.total_requests);
+      }
+      if (sortBy === 'storage') {
+        return ((b.db_storage_bytes || 0) - (a.db_storage_bytes || 0)) || (b.recipes_created - a.recipes_created);
       }
       return (
         (b.estimated_cost_usd - a.estimated_cost_usd) ||
@@ -317,6 +329,11 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
             <strong className="usage-kpi-value">{formatNumber(summary.total_vault_tokens_spent)}</strong>
             <span className="usage-kpi-sub">{formatNumber(summary.total_users)} total accounts</span>
           </div>
+          <div className="usage-kpi-card">
+            <span className="usage-kpi-label">DB Storage Used</span>
+            <strong className="usage-kpi-value">{formatBytes(summary.total_db_storage_bytes)}</strong>
+            <span className="usage-kpi-sub">Recipes, chats, plans &amp; logs</span>
+          </div>
           <div className="usage-kpi-card highlight">
             <span className="usage-kpi-label">Est. API Cost</span>
             <strong className="usage-kpi-value">{formatUsd(summary.total_estimated_cost_usd)}</strong>
@@ -501,6 +518,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           <option value="ai_tokens">Sort: Most AI Tokens</option>
           <option value="vault_tokens">Sort: Most Vault Tokens Spent</option>
           <option value="recipes">Sort: Most Recipes Created</option>
+          <option value="storage">Sort: Most DB Storage</option>
         </select>
       </div>
 
@@ -525,6 +543,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
                 <th>Vault Tokens</th>
                 <th>Est. Cost</th>
                 <th>Content</th>
+                <th>DB Storage</th>
                 <th>Last API</th>
                 <th>Action</th>
               </tr>
@@ -577,6 +596,12 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
                     <td>
                       <strong>{formatNumber(u.recipes_created)}</strong> recipes
                       <div className="usage-sub-meta">{formatNumber(u.comments_count)} comments</div>
+                    </td>
+                    <td>
+                      <strong>{formatBytes(u.db_storage_bytes)}</strong>
+                      <div className="usage-sub-meta">
+                        Rec: {formatBytes(u.db_recipes_bytes)} · Other: {formatBytes(u.db_other_bytes)}
+                      </div>
                     </td>
                     <td>
                       <span className="usage-date-text">{formatRelativeDate(u.last_api_at)}</span>

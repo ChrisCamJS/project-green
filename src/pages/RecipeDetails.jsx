@@ -1299,12 +1299,13 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   className="recipe-gallery-ai-btn"
                   onClick={handleGenerateOwnerGalleryAiImage}
                   disabled={isGeneratingGalleryAi || isUploadingPhotos}
+                  title={galleryAiPaid ? 'Retry AI Image (Free)' : 'Generate a new AI image (0.5 Tokens)'}
                 >
                   {isGeneratingGalleryAi
                     ? '🎨 Painting...'
                     : galleryAiPaid
-                      ? '🔄 Retry AI Image (Free)'
-                      : '🎨 New AI Image (0.5 Tokens)'}
+                      ? '🔄 Retry AI Image'
+                      : '🎨 New AI Image'}
                 </button>
                 <label className={`recipe-gallery-upload-btn ${isUploadingPhotos ? 'disabled' : ''}`}>
                   {isUploadingPhotos ? '⏳ Uploading...' : '➕ Add Dish Photos'}
@@ -1937,9 +1938,9 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
           )}
 
           <div className="recipe-meta-tags">
-            <span className="recipe-meta-tag">⏱ Prep: {recipe.prep_time_mins || 0}m</span>
-            <span className="recipe-meta-tag">🔥 Cook: {recipe.cook_time_mins || 0}m</span>
-            <span className="recipe-meta-tag">🍽 Yields: {cleanRecipeYields(recipe.yields)}</span>
+            <span className="recipe-meta-tag"><span className="recipe-meta-icon" aria-hidden="true">⏱ </span>Prep: {recipe.prep_time_mins || 0}m</span>
+            <span className="recipe-meta-tag"><span className="recipe-meta-icon" aria-hidden="true">🔥 </span>Cook: {recipe.cook_time_mins || 0}m</span>
+            <span className="recipe-meta-tag"><span className="recipe-meta-icon" aria-hidden="true">🍽 </span>Yields: {cleanRecipeYields(recipe.yields)}</span>
           </div>
         </header>
 

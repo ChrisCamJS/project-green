@@ -620,3 +620,47 @@ html[data-theme='dark'] .purchase-status-pill {
   background-color: rgba(20, 83, 45, 0.35);
   color: #86efac;
 }
+
+html[data-theme='dark'] .payment-method-option {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .payment-method-option:hover {
+  border-color: #475569;
+  background-color: #243247;
+}
+
+html[data-theme='dark'] .payment-method-option.selected {
+  background-color: rgba(20, 83, 45, 0.28);
+  border-color: #22c55e;
+}
+
+html[data-theme='dark'] .pm-content strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .pm-content span {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .summary-row {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .summary-row strong {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .summary-projected {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .summary-total-row {
+  border-top-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .summary-total-row strong {
+  color: #f8fafc;
+}

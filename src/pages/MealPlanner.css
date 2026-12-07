@@ -3210,3 +3210,7 @@ html[data-theme='dark'] .mp-delete-btn {
   border-color: #991b1b;
   color: #fca5a5;
 }
+
+html[data-theme='dark'] .mp-range-label {
+  color: #f8fafc;
+}

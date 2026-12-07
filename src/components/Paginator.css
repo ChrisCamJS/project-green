@@ -2,25 +2,34 @@
 .paginator-nav {
     display: flex;
     justify-content: center;
+    width: 100%;
+    max-width: 100%;
     margin: 40px 0;
+    box-sizing: border-box;
 }
 
 .paginator-list {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     list-style: none;
     gap: 8px;
     padding: 0;
+    margin: 0;
+    max-width: 100%;
 }
 
 .paginator-btn {
-    padding: 8px 16px;
+    padding: 8px 14px;
     border: 1px solid #ccc;
     background-color: white;
     color: var(--vault-dark);
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     font-weight: bold;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .paginator-btn:hover:not(:disabled) {
@@ -44,4 +53,59 @@
     color: #888;
     font-weight: bold;
     letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+    .paginator-nav {
+        margin: 24px 0;
+    }
+
+    .paginator-list {
+        gap: 4px;
+    }
+
+    .paginator-btn {
+        padding: 6px 10px;
+        font-size: 0.84rem;
+        min-width: 32px;
+    }
+
+    .paginator-ellipsis {
+        padding: 6px 2px;
+        font-size: 0.84rem;
+        letter-spacing: 1px;
+    }
+}
+
+@media (max-width: 380px) {
+    .paginator-list {
+        gap: 3px;
+    }
+
+    .paginator-btn {
+        padding: 5px 8px;
+        font-size: 0.8rem;
+        min-width: 28px;
+    }
+}
+
+html[data-theme='dark'] .paginator-btn {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .paginator-btn:hover:not(:disabled) {
+    background-color: #283548;
+    border-color: #4ade80;
+}
+
+html[data-theme='dark'] .paginator-btn.active {
+    background-color: #2f855a;
+    border-color: #2f855a;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .paginator-ellipsis {
+    color: #94a3b8;
 }
