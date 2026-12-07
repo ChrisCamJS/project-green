@@ -635,6 +635,39 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
     }
   };
 
+  const compressDishPhotoFile = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+      reader.onload = () => {
+        if (file.type === 'image/gif') {
+          resolve(reader.result);
+          return;
+        }
+        const img = new Image();
+        img.onerror = () => resolve(reader.result);
+        img.onload = () => {
+          const maxDim = 1600;
+          const largest = Math.max(img.width || 0, img.height || 0);
+          const scale = largest > maxDim ? maxDim / largest : 1;
+          const width = Math.max(1, Math.round(img.width * scale));
+          const height = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(reader.result);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.86));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
   const handleUploadAdditionalPhotos = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
@@ -644,15 +677,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
     setPhotoActionMsg(null);
     try {
       const encoded = await Promise.all(
-        files.slice(0, 6).map(
-          (file) =>
-            new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result);
-              reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
-              reader.readAsDataURL(file);
-            })
-        )
+        files.slice(0, 6).map((file) => compressDishPhotoFile(file))
       );
 
       const res = await api.addRecipePhotos(recipe.id, encoded, false);
@@ -661,6 +686,11 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
           ...prev,
           image_url: res.image_url || prev.image_url,
           imageUrl: res.image_url || prev.imageUrl,
+          image_source: res.image_source || prev.image_source,
+          imageSource: res.image_source || prev.imageSource,
+          is_public: res.isPublic ? 1 : prev.is_public,
+          isPublic: typeof res.isPublic === 'boolean' ? res.isPublic : prev.isPublic,
+          isDraft: typeof res.isPublic === 'boolean' ? !res.isPublic : prev.isDraft,
           images: res.images || prev.images,
         }));
         setPhotoActionMsg(res.message || 'Photos added! Emma’s image remains your public cover unless you pick another.');
@@ -938,37 +968,38 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
     }
   };
 
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = '';
+    if (!file || !recipe) return;
 
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      setIsPublishing(true);
-      setUpgradeFeedback(null);
-      try {
-        const res = await api.publishWithPhoto(recipe.id, reader.result, 'user');
-        if (res.success) {
-          setRecipe((prev) => ({
-            ...prev,
-            imageUrl: res.imageUrl,
-            image_url: res.imageUrl,
-            imageSource: 'user',
-            image_source: 'user',
-            is_public: res.isPublic ? 1 : prev.is_public,
-            isPublic: res.isPublic,
-            isDraft: !res.isPublic,
-          }));
-          setUpgradeFeedback(res.message || 'Dish photo uploaded!');
-        }
-      } catch (err) {
-        console.error('Failed to publish photo:', err);
-        showAlert(err.message || 'Failed to upload dish photo.');
-      } finally {
-        setIsPublishing(false);
+    setIsPublishing(true);
+    setUpgradeFeedback(null);
+    try {
+      const encodedImage = await compressDishPhotoFile(file);
+      if (!encodedImage) {
+        throw new Error(`Could not read ${file.name}.`);
       }
-    };
-    reader.readAsDataURL(file);
+      const res = await api.publishWithPhoto(recipe.id, encodedImage, 'user');
+      if (res.success) {
+        setRecipe((prev) => ({
+          ...prev,
+          imageUrl: res.imageUrl,
+          image_url: res.imageUrl,
+          imageSource: 'user',
+          image_source: 'user',
+          is_public: res.isPublic ? 1 : prev.is_public,
+          isPublic: res.isPublic,
+          isDraft: !res.isPublic,
+        }));
+        setUpgradeFeedback(res.message || 'Dish photo uploaded!');
+      }
+    } catch (err) {
+      console.error('Failed to publish photo:', err);
+      showAlert(err.message || 'Failed to upload dish photo.');
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   const handleUpgradeNutrition = async () => {

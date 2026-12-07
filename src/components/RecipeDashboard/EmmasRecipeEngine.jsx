@@ -52,6 +52,9 @@ const EmmasRecipeEngine = () => {
     const [currentSessionId, setCurrentSessionId] = useState(null);
     const [recentChats, setRecentChats] = useState([]);
     const [showRecentChats, setShowRecentChats] = useState(false);
+    const [chatSearchQuery, setChatSearchQuery] = useState('');
+    const [chatModeFilter, setChatModeFilter] = useState('all');
+    const [chatDateFilter, setChatDateFilter] = useState('all');
     const [publishedRecipes, setPublishedRecipes] = useState([]);
 
     useEffect(() => {
@@ -739,6 +742,49 @@ const EmmasRecipeEngine = () => {
         return '💬';
     };
 
+    const hasActiveChatFilters =
+        chatSearchQuery.trim() !== '' || chatModeFilter !== 'all' || chatDateFilter !== 'all';
+
+    const filteredRecentChats = useMemo(() => {
+        const q = chatSearchQuery.trim().toLowerCase();
+        const nowMs = Date.now();
+        const cutoffMs =
+            chatDateFilter === '24h'
+                ? nowMs - 24 * 60 * 60 * 1000
+                : chatDateFilter === '7d'
+                    ? nowMs - 7 * 24 * 60 * 60 * 1000
+                    : chatDateFilter === '14d'
+                        ? nowMs - 14 * 24 * 60 * 60 * 1000
+                        : chatDateFilter === '30d'
+                            ? nowMs - 30 * 24 * 60 * 60 * 1000
+                            : null;
+
+        return recentChats.filter((session) => {
+            const mode = session.engineMode || 'chat';
+            if (chatModeFilter !== 'all' && mode !== chatModeFilter) {
+                return false;
+            }
+            if (cutoffMs !== null) {
+                const ts = new Date(session.updatedAt || session.createdAt || 0).getTime();
+                if (!Number.isFinite(ts) || ts < cutoffMs) {
+                    return false;
+                }
+            }
+            if (q) {
+                const titleMatch = String(session.title || 'Chat with Emma').toLowerCase().includes(q);
+                const msgMatch = Array.isArray(session.chatHistory)
+                    ? session.chatHistory.some((msg) =>
+                        String(msg?.text || msg?.content || '').toLowerCase().includes(q)
+                    )
+                    : false;
+                if (!titleMatch && !msgMatch) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    }, [recentChats, chatSearchQuery, chatModeFilter, chatDateFilter]);
+
     return (
         <div className="recipe-dashboard-container">
             {/* Welcome Modal Restored */}
@@ -977,8 +1023,63 @@ const EmmasRecipeEngine = () => {
                             Clear All
                         </button>
                     </div>
+                    <div className="recent-chats-toolbar">
+                        <input
+                            type="search"
+                            className="recent-chats-search-input"
+                            placeholder="Search saved chats by title or message..."
+                            value={chatSearchQuery}
+                            onChange={(e) => setChatSearchQuery(e.target.value)}
+                            aria-label="Search saved conversations"
+                        />
+                        <select
+                            className="recent-chats-filter-select"
+                            value={chatModeFilter}
+                            onChange={(e) => setChatModeFilter(e.target.value)}
+                            aria-label="Filter saved chats by type"
+                        >
+                            <option value="all">All Types</option>
+                            <option value="chat">💬 Chat</option>
+                            <option value="draft">📝 Recipe Draft</option>
+                            <option value="full">📸 Masterpiece</option>
+                        </select>
+                        <select
+                            className="recent-chats-filter-select"
+                            value={chatDateFilter}
+                            onChange={(e) => setChatDateFilter(e.target.value)}
+                            aria-label="Filter saved chats by date"
+                        >
+                            <option value="all">Any Time (30d)</option>
+                            <option value="24h">Last 24 Hours</option>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="14d">Last 14 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                        </select>
+                    </div>
+                    {hasActiveChatFilters && (
+                        <div className="recent-chats-filter-status">
+                            <span>
+                                Showing <strong>{filteredRecentChats.length}</strong> of {recentChats.length} saved chats
+                            </span>
+                            <button
+                                type="button"
+                                className="recent-chats-reset-btn"
+                                onClick={() => {
+                                    setChatSearchQuery('');
+                                    setChatModeFilter('all');
+                                    setChatDateFilter('all');
+                                }}
+                            >
+                                Reset Filters
+                            </button>
+                        </div>
+                    )}
                     <div className="recent-chats-list">
-                        {recentChats.map((session) => {
+                        {filteredRecentChats.length === 0 ? (
+                            <div className="recent-chats-empty-filter">
+                                No saved conversations match your search or filter.
+                            </div>
+                        ) : filteredRecentChats.map((session) => {
                             const isActiveSession = session.id === currentSessionId;
                             const msgCount = session.chatHistory?.length || 0;
                             const updatedStr = new Date(session.updatedAt || session.createdAt).toLocaleString();

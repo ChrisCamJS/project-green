@@ -404,6 +404,35 @@
   color: #cbd5e1;
 }
 
+:global(html[data-theme='dark']) .filterPill.filterPillActive {
+  background-color: #166534;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+:global(html[data-theme='dark']) .oilFreePill.filterPillActive {
+  background-color: #15803d;
+  border-color: #4ade80;
+  color: #ffffff;
+}
+
+:global(html[data-theme='dark']) .glutenFreePill.filterPillActive {
+  background-color: #b45309;
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+:global(html[data-theme='dark']) .sugarFreePill.filterPillActive {
+  background-color: #0369a1;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+:global(html[data-theme='dark']) .filterPillActive .filterCount {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
 :global(html[data-theme='dark']) .ratingFilterSelect {
   background-color: #0b1120;
   border-color: #334155;

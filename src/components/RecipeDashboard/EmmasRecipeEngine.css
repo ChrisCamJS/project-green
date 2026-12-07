@@ -698,6 +698,83 @@
   background-color: #fff5f5;
 }
 
+.recent-chats-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.recent-chats-search-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0.52rem 0.78rem;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 0.88rem;
+}
+
+.recent-chats-search-input:focus,
+.recent-chats-filter-select:focus {
+  outline: none;
+  border-color: #2f855a;
+}
+
+.recent-chats-filter-select {
+  flex: 0 1 auto;
+  padding: 0.52rem 0.7rem;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recent-chats-filter-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.recent-chats-reset-btn {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 6px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recent-chats-reset-btn:hover {
+  background-color: #e2e8f0;
+}
+
+.recent-chats-empty-filter {
+  padding: 1.25rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+  .recent-chats-filter-select {
+    flex: 1 1 calc(50% - 0.3rem);
+  }
+}
+
 .recent-chats-list {
   display: flex;
   flex-direction: column;
@@ -2308,6 +2385,33 @@ html[data-theme='dark'] .recent-chats-panel {
 
 html[data-theme='dark'] .recent-chats-header {
   border-bottom-color: #1e293b;
+}
+
+html[data-theme='dark'] .recent-chats-search-input,
+html[data-theme='dark'] .recent-chats-filter-select {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .recent-chats-filter-status {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .recent-chats-reset-btn {
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .recent-chats-reset-btn:hover {
+  background-color: #1e293b;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .recent-chats-empty-filter {
+  background-color: #111827;
+  border-color: #334155;
+  color: #94a3b8;
 }
 
 html[data-theme='dark'] .recent-chat-item {
