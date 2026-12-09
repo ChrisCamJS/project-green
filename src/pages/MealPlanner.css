@@ -3214,3 +3214,149 @@ html[data-theme='dark'] .mp-delete-btn {
 html[data-theme='dark'] .mp-range-label {
   color: #f8fafc;
 }
+
+html[data-theme='dark'] .mp-edit-preview {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-edit-preview h4 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-edit-recipe-link {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .mp-edit-recipe-link:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-share-range-preview {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-share-range-preview strong {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .mp-share-success-banner {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-share-url-row input {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-social-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-social-btn:hover {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-shared-hero {
+  background: linear-gradient(135deg, rgba(20, 83, 45, 0.25) 0%, #111827 100%);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .mp-shared-meta-pills {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-shared-hero h1 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-shared-desc {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-shared-author-bar {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-shared-author-avatar {
+  border-color: #2f855a;
+}
+
+html[data-theme='dark'] .mp-shared-author-left > div {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-shared-author-left a {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .mp-shared-import-card {
+  background-color: #111827;
+  border-color: #4c1d95;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme='dark'] .mp-shared-import-intro h2 {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .mp-shared-import-intro p,
+html[data-theme='dark'] .mp-shared-guest-cta p {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-shared-import-form label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-shared-import-form input[type="date"],
+html[data-theme='dark'] .mp-shared-import-form input[type="month"] {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-drag-mode-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-drag-mode-btn:hover {
+  background-color: #283548;
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .mp-drag-mode-btn.copy-active {
+  background-color: rgba(30, 58, 138, 0.35);
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+html[data-theme='dark'] .mp-emma-toggle-btn {
+  background-color: rgba(88, 28, 135, 0.28);
+  border-color: #7c3aed;
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .mp-emma-toggle-btn:hover,
+html[data-theme='dark'] .mp-emma-toggle-btn.active {
+  background-color: #6d28d9;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .mp-emma-send-btn:disabled {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+}

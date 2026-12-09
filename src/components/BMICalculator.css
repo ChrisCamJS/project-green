@@ -191,6 +191,12 @@ html[data-theme='dark'] .edu-dropdown {
   color: #cbd5e1;
 }
 
+html[data-theme='dark'] .edu-formula {
+  background-color: #0b1120;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
 html[data-theme='dark'] .results-container {
   background: #0f172a;
   border-color: #166534;
