@@ -14,6 +14,18 @@ const KITCHEN_COLOR_PRESETS = [
   { label: 'Coastal Sky & Oak', value: 'Coastal Sky Blue & Light Oak' },
 ];
 
+const SERVING_VESSEL_OPTIONS = [
+  { label: 'Auto (Match Dish)', value: '' },
+  { label: 'Wooden Plate / Board', value: 'a rustic wooden plate or serving board' },
+  { label: 'Clear Glass Bowl', value: 'a clear glass bowl' },
+  { label: 'Speckled Ceramic Bowl', value: 'a handmade speckled ceramic bowl' },
+  { label: 'Matte Stoneware Plate', value: 'a matte stoneware dinner plate' },
+  { label: 'White Porcelain Platter', value: 'a crisp white porcelain platter' },
+  { label: 'Cast Iron Skillet / Dutch Oven', value: 'an enameled cast iron skillet or Dutch oven' },
+  { label: 'Woven Basket / Parchment', value: 'a parchment-lined woven serving basket' },
+  { label: 'Mason Jar / Tall Glass', value: 'a clear mason jar or tall serving glass' },
+];
+
 const SURFACE_OPTIONS = [
   { label: 'Rustic Butcher Block Counter (Default)', value: '' },
   { label: 'Polished White Marble Countertop', value: 'a polished white marble countertop' },
@@ -44,6 +56,7 @@ const ImageStyleOptions = ({
   compact = false,
 }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const [useCustomColor, setUseCustomColor] = useState(false);
   const uid = useId();
   const colorInputRef = useRef(null);
   const detailsTextareaRef = useRef(null);
@@ -73,10 +86,15 @@ const ImageStyleOptions = ({
   };
 
   const handleReset = () => {
+    setUseCustomColor(false);
     if (typeof onChange === 'function') {
       onChange({ ...DEFAULT_IMAGE_STYLE_OPTIONS });
     }
   };
+
+  const isPresetColor = KITCHEN_COLOR_PRESETS.some((p) => p.value === current.kitchenColorScheme);
+  const showCustomColorInput = useCustomColor || (current.kitchenColorScheme !== '' && !isPresetColor);
+  const selectedColorDropdownValue = showCustomColorInput ? '__custom__' : current.kitchenColorScheme;
 
   return (
     <div className={`image-style-studio ${compact ? 'compact' : ''} ${isExpanded ? 'expanded' : ''}`}>
@@ -117,35 +135,69 @@ const ImageStyleOptions = ({
       >
         <div className="collapsible-drawer-inner">
           <div className="style-studio-body">
-          <div className="style-field-block">
-            <label htmlFor={`${uid}-color`}>Kitchen Color Scheme</label>
-            <div className="color-preset-pills">
-              {KITCHEN_COLOR_PRESETS.map((preset) => {
-                const isSelected = current.kitchenColorScheme === preset.value;
-                return (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    className={`color-preset-pill ${isSelected ? 'active' : ''}`}
-                    onClick={() => updateField('kitchenColorScheme', preset.value)}
-                    disabled={disabled}
-                  >
+          <div className="style-pair-grid">
+            <div className="style-field-block">
+              <label htmlFor={`${uid}-color-select`}>Kitchen Color</label>
+              <select
+                id={`${uid}-color-select`}
+                className="style-select"
+                value={selectedColorDropdownValue}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '__custom__') {
+                    setUseCustomColor(true);
+                    if (isPresetColor) {
+                      updateField('kitchenColorScheme', '');
+                    }
+                  } else {
+                    setUseCustomColor(false);
+                    updateField('kitchenColorScheme', val);
+                  }
+                }}
+                disabled={disabled}
+              >
+                {KITCHEN_COLOR_PRESETS.map((preset) => (
+                  <option key={preset.label} value={preset.value}>
                     {preset.label}
-                  </button>
-                );
-              })}
+                  </option>
+                ))}
+                <option value="__custom__">Custom Palette...</option>
+              </select>
             </div>
-            <textarea
-              ref={colorInputRef}
-              id={`${uid}-color`}
-              rows={1}
-              className="style-text-input"
-              value={current.kitchenColorScheme}
-              onChange={(e) => updateField('kitchenColorScheme', e.target.value)}
-              placeholder="Or type any kitchen palette, e.g., Emerald green cabinets with copper tiles..."
-              disabled={disabled}
-            />
+
+            <div className="style-field-block">
+              <label htmlFor={`${uid}-vessel`}>Serving Dish</label>
+              <select
+                id={`${uid}-vessel`}
+                className="style-select"
+                value={current.servingVessel}
+                onChange={(e) => updateField('servingVessel', e.target.value)}
+                disabled={disabled}
+              >
+                {SERVING_VESSEL_OPTIONS.map((opt) => (
+                  <option key={opt.label} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          {showCustomColorInput && (
+            <div className="style-field-block">
+              <label htmlFor={`${uid}-color`}>Custom Kitchen Palette</label>
+              <textarea
+                ref={colorInputRef}
+                id={`${uid}-color`}
+                rows={1}
+                className="style-text-input"
+                value={current.kitchenColorScheme}
+                onChange={(e) => updateField('kitchenColorScheme', e.target.value)}
+                placeholder="E.g., Emerald green cabinets with copper tiles..."
+                disabled={disabled}
+              />
+            </div>
+          )}
 
           <div className="style-grid">
             <div className="style-field-block">
@@ -209,7 +261,7 @@ const ImageStyleOptions = ({
               rows={2}
               value={current.customDetails}
               onChange={(e) => updateField('customDetails', e.target.value)}
-              placeholder="E.g., Served in a speckled ceramic bowl, fresh basil garnish, brass silverware, linen napkin, warm ceramic mugs in background..."
+              placeholder="E.g., Fresh basil garnish, brushed brass silverware, folded linen napkin, steam rising, warm ceramic mugs in background..."
               disabled={disabled}
             />
           </div>

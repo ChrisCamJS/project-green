@@ -1151,3 +1151,15 @@ html[data-theme='dark'] .avatar-remove-btn {
 html[data-theme='dark'] .avatar-remove-btn:hover {
   background-color: rgba(127, 29, 29, 0.45);
 }
+
+html[data-theme='dark'] .profile-empty-recipes,
+html[data-theme='dark'] .profile-wellness-empty {
+  background-color: #111827;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .profile-empty-recipes p,
+html[data-theme='dark'] .profile-wellness-empty p {
+  color: #94a3b8;
+}

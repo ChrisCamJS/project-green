@@ -64,6 +64,7 @@ export const sendChatMessage = async (chatHistory, systemInstructionText, option
 
 export const DEFAULT_IMAGE_STYLE_OPTIONS = {
   kitchenColorScheme: '',
+  servingVessel: '',
   surfaceStyle: '',
   lightingStyle: '',
   cameraAngle: '',
@@ -73,6 +74,7 @@ export const DEFAULT_IMAGE_STYLE_OPTIONS = {
 export const buildRecipeImagePrompt = (dishName, imageOptions = {}) => {
   const {
     kitchenColorScheme = '',
+    servingVessel = '',
     surfaceStyle = '',
     lightingStyle = '',
     cameraAngle = '',
@@ -82,9 +84,12 @@ export const buildRecipeImagePrompt = (dishName, imageOptions = {}) => {
   const cleanDish = (dishName || 'Whole-Food Plant-Based dish')
     .replace(/^I want a recipe for:\s*/i, '')
     .trim();
+  const vesselClause = servingVessel
+    ? `Presented and served in ${servingVessel}.`
+    : '';
   const surfaceClause = surfaceStyle
-    ? `Served on ${surfaceStyle}.`
-    : 'Served on a rustic butcher block counter.';
+    ? `Placed on ${surfaceStyle}.`
+    : 'Placed on a rustic butcher block counter.';
   const kitchenColorClause = kitchenColorScheme?.trim()
     ? `Set in a kitchen featuring a ${kitchenColorScheme.trim()} color scheme.`
     : '';
@@ -102,6 +107,7 @@ export const buildRecipeImagePrompt = (dishName, imageOptions = {}) => {
 
   return [
     `A professional, mouth-watering, high-resolution food photography shot of ${cleanDish} (prepared 100% vegan, whole-food plant-based, and oil-free).`,
+    vesselClause,
     surfaceClause,
     kitchenColorClause,
     lightingClause,
