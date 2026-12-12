@@ -192,17 +192,17 @@ const RecipeCard = ({ recipe }) => {
 
                 {/* Macro Display */}
                 {(calories || protein_g) && (
-                    <div className='recipe-macros' style={{ display: 'flex', gap: '12px', fontSize: '0.85rem', margin: '10px 0', fontWeight: '600', color: '#4a5568' }}>
-                        <span>🔥 {calories} kcal</span>
-                        <span>💪 {protein_g}g P</span>
-                        <span>🥖 {carbs_g}g C</span>
-                        <span>🥑 {fat_g}g F</span>
+                    <div className='recipe-macros' style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '12px', fontSize: '0.85rem', margin: '10px 0', fontWeight: '600', color: '#4a5568' }}>
+                        <span>{calories} kcal</span>
+                        <span>{protein_g}g P</span>
+                        <span>{carbs_g}g C</span>
+                        <span>{fat_g}g F</span>
                     </div>
                 )}
 
                 <div className='recipe-stats'>
-                    <span className='prep-time'>⏱️ Prep: {prepTime || 0}m</span>
-                    <span className='cook-time'>🔥 Cook: {cookTime || 0}m</span>
+                    <span className='prep-time'>Prep: {prepTime || 0}m</span>
+                    <span className='cook-time'>Cook: {cookTime || 0}m</span>
                 </div>
 
                 {(showOilFree || showGlutenFree || showSugarFree) && (

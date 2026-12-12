@@ -155,6 +155,26 @@ export default function Profile() {
   const [homeFeedSavedMsg, setHomeFeedSavedMsg] = useState('');
   const [themeMode, setThemeMode] = useState(() => getStoredTheme());
   const [themeSavedMsg, setThemeSavedMsg] = useState('');
+  const [recipeChecklistEnabled, setRecipeChecklistEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem('veggieVault_recipeChecklist') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [checklistSavedMsg, setChecklistSavedMsg] = useState('');
+
+  const handleChangeRecipeChecklist = (enabled) => {
+    const next = Boolean(enabled);
+    setRecipeChecklistEnabled(next);
+    try {
+      window.localStorage.setItem('veggieVault_recipeChecklist', next ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+    setChecklistSavedMsg('Saved!');
+    setTimeout(() => setChecklistSavedMsg(''), 2000);
+  };
 
   const handleChangeTheme = (nextTheme) => {
     const applied = applyTheme(nextTheme);
@@ -1318,6 +1338,34 @@ export default function Profile() {
                 </button>
                 {themeSavedMsg && (
                   <span className="profile-default-feed-saved">{themeSavedMsg}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="profile-allergies-box">
+              <div className="profile-allergies-header">
+                <span>☑️ Interactive Recipe Checklist</span>
+                <small>Tap ingredient checkmarks or instruction step numbers on recipe pages to cross them off while cooking.</small>
+              </div>
+              <div className="profile-default-feed-row">
+                <button
+                  type="button"
+                  className={`profile-kind-pill ${recipeChecklistEnabled ? 'active' : ''}`}
+                  onClick={() => handleChangeRecipeChecklist(true)}
+                  aria-pressed={recipeChecklistEnabled}
+                >
+                  ✅ Enabled
+                </button>
+                <button
+                  type="button"
+                  className={`profile-kind-pill ${!recipeChecklistEnabled ? 'active' : ''}`}
+                  onClick={() => handleChangeRecipeChecklist(false)}
+                  aria-pressed={!recipeChecklistEnabled}
+                >
+                  🚫 Disabled
+                </button>
+                {checklistSavedMsg && (
+                  <span className="profile-default-feed-saved">{checklistSavedMsg}</span>
                 )}
               </div>
             </div>

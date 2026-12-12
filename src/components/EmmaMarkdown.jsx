@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
+import RecipeLinkWithPreview from './RecipeLinkPreview';
 
 const extractInternalPath = (href = '') => {
   const raw = String(href || '').trim();
@@ -42,25 +43,40 @@ const normalizeMarkdownForDisplay = (text = '') => {
     .trim();
 };
 
-const EmmaMarkdown = ({ children }) => {
+const EmmaMarkdown = ({ children, inline = false }) => {
   if (!children) return null;
   const cleaned = normalizeMarkdownForDisplay(children);
 
   return (
     <ReactMarkdown
       components={{
+        ...(inline ? { p: ({ children: pChildren }) => <>{pChildren}</> } : {}),
         a: ({ href, children: linkText, ...props }) => {
           const internalPath = extractInternalPath(href);
           if (internalPath) {
+            const recipeMatch = internalPath.match(/^\/recipe\/(\d+)(?:[/?#]|$)/i);
+            const linkStyle = {
+              color: '#2f855a',
+              fontWeight: 700,
+              textDecoration: 'underline',
+              textUnderlineOffset: '2px',
+            };
+            if (recipeMatch) {
+              return (
+                <RecipeLinkWithPreview
+                  to={internalPath}
+                  recipeId={recipeMatch[1]}
+                  style={linkStyle}
+                  {...props}
+                >
+                  {linkText}
+                </RecipeLinkWithPreview>
+              );
+            }
             return (
               <Link
                 to={internalPath}
-                style={{
-                  color: '#2f855a',
-                  fontWeight: 700,
-                  textDecoration: 'underline',
-                  textUnderlineOffset: '2px',
-                }}
+                style={linkStyle}
                 {...props}
               >
                 {linkText}

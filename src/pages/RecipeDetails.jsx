@@ -89,6 +89,40 @@ const RecipeDetails = () => {
   const [titleError, setTitleError] = useState(null);
   const [titleFeedback, setTitleFeedback] = useState(null);
   const titleFeedbackTimerRef = useRef(null);
+  const [checkedIngredients, setCheckedIngredients] = useState({});
+  const [checkedSteps, setCheckedSteps] = useState({});
+  const [checklistEnabled, setChecklistEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem('veggieVault_recipeChecklist') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    const syncChecklistPref = () => {
+      try {
+        setChecklistEnabled(window.localStorage.getItem('veggieVault_recipeChecklist') !== 'false');
+      } catch {
+        setChecklistEnabled(true);
+      }
+    };
+    window.addEventListener('storage', syncChecklistPref);
+    return () => window.removeEventListener('storage', syncChecklistPref);
+  }, []);
+
+  useEffect(() => {
+    setCheckedIngredients({});
+    setCheckedSteps({});
+  }, [id]);
+
+  const toggleIngredientChecked = (idx) => {
+    setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const toggleStepChecked = (stepKey) => {
+    setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] }));
+  };
 
   useEffect(() => {
     if (!isImageModalOpen) return undefined;
@@ -1996,7 +2030,8 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                             ing.ingredient_name || '',
                           ]
                             .filter(Boolean)
-                            .join(' ');
+                            .join(' ')
+                            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
                         })
                         .join('\n');
                       handleSpeak(spoken, 'ingredients');
@@ -2017,13 +2052,26 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   recipe.ingredients.map((ing, index) => {
                     const hasRealQuantity = Number(ing.quantity) !== 0 && Number(ing.quantity) !== 1;
                     const hasRealUnit = ing.unit && ing.unit !== 'serving' && ing.unit !== '';
+                    const isDone = checklistEnabled && Boolean(checkedIngredients[index]);
                     return (
-                      <li key={index} className="recipe-ingredient-item">
-                        <span className="recipe-ingredient-bullet">&#10003;</span>
+                      <li key={index} className={`recipe-ingredient-item ${isDone ? 'is-done' : ''}`}>
+                        {checklistEnabled ? (
+                          <button
+                            type="button"
+                            className="recipe-ingredient-bullet"
+                            onClick={() => toggleIngredientChecked(index)}
+                            aria-pressed={isDone}
+                            title={isDone ? 'Mark ingredient as needed' : 'Cross off ingredient'}
+                          >
+                            &#10003;
+                          </button>
+                        ) : (
+                          <span className="recipe-ingredient-bullet">&#10003;</span>
+                        )}
                         <div className="recipe-ingredient-text">
                           {hasRealQuantity && <span className="recipe-ingredient-highlight">{Number(ing.quantity)}</span>}
                           {hasRealUnit && <span className="recipe-ingredient-highlight"> {ing.unit}</span>}
-                          <span className="recipe-ingredient-name"> {ing.ingredient_name}</span>
+                          <span className="recipe-ingredient-name"> <EmmaMarkdown inline>{ing.ingredient_name}</EmmaMarkdown></span>
                         </div>
                       </li>
                     );
@@ -2041,7 +2089,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     className="recipe-section-speak-btn no-print"
                     onClick={() => {
                       const spoken = recipe.instructions
-                        .map((step) => `Step ${step.step_number}. ${step.instruction_text}`)
+                        .map((step) => `Step ${step.step_number}. ${String(step.instruction_text || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')}`)
                         .join('\n');
                       handleSpeak(spoken, 'instructions');
                     }}
@@ -2058,14 +2106,30 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
               </div>
               <ol className="recipe-instructions-list">
                 {recipe.instructions && recipe.instructions.length > 0 ? (
-                  recipe.instructions.map((step) => (
-                    <li key={step.id} className="recipe-instruction-item">
-                      <span className="recipe-instruction-number">{step.step_number}</span>
-                      <div className="recipe-instruction-text" style={{margin: 0, padding: 0}}>
-                        <ReactMarkdown>{step.instruction_text}</ReactMarkdown>
-                      </div>
-                    </li>
-                  ))
+                  recipe.instructions.map((step, stepIdx) => {
+                    const stepKey = step.id ?? stepIdx;
+                    const isStepDone = checklistEnabled && Boolean(checkedSteps[stepKey]);
+                    return (
+                      <li key={stepKey} className={`recipe-instruction-item ${isStepDone ? 'is-done' : ''}`}>
+                        {checklistEnabled ? (
+                          <button
+                            type="button"
+                            className="recipe-instruction-number"
+                            onClick={() => toggleStepChecked(stepKey)}
+                            aria-pressed={isStepDone}
+                            title={isStepDone ? 'Mark step incomplete' : 'Cross off step'}
+                          >
+                            {step.step_number}
+                          </button>
+                        ) : (
+                          <span className="recipe-instruction-number">{step.step_number}</span>
+                        )}
+                        <div className="recipe-instruction-text" style={{margin: 0, padding: 0}}>
+                          <EmmaMarkdown>{step.instruction_text}</EmmaMarkdown>
+                        </div>
+                      </li>
+                    );
+                  })
                 ) : <li className="recipe-empty-state">No instructions provided. Chuck it in a pan and hope for the best!</li>}
               </ol>
             </section>
@@ -2172,23 +2236,58 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     )}
 
                     <form onSubmit={handleChatSubmit} className="recipe-chat-form">
-                        <textarea
-                            ref={chatInputRef}
-                            rows={1}
-                            value={chatMessage}
-                            onChange={(e) => setChatMessage(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    if (!isChatting && chatMessage.trim()) {
-                                        handleChatSubmit(e);
+                        <div className="recipe-chat-input-wrap">
+                            <textarea
+                                ref={chatInputRef}
+                                rows={1}
+                                value={chatMessage}
+                                onChange={(e) => setChatMessage(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault();
+                                        if (!isChatting && chatMessage.trim()) {
+                                            handleChatSubmit(e);
+                                        }
                                     }
-                                }
-                            }}
-                            placeholder="E.g., How much Vitamin C is in this? Can I substitute the mushrooms?"
-                            className="recipe-chat-input"
-                            disabled={isChatting}
-                        />
+                                }}
+                                placeholder="E.g., How much Vitamin C is in this? Can I substitute the mushrooms?"
+                                className="recipe-chat-input"
+                                disabled={isChatting}
+                            />
+                            <div className="recipe-chat-inline-tools">
+                                <VoiceDictationButton
+                                    value={chatMessage}
+                                    onChange={setChatMessage}
+                                    disabled={isChatting}
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={isChatting || !chatMessage.trim()}
+                                    className="recipe-chat-submit-btn"
+                                    aria-label={isChatting ? 'Sending...' : 'Ask Emma'}
+                                    title={isChatting ? 'Thinking...' : 'Send message'}
+                                >
+                                    {isChatting ? (
+                                        <span className="recipe-chat-spinner" aria-hidden="true">⏳</span>
+                                    ) : (
+                                        <svg
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <line x1="22" y1="2" x2="11" y2="13" />
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                                        </svg>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
                         <div className="recipe-chat-actions">
                             <button
                                 type="button"
@@ -2196,18 +2295,6 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                                 className={`recipe-live-chat-btn ${showLiveChat ? 'active' : ''}`}
                             >
                                 {showLiveChat ? '🛑 Close Live' : '🎙️ Ask Emma Live'}
-                            </button>
-                            <VoiceDictationButton
-                                value={chatMessage}
-                                onChange={setChatMessage}
-                                disabled={isChatting}
-                            />
-                            <button
-                                type="submit"
-                                disabled={isChatting || !chatMessage.trim()}
-                                className="recipe-chat-submit-btn"
-                            >
-                                {isChatting ? 'Thinking...' : 'Ask'}
                             </button>
                         </div>
                     </form>
