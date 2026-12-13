@@ -26,6 +26,7 @@ import {
   parseDateYMD,
   addDaysYMD,
   resolveRecipeImageUrl,
+  getUsdaFoodEmoji,
 } from '../utils/mealPlanUtils';
 import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
 import {
@@ -234,6 +235,22 @@ export default function MealPlanner() {
   const [editAddons, setEditAddons] = useState([]);
   const [editSaving, setEditSaving] = useState(false);
   const [editFocusAddons, setEditFocusAddons] = useState(false);
+  const [usdaDetailMeal, setUsdaDetailMeal] = useState(null);
+  const [nutrientSourceModal, setNutrientSourceModal] = useState(null);
+  const [macroGridView, setMacroGridView] = useState(() => {
+    try {
+      return localStorage.getItem('vv_mp_macro_grid') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [microGridView, setMicroGridView] = useState(() => {
+    try {
+      return localStorage.getItem('vv_mp_micro_grid') !== '0';
+    } catch {
+      return true;
+    }
+  });
 
   // Copy / Repeat modal state
   const [copyModalOpen, setCopyModalOpen] = useState(false);
@@ -546,7 +563,7 @@ export default function MealPlanner() {
     e.preventDefault();
     if (pickerEntryMode === 'usda') {
       if (!pickerUsdaItem) {
-        setPickerError('Search and select a USDA condiment, sauce, or food item first.');
+        setPickerError('Search and select a USDA food, ingredient, or condiment first.');
         return;
       }
     } else if (!selectedRecipe) {
@@ -1521,6 +1538,80 @@ export default function MealPlanner() {
     sendConciergeMessage(emmaInput);
   };
 
+  const toggleMacroGridView = () => {
+    setMacroGridView((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('vv_mp_macro_grid', next ? '1' : '0');
+      } catch {
+        // Ignore storage failures
+      }
+      return next;
+    });
+  };
+
+  const toggleMicroGridView = () => {
+    setMicroGridView((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('vv_mp_micro_grid', next ? '1' : '0');
+      } catch {
+        // Ignore storage failures
+      }
+      return next;
+    });
+  };
+
+  const openNutrientSourcesModal = (nutrient, isMacro = false) => {
+    const totalAmount = isMacro
+      ? Number(dayNutritionTotals[nutrient.key] || 0)
+      : Number(nutrient.amount || 0);
+    const targetAmount = isMacro ? Number(nutrient.target || 0) : Number(nutrient.dvTarget || 0);
+    const dvPct = isMacro
+      ? targetAmount > 0
+        ? Math.round((totalAmount / targetAmount) * 100)
+        : 0
+      : Number(nutrient.dvPercent || 0);
+
+    const sources = [];
+    dayEntries.forEach((meal) => {
+      const entryTotals = aggregateDailyNutrients([meal], resolvedDetailsMap);
+      let contributed = 0;
+      if (isMacro) {
+        contributed = Number(entryTotals?.[nutrient.key] || 0);
+      } else {
+        const matched = (entryTotals.micros || []).find(
+          (m) =>
+            m.key === nutrient.key ||
+            String(m.name || '').toLowerCase() === String(nutrient.name || '').toLowerCase()
+        );
+        contributed = Number(matched?.amount || 0);
+      }
+
+      if (contributed > 0) {
+        const roundedAmt = Math.round(contributed * 100) / 100;
+        const sharePct = totalAmount > 0 ? Math.min(100, Math.round((contributed / totalAmount) * 100)) : 0;
+        sources.push({
+          meal,
+          amount: roundedAmt,
+          sharePct,
+          slotMeta: getMealSlotMeta(meal.mealSlot),
+        });
+      }
+    });
+
+    sources.sort((a, b) => b.amount - a.amount);
+
+    setNutrientSourceModal({
+      label: isMacro ? `${nutrient.icon} ${nutrient.label}` : `🧬 ${nutrient.name}`,
+      unit: nutrient.unit,
+      totalAmount: Math.round(totalAmount * 100) / 100,
+      targetAmount,
+      dvPct,
+      sources,
+    });
+  };
+
   const handleResetMealChat = () => {
     setEmmaChatHistory([]);
     setMealChatSessionId(null);
@@ -2019,7 +2110,9 @@ export default function MealPlanner() {
                               title={`${slotMeta.label}: ${meal.title} (Drag to move/copy)`}
                             >
                               {isUsda ? (
-                                <span className="mp-month-usda-icon" aria-hidden="true">🥫</span>
+                                <span className="mp-month-usda-icon" aria-hidden="true">
+                                  {getUsdaFoodEmoji(meal.title)}
+                                </span>
                               ) : (
                                 <img
                                   src={resolveRecipeImageUrl(meal)}
@@ -2185,7 +2278,7 @@ export default function MealPlanner() {
                             >
                               {isUsda ? (
                                 <div className="mp-week-usda-banner">
-                                  <span>🥫 USDA Condiment / Side</span>
+                                  <span>{getUsdaFoodEmoji(meal.title)} USDA Food</span>
                                   <span className="mp-week-slot-badge">
                                     {slotMeta.icon} {slotMeta.label}
                                   </span>
@@ -2229,7 +2322,7 @@ export default function MealPlanner() {
                                   <div className="mp-card-addons-list">
                                     {addons.map((ad, idx) => (
                                       <span key={ad.id || idx} className="mp-card-addon-pill">
-                                        {ad.type === 'usda' ? '🥫' : '🥣'} {ad.title} (
+                                        {ad.type === 'usda' ? getUsdaFoodEmoji(ad.title) : '🥣'} {ad.title} (
                                         {ad.type === 'usda' ? `${ad.amount} ${ad.unit}` : `${ad.servings}x`})
                                       </span>
                                     ))}
@@ -2266,129 +2359,6 @@ export default function MealPlanner() {
           {/* DAY VIEW */}
           {viewMode === 'day' && (
             <section className="mp-day-view" aria-label="Daily meal plan">
-              <div className="mp-nutrition-dashboard">
-                <div className="mp-day-summary-bar">
-                  <div className="mp-day-summary-count">
-                    <strong>{dayEntries.length}</strong>{' '}
-                    {dayEntries.length === 1 ? 'Meal Planned' : 'Meals Planned'}
-                  </div>
-                  <div className="mp-day-summary-kcal-badge">
-                    🔥 {dayNutritionTotals.calories} kcal Daily Total
-                  </div>
-                </div>
-
-                {dayEntries.length > 0 && (
-                  <>
-                    <div className="mp-macro-targets-meta">
-                      {hasCustomWellnessTargets ? (
-                        <span className="mp-targets-badge custom">
-                          🎯 Using your personalized targets from your <Link to="/wellness">Wellness Profile</Link>
-                        </span>
-                      ) : (
-                        <span className="mp-targets-badge default">
-                          ℹ️ Standard 2,000 kcal targets. <Link to="/wellness">Set custom targets in Wellness Tools</Link> to tailor daily goals &amp; Emma.
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="mp-macro-cards-grid">
-                      {Object.values(activeNutrientTargets).map((spec) => {
-                        const val = Number(dayNutritionTotals[spec.key] || 0);
-                        const pct = spec.target > 0 ? Math.round((val / spec.target) * 100) : 0;
-                        const fillWidth = Math.min(100, pct);
-                        return (
-                          <div key={spec.key} className="mp-macro-stat-card">
-                            <div className="mp-macro-card-top">
-                              <span>{spec.icon} {spec.label}</span>
-                              <span className="mp-dv-pill">{pct}% DV</span>
-                            </div>
-                            <div className="mp-macro-card-val">
-                              <strong>{val}</strong> {spec.unit}
-                            </div>
-                            <div className="mp-progress-track">
-                              <div
-                                className={`mp-progress-fill ${pct >= 80 ? 'high' : pct >= 40 ? 'mid' : ''}`}
-                                style={{ width: `${fillWidth}%` }}
-                              />
-                            </div>
-                            <span className="mp-target-sub">Target: {spec.target} {spec.unit}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mp-micro-intake-section">
-                      <div className="mp-micro-intake-header">
-                        <h3>🧬 Daily Intake of Common Nutrients</h3>
-                        {dayNutritionTotals.micros.length > 8 && (
-                          <button
-                            type="button"
-                            className="mp-micro-expand-btn"
-                            onClick={() => setShowAllDailyMicros((prev) => !prev)}
-                          >
-                            {showAllDailyMicros
-                              ? 'Show Top 8 Nutrients'
-                              : `Show All ${dayNutritionTotals.micros.length} Nutrients`}
-                          </button>
-                        )}
-                      </div>
-
-                      {dayNutritionTotals.micros.length === 0 ? (
-                        <p className="mp-micro-empty-note">
-                          No detailed micronutrient entries found on today&apos;s scheduled recipes yet. Recipes with Masterpiece Nutrition Deep Dive will automatically populate vitamins &amp; minerals here.
-                        </p>
-                      ) : (
-                        <div className="mp-micro-grid">
-                          {(showAllDailyMicros
-                            ? dayNutritionTotals.micros
-                            : dayNutritionTotals.micros.slice(0, 8)
-                          ).map((micro) => (
-                            <div key={micro.key} className="mp-micro-card">
-                              <div className="mp-micro-card-top">
-                                <strong>{micro.name}</strong>
-                                <span
-                                  className={`mp-micro-dv-badge ${
-                                    micro.dvPercent >= 75
-                                      ? 'great'
-                                      : micro.dvPercent >= 35
-                                        ? 'good'
-                                        : 'low'
-                                  }`}
-                                >
-                                  {micro.dvPercent}% DV
-                                </span>
-                              </div>
-                              <div className="mp-micro-amount">
-                                {micro.amount} {micro.unit}
-                                {micro.dvTarget ? ` / ${micro.dvTarget} ${micro.unit}` : ''}
-                              </div>
-                              <div className="mp-progress-track">
-                                <div
-                                  className={`mp-progress-fill ${
-                                    micro.dvPercent >= 75 ? 'high' : micro.dvPercent >= 35 ? 'mid' : ''
-                                  }`}
-                                  style={{ width: `${Math.min(100, micro.dvPercent)}%` }}
-                                />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <FitnessTrackerPanel
-                selectedDate={anchorDate}
-                activities={fitnessActivities}
-                onActivityAdded={(act) => setFitnessActivities((prev) => [...prev, act])}
-                onActivityDeleted={(id) =>
-                  setFitnessActivities((prev) => prev.filter((a) => a.id !== id))
-                }
-                dailyIntakeCalories={dayNutritionTotals.calories}
-              />
-
               <div className="mp-day-slots-grid">
                 {MEAL_SLOTS.map((slot) => {
                   const slotMeals = dayEntries.filter((m) => m.mealSlot === slot.id);
@@ -2446,11 +2416,17 @@ export default function MealPlanner() {
                                   setDragPayload(null);
                                   setDropTargetKey(null);
                                 }}
-                                className="mp-day-meal-row"
+                                onClick={(e) => {
+                                  if (!isUsda) return;
+                                  if (e.target.closest('button, a')) return;
+                                  setUsdaDetailMeal(meal);
+                                }}
+                                className={`mp-day-meal-row ${isUsda ? 'is-usda-clickable' : ''}`}
+                                title={isUsda ? 'Click to view full USDA nutritional breakdown' : undefined}
                               >
                                 {isUsda ? (
                                   <div className="mp-day-meal-usda-thumb" aria-hidden="true">
-                                    🥫
+                                    {getUsdaFoodEmoji(meal.title)}
                                   </div>
                                 ) : (
                                   <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-img-link">
@@ -2469,7 +2445,7 @@ export default function MealPlanner() {
                                   <div className="mp-day-meal-badges">
                                     {isUsda ? (
                                       <span className="mp-status-pill usda">
-                                        🥫 USDA Database
+                                        {getUsdaFoodEmoji(meal.title)} USDA Database
                                       </span>
                                     ) : (
                                       <span className={`mp-status-pill ${meal.isDraft ? 'draft' : 'published'}`}>
@@ -2482,7 +2458,9 @@ export default function MealPlanner() {
                                   </div>
 
                                   {isUsda ? (
-                                    <div className="mp-day-meal-title">{meal.title}</div>
+                                    <div className="mp-day-meal-title">
+                                      {meal.title} <span className="mp-usda-breakdown-hint">View Nutrition &rarr;</span>
+                                    </div>
                                   ) : (
                                     <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-title">
                                       {meal.title}
@@ -2490,7 +2468,7 @@ export default function MealPlanner() {
                                   )}
 
                                   <div className="mp-day-meal-meta">
-                                    <span>{isUsda ? meal.authorName : `By ${meal.authorName}`}</span>
+                                    {!isUsda && <span>By {meal.authorName}</span>}
                                     {!isUsda && <span>Prep {meal.prepTime}m • Cook {meal.cookTime}m</span>}
                                     {(mealCalories > 0 || mealFiber > 0) ? (
                                       <span>
@@ -2563,6 +2541,163 @@ export default function MealPlanner() {
                   );
                 })}
               </div>
+
+              <div className="mp-nutrition-dashboard">
+                <div className="mp-day-summary-bar">
+                  <div className="mp-day-summary-count">
+                    <strong>{dayEntries.length}</strong>{' '}
+                    {dayEntries.length === 1 ? 'Meal Planned' : 'Meals Planned'}
+                  </div>
+                  <div className="mp-day-summary-kcal-badge">
+                    🔥 {dayNutritionTotals.calories} kcal Daily Total
+                  </div>
+                </div>
+
+                {dayEntries.length > 0 && (
+                  <>
+                    <div className="mp-macro-targets-meta mp-macro-targets-row">
+                      {hasCustomWellnessTargets ? (
+                        <span className="mp-targets-badge custom">
+                          🎯 Using your personalized targets from your <Link to="/wellness">Wellness Profile</Link>
+                        </span>
+                      ) : (
+                        <span className="mp-targets-badge default">
+                          ℹ️ Standard 2,000 kcal targets. <Link to="/wellness">Set custom targets in Wellness Tools</Link> to tailor daily goals &amp; Emma.
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="mp-micro-expand-btn"
+                        onClick={toggleMacroGridView}
+                        title="Switch between detailed cards and compact grid"
+                      >
+                        {macroGridView ? '📋 Detailed Cards' : '⊞ Compact Grid'}
+                      </button>
+                    </div>
+
+                    <div className={`mp-macro-cards-grid ${macroGridView ? 'is-compact-grid' : ''}`}>
+                      {Object.values(activeNutrientTargets).map((spec) => {
+                        const val = Number(dayNutritionTotals[spec.key] || 0);
+                        const pct = spec.target > 0 ? Math.round((val / spec.target) * 100) : 0;
+                        const fillWidth = Math.min(100, pct);
+                        return (
+                          <button
+                            key={spec.key}
+                            type="button"
+                            className="mp-macro-stat-card is-clickable"
+                            onClick={() => openNutrientSourcesModal(spec, true)}
+                            title={`Click to see which foods provide ${spec.label}`}
+                          >
+                            <div className="mp-macro-card-top">
+                              <span>{spec.icon} {spec.label}</span>
+                              <span className="mp-dv-pill">{pct}% DV</span>
+                            </div>
+                            <div className="mp-macro-card-val">
+                              <strong>{val}</strong> {spec.unit}
+                            </div>
+                            <div className="mp-progress-track">
+                              <div
+                                className={`mp-progress-fill ${pct >= 80 ? 'high' : pct >= 40 ? 'mid' : ''}`}
+                                style={{ width: `${fillWidth}%` }}
+                              />
+                            </div>
+                            {!macroGridView && (
+                              <span className="mp-target-sub">Target: {spec.target} {spec.unit}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mp-micro-intake-section">
+                      <div className="mp-micro-intake-header">
+                        <h3>🧬 Daily Intake of Common Nutrients</h3>
+                        <div className="mp-micro-header-actions">
+                          {dayNutritionTotals.micros.length > 0 && (
+                            <button
+                              type="button"
+                              className="mp-micro-expand-btn"
+                              onClick={toggleMicroGridView}
+                              title="Switch between detailed cards and compact grid"
+                            >
+                              {microGridView ? '📋 Detailed Cards' : '⊞ Compact Grid'}
+                            </button>
+                          )}
+                          {dayNutritionTotals.micros.length > 8 && (
+                            <button
+                              type="button"
+                              className="mp-micro-expand-btn"
+                              onClick={() => setShowAllDailyMicros((prev) => !prev)}
+                            >
+                              {showAllDailyMicros
+                                ? 'Show Top 8 Nutrients'
+                                : `Show All ${dayNutritionTotals.micros.length} Nutrients`}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {dayNutritionTotals.micros.length === 0 ? (
+                        <p className="mp-micro-empty-note">
+                          No detailed micronutrient entries found on today&apos;s scheduled recipes yet. Recipes with Masterpiece Nutrition Deep Dive will automatically populate vitamins &amp; minerals here.
+                        </p>
+                      ) : (
+                        <div className={`mp-micro-grid ${microGridView ? 'is-compact-grid' : ''}`}>
+                          {(showAllDailyMicros
+                            ? dayNutritionTotals.micros
+                            : dayNutritionTotals.micros.slice(0, 8)
+                          ).map((micro) => (
+                            <button
+                              key={micro.key}
+                              type="button"
+                              className="mp-micro-card is-clickable"
+                              onClick={() => openNutrientSourcesModal(micro, false)}
+                              title={`Click to see which foods provide ${micro.name}`}
+                            >
+                              <div className="mp-micro-card-top">
+                                <strong>{micro.name}</strong>
+                                <span
+                                  className={`mp-micro-dv-badge ${
+                                    micro.dvPercent >= 75
+                                      ? 'great'
+                                      : micro.dvPercent >= 35
+                                        ? 'good'
+                                        : 'low'
+                                  }`}
+                                >
+                                  {micro.dvPercent}% DV
+                                </span>
+                              </div>
+                              <div className="mp-micro-amount">
+                                {micro.amount} {micro.unit}
+                                {!microGridView && micro.dvTarget ? ` / ${micro.dvTarget} ${micro.unit}` : ''}
+                              </div>
+                              <div className="mp-progress-track">
+                                <div
+                                  className={`mp-progress-fill ${
+                                    micro.dvPercent >= 75 ? 'high' : micro.dvPercent >= 35 ? 'mid' : ''
+                                  }`}
+                                  style={{ width: `${Math.min(100, micro.dvPercent)}%` }}
+                                />
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <FitnessTrackerPanel
+                selectedDate={anchorDate}
+                activities={fitnessActivities}
+                onActivityAdded={(act) => setFitnessActivities((prev) => [...prev, act])}
+                onActivityDeleted={(id) =>
+                  setFitnessActivities((prev) => prev.filter((a) => a.id !== id))
+                }
+                dailyIntakeCalories={dayNutritionTotals.calories}
+              />
             </section>
           )}
         </>
@@ -2579,7 +2714,7 @@ export default function MealPlanner() {
         >
           <div className="mp-modal-panel mp-picker-panel" onClick={(e) => e.stopPropagation()}>
             <div className="mp-modal-header">
-              <h3 id="mp-picker-title">➕ Add Meal, Sauce or Condiment to Plan</h3>
+              <h3 id="mp-picker-title">➕ Add Meal or Food to Plan</h3>
               <button
                 type="button"
                 className="mp-modal-close"
@@ -2609,7 +2744,7 @@ export default function MealPlanner() {
                 className={pickerEntryMode === 'usda' ? 'active' : ''}
                 onClick={() => setPickerEntryMode('usda')}
               >
-                🥫 USDA Condiment, Sauce or Side
+                🔍 USDA Food / Ingredient
               </button>
             </div>
 
@@ -2830,7 +2965,9 @@ export default function MealPlanner() {
 
             <div className="mp-edit-preview">
               {editingEntry.entryType === 'usda' ? (
-                <div className="mp-day-meal-usda-thumb" aria-hidden="true">🥫</div>
+                <div className="mp-day-meal-usda-thumb" aria-hidden="true">
+                  {getUsdaFoodEmoji(editingEntry.title)}
+                </div>
               ) : (
                 <img
                   src={resolveRecipeImageUrl(editingEntry)}
@@ -2843,7 +2980,7 @@ export default function MealPlanner() {
               )}
               <div>
                 <span className={`mp-status-pill ${editingEntry.entryType === 'usda' ? 'usda' : editingEntry.isDraft ? 'draft' : 'published'}`}>
-                  {editingEntry.entryType === 'usda' ? '🥫 USDA Item' : editingEntry.isDraft ? '🔒 My Private Draft' : '🌟 Published Recipe'}
+                  {editingEntry.entryType === 'usda' ? `${getUsdaFoodEmoji(editingEntry.title)} USDA Item` : editingEntry.isDraft ? '🔒 My Private Draft' : '🌟 Published Recipe'}
                 </span>
                 <h4>{editingEntry.title}</h4>
                 {editingEntry.entryType !== 'usda' && editingEntry.recipeId && (
@@ -3351,6 +3488,227 @@ export default function MealPlanner() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* USDA MEAL NUTRITIONAL BREAKDOWN MODAL */}
+      {usdaDetailMeal && (() => {
+        const detailNutrition = aggregateDailyNutrients([usdaDetailMeal], resolvedDetailsMap);
+        const { calories, protein, carbs, fat, fiber } = detailNutrition;
+        const microList = Array.isArray(detailNutrition.micros)
+          ? [...detailNutrition.micros].sort((a, b) => (b.dvPercent || 0) - (a.dvPercent || 0))
+          : [];
+        const customGrams = Number(usdaDetailMeal.customItem?.grams) || 0;
+        const slotMeta = getMealSlotMeta(usdaDetailMeal.mealSlot);
+
+        return (
+          <div
+            className="mp-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="USDA Meal Nutritional Breakdown"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setUsdaDetailMeal(null);
+            }}
+          >
+            <div className="mp-modal-panel mp-usda-detail-modal">
+              <div className="mp-modal-header">
+                <h3>
+                  {getUsdaFoodEmoji(usdaDetailMeal.title)} {usdaDetailMeal.title}
+                </h3>
+                <button
+                  type="button"
+                  className="mp-modal-close"
+                  onClick={() => setUsdaDetailMeal(null)}
+                  aria-label="Close modal"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="mp-usda-detail-sub">
+                <span>{slotMeta.icon} {slotMeta.label}</span>
+                <span>•</span>
+                <span>
+                  🍽️ {usdaDetailMeal.yields || '1 serving'}
+                  {customGrams > 0 ? ` (${customGrams}g)` : ''}
+                </span>
+              </div>
+
+              {usdaDetailMeal.notes && (
+                <p className="mp-day-meal-notes" style={{ marginBottom: '0.85rem' }}>
+                  📝 {usdaDetailMeal.notes}
+                </p>
+              )}
+
+              <div className="mp-usda-detail-macros-grid">
+                <div className="mp-usda-detail-macro-box">
+                  <span>🔥 Calories</span>
+                  <strong>{calories} kcal</strong>
+                </div>
+                <div className="mp-usda-detail-macro-box">
+                  <span>💪 Protein</span>
+                  <strong>{protein}g</strong>
+                </div>
+                <div className="mp-usda-detail-macro-box">
+                  <span>🥖 Carbs</span>
+                  <strong>{carbs}g</strong>
+                </div>
+                <div className="mp-usda-detail-macro-box">
+                  <span>🥑 Fat</span>
+                  <strong>{fat}g</strong>
+                </div>
+                <div className="mp-usda-detail-macro-box">
+                  <span>🌾 Fiber</span>
+                  <strong>{fiber}g</strong>
+                </div>
+              </div>
+
+              <div className="mp-usda-detail-micros">
+                <h4>🧬 Vitamins &amp; Minerals Breakdown</h4>
+                {microList.length === 0 ? (
+                  <p className="mp-micro-empty-note">
+                    No micronutrient breakdown recorded for this USDA entry.
+                  </p>
+                ) : (
+                  <div className="mp-usda-detail-micros-grid">
+                    {microList.map((m) => (
+                      <div key={m.key || m.name} className="mp-usda-detail-micro-row">
+                        <span className="mp-usda-detail-micro-name">{m.name}</span>
+                        <span className="mp-usda-detail-micro-val">
+                          {m.amount} {m.unit}
+                          {m.dvPercent > 0 ? (
+                            <em className="mp-usda-detail-micro-dv"> ({m.dvPercent}% DV)</em>
+                          ) : null}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="mp-modal-footer">
+                <button
+                  type="button"
+                  className="mp-action-btn"
+                  onClick={() => {
+                    const target = usdaDetailMeal;
+                    setUsdaDetailMeal(null);
+                    openEditModal(target, false);
+                  }}
+                >
+                  Edit / Move
+                </button>
+                <button
+                  type="button"
+                  className="mp-cancel-btn"
+                  onClick={() => setUsdaDetailMeal(null)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* NUTRIENT SOURCES MODAL (CLICKED MACRO OR MICRO) */}
+      {nutrientSourceModal && (
+        <div
+          className="mp-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Nutrient Food Sources"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setNutrientSourceModal(null);
+          }}
+        >
+          <div className="mp-modal-panel mp-nutrient-source-modal">
+            <div className="mp-modal-header">
+              <h3>{nutrientSourceModal.label} Sources</h3>
+              <button
+                type="button"
+                className="mp-modal-close"
+                onClick={() => setNutrientSourceModal(null)}
+                aria-label="Close modal"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mp-nutrient-source-summary">
+              <span>
+                Daily Total: <strong>{nutrientSourceModal.totalAmount} {nutrientSourceModal.unit}</strong>
+                {nutrientSourceModal.targetAmount > 0
+                  ? ` / ${nutrientSourceModal.targetAmount} ${nutrientSourceModal.unit}`
+                  : ''}
+              </span>
+              {nutrientSourceModal.dvPct > 0 && (
+                <span className="mp-dv-pill">{nutrientSourceModal.dvPct}% DV</span>
+              )}
+            </div>
+
+            {nutrientSourceModal.sources.length === 0 ? (
+              <p className="mp-micro-empty-note">
+                None of today&apos;s scheduled foods contributed {nutrientSourceModal.label}.
+              </p>
+            ) : (
+              <div className="mp-nutrient-source-list">
+                {nutrientSourceModal.sources.map(({ meal, amount, sharePct, slotMeta }) => {
+                  const isUsda = meal.entryType === 'usda';
+                  return (
+                    <div key={meal.id} className="mp-nutrient-source-row">
+                      <div className="mp-nutrient-source-top">
+                        <div className="mp-nutrient-source-title">
+                          <span aria-hidden="true">
+                            {isUsda ? getUsdaFoodEmoji(meal.title) : slotMeta.icon}
+                          </span>
+                          {!isUsda && meal.recipeId ? (
+                            <Link
+                              to={`/recipe/${meal.recipeId}`}
+                              onClick={() => setNutrientSourceModal(null)}
+                            >
+                              {meal.title}
+                            </Link>
+                          ) : (
+                            <strong>{meal.title}</strong>
+                          )}
+                        </div>
+                        <span className="mp-nutrient-source-val">
+                          {amount} {nutrientSourceModal.unit} ({sharePct}%)
+                        </span>
+                      </div>
+                      <div className="mp-nutrient-source-meta">
+                        <span>{slotMeta.label}</span>
+                        <span>•</span>
+                        <span>
+                          {isUsda
+                            ? meal.yields || '1 serving'
+                            : `${Number(meal.servings)} serving${Number(meal.servings) === 1 ? '' : 's'}`}
+                        </span>
+                      </div>
+                      <div className="mp-progress-track">
+                        <div
+                          className="mp-progress-fill high"
+                          style={{ width: `${sharePct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="mp-modal-footer">
+              <button
+                type="button"
+                className="mp-cancel-btn"
+                onClick={() => setNutrientSourceModal(null)}
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

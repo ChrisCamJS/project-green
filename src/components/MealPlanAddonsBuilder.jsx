@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../services/api';
-import { resolveRecipeImageUrl } from '../utils/mealPlanUtils';
+import { resolveRecipeImageUrl, getUsdaFoodEmoji } from '../utils/mealPlanUtils';
 
 const USDA_PORTION_UNITS = [
   { id: 'tbsp', label: 'tbsp (15g)', gramsPerUnit: 15 },
@@ -28,9 +28,112 @@ const normalizeUnitKey = (unitId) => {
   return raw;
 };
 
+const WHOLE_FOOD_PORTION_FALLBACKS = [
+  { test: /\bbananas?\b/i, portions: [{ id: 'medium', label: 'medium (118g)', gramsPerUnit: 118 }, { id: 'large', label: 'large (136g)', gramsPerUnit: 136 }, { id: 'small', label: 'small (101g)', gramsPerUnit: 101 }] },
+  { test: /\bpears?\b|\bbartlett\b/i, portions: [{ id: 'medium', label: 'medium (178g)', gramsPerUnit: 178 }, { id: 'large', label: 'large (230g)', gramsPerUnit: 230 }, { id: 'small', label: 'small (148g)', gramsPerUnit: 148 }] },
+  { test: /\bapples?\b/i, portions: [{ id: 'medium', label: 'medium (182g)', gramsPerUnit: 182 }, { id: 'large', label: 'large (223g)', gramsPerUnit: 223 }, { id: 'small', label: 'small (149g)', gramsPerUnit: 149 }] },
+  { test: /\bmedjool\b/i, portions: [{ id: 'whole', label: 'whole date (24g)', gramsPerUnit: 24 }, { id: 'large', label: 'large (24g)', gramsPerUnit: 24 }] },
+  { test: /\bdates?\b/i, portions: [{ id: 'whole', label: 'whole date (8g)', gramsPerUnit: 8 }, { id: 'large', label: 'large (24g)', gramsPerUnit: 24 }] },
+  { test: /\boranges?\b/i, portions: [{ id: 'medium', label: 'medium (131g)', gramsPerUnit: 131 }, { id: 'large', label: 'large (184g)', gramsPerUnit: 184 }, { id: 'small', label: 'small (96g)', gramsPerUnit: 96 }] },
+  { test: /\bavocados?\b/i, portions: [{ id: 'whole', label: 'whole (150g)', gramsPerUnit: 150 }, { id: 'medium', label: 'medium (150g)', gramsPerUnit: 150 }, { id: 'half', label: '1/2 avocado (75g)', gramsPerUnit: 75 }] },
+  { test: /\bsweet\s*potato(es)?\b/i, portions: [{ id: 'medium', label: 'medium (130g)', gramsPerUnit: 130 }, { id: 'large', label: 'large (180g)', gramsPerUnit: 180 }] },
+  { test: /\bpotato(es)?\b/i, portions: [{ id: 'medium', label: 'medium (173g)', gramsPerUnit: 173 }, { id: 'large', label: 'large (299g)', gramsPerUnit: 299 }, { id: 'small', label: 'small (138g)', gramsPerUnit: 138 }] },
+  { test: /\btomato(es)?\b/i, portions: [{ id: 'medium', label: 'medium (123g)', gramsPerUnit: 123 }, { id: 'large', label: 'large (182g)', gramsPerUnit: 182 }, { id: 'small', label: 'small (91g)', gramsPerUnit: 91 }] },
+  { test: /\bmang(o|oes)\b/i, portions: [{ id: 'whole', label: 'whole (207g)', gramsPerUnit: 207 }, { id: 'cup', label: 'cup pieces (165g)', gramsPerUnit: 165 }] },
+  { test: /\bkiwis?\b/i, portions: [{ id: 'medium', label: 'medium (69g)', gramsPerUnit: 69 }] },
+  { test: /\bpeach(es)?\b/i, portions: [{ id: 'medium', label: 'medium (150g)', gramsPerUnit: 150 }] },
+  { test: /\bquinoa\b/i, portions: [{ id: 'cup', label: 'cup cooked (185g)', gramsPerUnit: 185 }] },
+  { test: /\brice\b/i, portions: [{ id: 'cup', label: 'cup cooked (195g)', gramsPerUnit: 195 }] },
+  { test: /\b(black\s*beans?|chickpeas?|garbanzo|lentils?|kidney\s*beans?|pinto\s*beans?)\b/i, portions: [{ id: 'cup', label: 'cup cooked (172g)', gramsPerUnit: 172 }, { id: '1/2 cup', label: '1/2 cup cooked (86g)', gramsPerUnit: 86 }] },
+];
+
+const getWholeFoodFallbackPortions = (description = '') => {
+  const desc = String(description || '');
+  for (const rule of WHOLE_FOOD_PORTION_FALLBACKS) {
+    if (rule.test.test(desc)) {
+      return rule.portions;
+    }
+  }
+  return [];
+};
+
+const getAvailablePortionUnits = (food) => {
+  const merged = [];
+  const seen = new Set();
+  const pushUnit = (u) => {
+    if (!u?.id) return;
+    const key = String(u.id).toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(u);
+  };
+
+  if (Array.isArray(food?.portions)) {
+    food.portions.forEach(pushUnit);
+  }
+  getWholeFoodFallbackPortions(food?.description).forEach(pushUnit);
+  USDA_PORTION_UNITS.forEach(pushUnit);
+  return merged;
+};
+
+const parseUsdaSearchQuery = (rawQuery = '') => {
+  const trimmed = String(rawQuery || '').trim();
+  if (!trimmed) return { searchQuery: '', parsedAmount: null, parsedUnit: null };
+
+  const match = trimmed.match(
+    /^(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d+(?:\.\d+)?))\s*(?:(cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|small|medium|large|whole|pieces?)\b\s*)?(?:of\s+)?(.+)$/i
+  );
+  if (!match) {
+    return { searchQuery: trimmed, parsedAmount: null, parsedUnit: null };
+  }
+
+  let amount = null;
+  if (match[1] && match[2] && match[3]) {
+    amount = Number(match[1]) + Number(match[2]) / Number(match[3]);
+  } else if (match[4] && match[5]) {
+    amount = Number(match[4]) / Number(match[5]);
+  } else if (match[6]) {
+    amount = Number(match[6]);
+  }
+
+  const rawUnit = match[7] ? normalizeUnitKey(match[7]) : null;
+  const normalizedUnit =
+    rawUnit === 'pieces' || rawUnit === 'piece'
+      ? 'whole'
+      : rawUnit;
+  const rest = String(match[8] || '').trim();
+
+  if (!rest || !Number.isFinite(amount) || amount <= 0) {
+    return { searchQuery: trimmed, parsedAmount: null, parsedUnit: null };
+  }
+
+  return {
+    searchQuery: rest,
+    parsedAmount: Math.round(amount * 100) / 100,
+    parsedUnit: normalizedUnit,
+  };
+};
+
 const computeUsdaGrams = (food, amount, unitId) => {
   const qty = Math.max(0.1, Number(amount) || 1);
   const normUnit = normalizeUnitKey(unitId);
+
+  const foodPortions = Array.isArray(food?.portions) ? food.portions : [];
+  const matchedFoodPortion = foodPortions.find(
+    (p) => String(p.id).toLowerCase() === String(unitId || '').toLowerCase() || String(p.id).toLowerCase() === normUnit
+  );
+  if (matchedFoodPortion && Number(matchedFoodPortion.gramsPerUnit) > 0) {
+    return Math.round(qty * Number(matchedFoodPortion.gramsPerUnit) * 10) / 10;
+  }
+
+  const fallbackPortions = getWholeFoodFallbackPortions(food?.description);
+  const matchedFallback = fallbackPortions.find(
+    (p) => String(p.id).toLowerCase() === String(unitId || '').toLowerCase() || String(p.id).toLowerCase() === normUnit
+  );
+  if (matchedFallback && Number(matchedFallback.gramsPerUnit) > 0) {
+    return Math.round(qty * Number(matchedFallback.gramsPerUnit) * 10) / 10;
+  }
+
   if (normUnit === 'serving') {
     return Math.round(qty * (Number(food?.servingGrams) || 100) * 10) / 10;
   }
@@ -47,10 +150,21 @@ const computeUsdaGrams = (food, amount, unitId) => {
   return Math.round(qty * perUnit * 10) / 10;
 };
 
+const UNREQUESTED_MODIFIERS = [
+  'overripe',
+  'unripe',
+  'underripe',
+  'babyfood',
+  'chips',
+  'candied',
+  'dehydrated',
+  'freeze-dried',
+];
+
 export const pickBestUsdaFoodMatch = (foods = [], query = '') => {
   if (!Array.isArray(foods) || foods.length === 0) return null;
-  const tokens = String(query || '')
-    .toLowerCase()
+  const qLower = String(query || '').toLowerCase();
+  const tokens = qLower
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 2);
 
@@ -62,19 +176,31 @@ export const pickBestUsdaFoodMatch = (foods = [], query = '') => {
     const dataType = String(food?.data_type || '').toLowerCase();
     let score = 0;
 
-    if (dataType.includes('foundation')) score += 25;
-    else if (dataType.includes('sr legacy')) score += 22;
+    if (dataType.includes('sr legacy')) score += 25;
+    else if (dataType.includes('foundation')) score += 23;
     else if (dataType.includes('survey')) score += 16;
-    else if (dataType.includes('curated')) score += 12;
-    else if (dataType.includes('branded')) score -= 10;
+    else if (dataType.includes('curated')) score += 14;
+    else if (dataType.includes('branded')) score -= 12;
 
     tokens.forEach((tok) => {
       if (desc.includes(tok)) score += 15;
     });
 
+    UNREQUESTED_MODIFIERS.forEach((mod) => {
+      if (desc.includes(mod) && !qLower.includes(mod)) {
+        score -= 14;
+      }
+    });
+
+    // Prefer entries with fuller micronutrient profiles (e.g., Bananas, raw vs sparse Foundation samples)
+    const microsCount = Array.isArray(food?.per100g?.microsList)
+      ? food.per100g.microsList.filter((m) => Number(m?.amount) > 0).length
+      : 0;
+    score += Math.min(15, microsCount);
+
     // Slight preference for shorter, cleaner descriptions and earlier API order
     score -= Math.min(12, desc.length / 12);
-    score -= idx * 0.5;
+    score -= idx * 0.4;
 
     if (score > bestScore) {
       bestScore = score;
@@ -151,13 +277,15 @@ export function UsdaFoodSearchPicker({
   const [amount, setAmount] = useState(1);
   const [unit, setUnit] = useState('tbsp');
 
+  const parsedQuery = useMemo(() => parseUsdaSearchQuery(query), [query]);
+
   useEffect(() => {
     let active = true;
     const timer = setTimeout(async () => {
       setLoading(true);
       setSearchError(null);
       try {
-        const res = await api.searchUsdaCondiments(query);
+        const res = await api.searchUsdaCondiments(parsedQuery.searchQuery);
         if (!active) return;
         setFoods(Array.isArray(res?.foods) ? res.foods : []);
       } catch (err) {
@@ -166,18 +294,51 @@ export function UsdaFoodSearchPicker({
       } finally {
         if (active) setLoading(false);
       }
-    }, query.trim() === '' ? 0 : 280);
+    }, parsedQuery.searchQuery.trim() === '' ? 0 : 280);
 
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [parsedQuery.searchQuery]);
+
+  const availableUnits = useMemo(() => getAvailablePortionUnits(selectedFood), [selectedFood]);
 
   const handleChooseFood = (food) => {
     setSelectedFood(food);
-    setAmount(food.defaultAmount || 1);
-    setUnit(food.defaultUnit || 'tbsp');
+    const unitsForFood = getAvailablePortionUnits(food);
+    const fallbackPortions = getWholeFoodFallbackPortions(food.description);
+
+    if (parsedQuery.parsedAmount) {
+      setAmount(parsedQuery.parsedAmount);
+      if (parsedQuery.parsedUnit) {
+        const exactMatch = unitsForFood.find(
+          (u) => u.id.toLowerCase() === parsedQuery.parsedUnit.toLowerCase()
+        );
+        const partialMatch = unitsForFood.find(
+          (u) => u.id.toLowerCase().includes(parsedQuery.parsedUnit.toLowerCase())
+        );
+        if (exactMatch) setUnit(exactMatch.id);
+        else if (partialMatch) setUnit(partialMatch.id);
+        else setUnit(unitsForFood[0]?.id || food.defaultUnit || 'serving');
+      } else {
+        // e.g. "5 bananas" -> prefer food's first whole-food / USDA measure
+        const preferred =
+          (Array.isArray(food.portions) && food.portions[0]?.id) ||
+          fallbackPortions[0]?.id ||
+          food.defaultUnit ||
+          'serving';
+        setUnit(preferred);
+      }
+    } else {
+      setAmount(food.defaultAmount || 1);
+      const preferred =
+        (Array.isArray(food.portions) && food.portions[0]?.id) ||
+        fallbackPortions[0]?.id ||
+        food.defaultUnit ||
+        'tbsp';
+      setUnit(preferred);
+    }
   };
 
   const livePreview = useMemo(() => {
@@ -185,19 +346,13 @@ export function UsdaFoodSearchPicker({
     return computeUsdaPortionSnapshot(selectedFood, amount, unit, defaultCategory);
   }, [selectedFood, amount, unit, defaultCategory]);
 
-  const sodiumPreview = useMemo(() => {
-    if (!livePreview?.micros) return 0;
-    const sod = livePreview.micros.find((m) => /sodium/i.test(m.nutrient_name || m.name || ''));
-    return sod ? Math.round(sod.amount) : 0;
-  }, [livePreview]);
-
   return (
     <div className="mp-usda-search-box">
       <div className="mp-usda-search-input-row">
         <input
           type="search"
           className="mp-picker-search"
-          placeholder="Search USDA foods, sauces & condiments (e.g., ketchup, mustard, hummus, broccoli)..."
+          placeholder='Search USDA foods, fruits, grains, or condiments (e.g., "5 bananas", "2 cups quinoa", "ketchup")...'
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus={autoFocusSearch}
@@ -251,7 +406,7 @@ export function UsdaFoodSearchPicker({
             <label>
               <span>Unit</span>
               <select value={unit} onChange={(e) => setUnit(e.target.value)}>
-                {USDA_PORTION_UNITS.map((u) => (
+                {availableUnits.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.label}
                   </option>
@@ -265,7 +420,7 @@ export function UsdaFoodSearchPicker({
               <strong>{livePreview.title}</strong> ({livePreview.grams}g)
             </span>
             <span>
-              🔥 {livePreview.calories} kcal • 💪 {livePreview.protein_g}g P • 🥖 {livePreview.carbs_g}g C • 🥑 {livePreview.fat_g}g F • 🌾 {livePreview.fiber_g}g Fiber • 🧂 {sodiumPreview}mg Na
+              {livePreview.calories} kcal • {livePreview.protein_g}g P • {livePreview.carbs_g}g C • {livePreview.fat_g}g F • {livePreview.fiber_g}g Fiber
             </span>
           </div>
 
@@ -410,7 +565,7 @@ export default function MealPlanAddonsBuilder({
               : `${ad.servings} serving${Number(ad.servings) === 1 ? '' : 's'}`;
             return (
               <div key={ad.id} className={`mp-addon-chip ${isUsda ? 'usda' : 'recipe'}`}>
-                <span className="mp-addon-chip-icon">{isUsda ? '🥫' : ad.category === 'side' ? '🥗' : '🥣'}</span>
+                <span className="mp-addon-chip-icon">{isUsda ? getUsdaFoodEmoji(ad.title) : ad.category === 'side' ? '🥗' : '🥣'}</span>
                 <div className="mp-addon-chip-text">
                   <strong>{ad.title}</strong>
                   <span>

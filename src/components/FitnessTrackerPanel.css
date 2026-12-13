@@ -177,6 +177,17 @@
     transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
+.mp-fitness-quick-select {
+    padding: 0.52rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
 .mp-fitness-import-btn:hover:not(:disabled) {
     border-color: #2e7d32;
     background: #f0fdf4;
@@ -312,6 +323,7 @@ html[data-theme='dark'] .mp-fitness-presets-label {
 html[data-theme='dark'] .mp-fitness-item,
 html[data-theme='dark'] .mp-fitness-preset-chip,
 html[data-theme='dark'] .mp-fitness-import-btn,
+html[data-theme='dark'] .mp-fitness-quick-select,
 html[data-theme='dark'] .mp-fitness-import-row {
     background: #1e293b;
     border-color: #334155;

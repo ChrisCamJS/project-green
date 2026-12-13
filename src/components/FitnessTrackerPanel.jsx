@@ -237,6 +237,26 @@ const FitnessTrackerPanel = ({
                     {saving ? 'Adding...' : '+ Log Workout'}
                 </button>
 
+                <select
+                    value=""
+                    onChange={(e) => {
+                        const idx = Number(e.target.value);
+                        if (Number.isInteger(idx) && QUICK_WORKOUT_PRESETS[idx]) {
+                            handleQuickPreset(QUICK_WORKOUT_PRESETS[idx]);
+                        }
+                    }}
+                    className="mp-fitness-quick-select"
+                    aria-label="Quick log preset workout"
+                    disabled={saving}
+                >
+                    <option value="">⚡ Quick Log...</option>
+                    {QUICK_WORKOUT_PRESETS.map((preset, idx) => (
+                        <option key={preset.label} value={idx}>
+                            {preset.label}
+                        </option>
+                    ))}
+                </select>
+
                 <input
                     ref={fileInputRef}
                     type="file"
@@ -254,21 +274,6 @@ const FitnessTrackerPanel = ({
                     {importingFile ? 'Reading...' : '📤 Import Garmin (.tcx/.gpx/.csv)'}
                 </button>
             </form>
-
-            <div className="mp-fitness-presets" aria-label="Quick workout presets">
-                <span className="mp-fitness-presets-label">Quick Log:</span>
-                {QUICK_WORKOUT_PRESETS.map((preset) => (
-                    <button
-                        key={preset.label}
-                        type="button"
-                        className="mp-fitness-preset-chip"
-                        onClick={() => handleQuickPreset(preset)}
-                        disabled={saving}
-                    >
-                        {preset.label}
-                    </button>
-                ))}
-            </div>
 
             {importedWorkouts.length > 0 && (
                 <div className="mp-fitness-import-preview">

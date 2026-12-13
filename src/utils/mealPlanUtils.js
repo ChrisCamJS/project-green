@@ -46,3 +46,82 @@ export const resolveRecipeImageUrl = (recipeOrPath, apiBaseUrl = import.meta.env
   const cleanBase = String(apiBaseUrl || '').replace(/\/+$/, '');
   return `${cleanBase}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
 };
+
+const USDA_FOOD_EMOJI_RULES = [
+  // Fruits (specific first)
+  [/\bbananas?\b/i, '🍌'],
+  [/\bpears?\b|\bbartlett\b/i, '🍐'],
+  [/\bapples?\b|\bapplesauce\b/i, '🍎'],
+  [/\boranges?\b|\bmandarins?\b|\btangerines?\b|\bclementines?\b/i, '🍊'],
+  [/\blemon(s|ade)?\b/i, '🍋'],
+  [/\blimes?\b/i, '🍋‍🟩'],
+  [/\bwatermelons?\b/i, '🍉'],
+  [/\bmelons?\b|\bcantaloupe\b|\bhoneydew\b/i, '🍈'],
+  [/\bgrapes?\b|\braisins?\b/i, '🍇'],
+  [/\bstrawberr(y|ies)\b/i, '🍓'],
+  [/\bblueberr(y|ies)\b/i, '🫐'],
+  [/\bberr(y|ies)\b|\braspberr|\bblackberr|\bcranberr/i, '🫐'],
+  [/\bcherri?e?s?\b/i, '🍒'],
+  [/\bpeach(es)?\b|\bnectarines?\b|\bapricots?\b|\bplums?\b/i, '🍑'],
+  [/\bmang(o|oes)\b/i, '🥭'],
+  [/\bpineapples?\b/i, '🍍'],
+  [/\bkiwis?\b/i, '🥝'],
+  [/\bcoconuts?\b/i, '🥥'],
+  [/\bavocados?\b|\bguacamole\b/i, '🥑'],
+  [/\bdates?\b|\bmedjool\b|\bdeglet\b|\bfigs?\b/i, '🌴'],
+
+  // Vegetables & Fungi
+  [/\bsweet\s*potato(es)?\b|\byams?\b/i, '🍠'],
+  [/\bpotato(es)?\b/i, '🥔'],
+  [/\btomato(es)?\b|\bketchup\b|\bmarinara\b|\bsalsa\b/i, '🍅'],
+  [/\beggplants?\b|\baubergine\b/i, '🍆'],
+  [/\bbroccoli\b/i, '🥦'],
+  [/\bcarrots?\b/i, '🥕'],
+  [/\bcorn\b|\bmaize\b|\bpopcorn\b/i, '🌽'],
+  [/\bpeppers?\b|\bjalapeno\b|\bchili\b|\bpoblano\b|\bhabanero\b/i, '🌶️'],
+  [/\bbell\s*pepper/i, '🫑'],
+  [/\bcucumbers?\b|\bpickles?\b/i, '🥒'],
+  [/\bmushrooms?\b/i, '🍄'],
+  [/\bonions?\b|\bshallots?\b|\bscallions?\b/i, '🧅'],
+  [/\bgarlic\b/i, '🧄'],
+  [/\bspinach\b|\bkale\b|\blettuce\b|\barugula\b|\bcabbage\b|\bgreens\b|\bsalad\b|\bcelery\b|\basparagus\b|\bzucchini\b/i, '🥬'],
+  [/\bpeas?\b|\bedamame\b|\bsnap\s*peas?\b/i, '🫛'],
+  [/\bolives?\b/i, '🫒'],
+
+  // Beans, Legumes, Grains & Breads
+  [/\bbeans?\b|\bchickpeas?\b|\bgarbanzo\b|\blentils?\b|\bhummus\b/i, '🫘'],
+  [/\brice\b|\bquinoa\b|\bmillet\b|\bbarley\b|\bfarro\b|\bbulgur\b/i, '🍚'],
+  [/\boats?\b|\boatmeal\b|\bporridge\b|\bgranola\b|\bcereal\b/i, '🥣'],
+  [/\bbread\b|\btoast\b|\bsourdough\b|\bbaguette\b|\bpita\b|\btortilla\b/i, '🍞'],
+  [/\bbagels?\b/i, '🥯'],
+  [/\bpancakes?\b/i, '🥞'],
+  [/\bwaffles?\b/i, '🧇'],
+  [/\bpasta\b|\bspaghetti\b|\bnoodles?\b|\bmacaroni\b|\bramen\b/i, '🍝'],
+
+  // Nuts, Seeds, Soy & Condiments
+  [/\bpeanuts?\b|\balmonds?\b|\bwalnuts?\b|\bcashews?\b|\bpistachios?\b|\bpecans?\b|\bhazelnuts?\b|\bmadamia\b|\bnut\s*butter\b/i, '🥜'],
+  [/\bchestnuts?\b|\bseeds?\b|\bchia\b|\bflax\b|\bhemp\b|\bsunflower\b|\bpumpkin\s*seed\b|\bsesame\b|\btahini\b/i, '🌰'],
+  [/\btofu\b|\btempeh\b|\bseitan\b/i, '🌱'],
+  [/\bmilk\b|\bsoy\s*milk\b|\boat\s*milk\b|\balmond\s*milk\b/i, '🥛'],
+  [/\bcoffee\b|\bespresso\b/i, '☕'],
+  [/\btea\b|\bmatcha\b/i, '🍵'],
+  [/\bjuice\b|\bsmoothie\b/i, '🧃'],
+  [/\bchocolate\b|\bcacao\b|\bcocoa\b/i, '🍫'],
+  [/\bsyrup\b|\bmaple\b|\bagave\b|\bmolasses\b/i, '🍯'],
+  [/\bsalt\b/i, '🧂'],
+];
+
+/**
+ * Picks a matching food emoji for a USDA item title/description,
+ * falling back to the generic USDA icon when no specific match is found.
+ */
+export const getUsdaFoodEmoji = (title = '', fallback = '🥫') => {
+  const text = String(title || '').trim();
+  if (!text) return fallback;
+  for (const [pattern, emoji] of USDA_FOOD_EMOJI_RULES) {
+    if (pattern.test(text)) {
+      return emoji;
+    }
+  }
+  return fallback;
+};

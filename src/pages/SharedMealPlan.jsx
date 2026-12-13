@@ -8,6 +8,7 @@ import {
   parseDateYMD,
   getMealSlotMeta,
   resolveRecipeImageUrl,
+  getUsdaFoodEmoji,
 } from '../utils/mealPlanUtils';
 import {
   aggregateDailyNutrients,
@@ -303,7 +304,7 @@ export default function SharedMealPlan() {
                     <article key={`${dateKey}-${idx}`} className="mp-day-meal-row mp-shared-meal-row">
                       {isUsda || !meal.imageUrl ? (
                         <div className="mp-day-meal-usda-thumb" aria-hidden="true">
-                          {isUsda ? '🥫' : '🍽️'}
+                          {isUsda ? getUsdaFoodEmoji(meal.title) : '🍽️'}
                         </div>
                       ) : (
                         <Link to={meal.recipeId && meal.isPublic ? `/recipe/${meal.recipeId}` : '#'} className="mp-day-meal-img-link">
@@ -346,7 +347,7 @@ export default function SharedMealPlan() {
                           <div className="mp-card-addons-list">
                             {addons.map((ad, adIdx) => (
                               <span key={ad.id || adIdx} className="mp-card-addon-pill">
-                                {ad.type === 'usda' ? '🥫' : '🥣'} {ad.title} (
+                                {ad.type === 'usda' ? getUsdaFoodEmoji(ad.title) : '🥣'} {ad.title} (
                                 {ad.type === 'usda' ? `${ad.amount} ${ad.unit}` : `${ad.servings} srv`})
                               </span>
                             ))}

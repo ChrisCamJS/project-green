@@ -3202,6 +3202,16 @@ html[data-theme='dark'] .mp-usda-selected-banner {
   color: #86efac;
 }
 
+html[data-theme='dark'] .mp-usda-selected-banner button {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-usda-selected-banner button:hover {
+  background-color: #334155;
+}
+
 html[data-theme='dark'] .mp-recipe-addon-panel {
   background-color: #1e293b;
   border-color: #334155;
@@ -3612,4 +3622,332 @@ html[data-theme='dark'] .mp-emma-action-warnings {
   background-color: rgba(154, 52, 18, 0.28);
   border-color: #c2410c;
   color: #fdba74;
+}
+
+.mp-day-meal-row.is-usda-clickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mp-day-meal-row.is-usda-clickable:hover {
+  border-color: #38a169;
+  box-shadow: 0 4px 14px rgba(56, 161, 105, 0.12);
+}
+
+.mp-usda-breakdown-hint {
+  display: inline-block;
+  margin-left: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #2f855a;
+}
+
+.mp-usda-detail-modal {
+  max-width: 600px;
+}
+
+.mp-usda-detail-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: #4a5568;
+  margin-bottom: 0.9rem;
+}
+
+.mp-usda-detail-macros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.mp-usda-detail-macro-box {
+  background-color: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mp-usda-detail-macro-box span {
+  font-size: 0.76rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.mp-usda-detail-macro-box strong {
+  font-size: 1rem;
+  color: #1a202c;
+}
+
+.mp-usda-detail-micros h4 {
+  margin: 0 0 0.6rem 0;
+  font-size: 0.95rem;
+  color: #2d3748;
+}
+
+.mp-usda-detail-micros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem 0.85rem;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.mp-usda-detail-micro-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  border: 1px solid #edf2f7;
+  font-size: 0.83rem;
+}
+
+.mp-usda-detail-micro-name {
+  color: #2d3748;
+  font-weight: 600;
+}
+
+.mp-usda-detail-micro-val {
+  color: #1a202c;
+  white-space: nowrap;
+}
+
+.mp-usda-detail-micro-dv {
+  font-style: normal;
+  color: #2f855a;
+  font-weight: 700;
+}
+
+html[data-theme='dark'] .mp-day-meal-row.is-usda-clickable:hover {
+  border-color: #4ade80;
+  box-shadow: 0 4px 16px rgba(74, 222, 128, 0.14);
+}
+
+html[data-theme='dark'] .mp-usda-breakdown-hint {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .mp-usda-detail-sub {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .mp-usda-detail-macro-box {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-usda-detail-macro-box span {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-usda-detail-macro-box strong {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-usda-detail-micros h4 {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-usda-detail-micro-row {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-usda-detail-micro-name {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-usda-detail-micro-val {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-usda-detail-micro-dv {
+  color: #4ade80;
+}
+
+.mp-macro-targets-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.mp-micro-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mp-macro-stat-card.is-clickable,
+.mp-micro-card.is-clickable {
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.mp-macro-stat-card.is-clickable:hover,
+.mp-micro-card.is-clickable:hover {
+  border-color: #38a169;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(56, 161, 105, 0.12);
+}
+
+.mp-macro-cards-grid.is-compact-grid {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 0.48rem;
+}
+
+.mp-macro-cards-grid.is-compact-grid .mp-macro-stat-card {
+  padding: 0.48rem 0.58rem;
+  gap: 0.22rem;
+}
+
+.mp-macro-cards-grid.is-compact-grid .mp-macro-card-top {
+  font-size: 0.74rem;
+}
+
+.mp-macro-cards-grid.is-compact-grid .mp-macro-card-val {
+  font-size: 0.84rem;
+}
+
+.mp-macro-cards-grid.is-compact-grid .mp-macro-card-val strong {
+  font-size: 1rem;
+}
+
+.mp-micro-grid.is-compact-grid {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 0.45rem;
+}
+
+.mp-micro-grid.is-compact-grid .mp-micro-card {
+  padding: 0.45rem 0.55rem;
+  gap: 0.2rem;
+}
+
+.mp-micro-grid.is-compact-grid .mp-micro-card-top {
+  font-size: 0.75rem;
+}
+
+.mp-micro-grid.is-compact-grid .mp-micro-amount {
+  font-size: 0.76rem;
+}
+
+.mp-nutrient-source-modal {
+  max-width: 540px;
+}
+
+.mp-nutrient-source-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background-color: #f7fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+  color: #2d3748;
+  margin-bottom: 0.9rem;
+}
+
+.mp-nutrient-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.mp-nutrient-source-row {
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.mp-nutrient-source-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.mp-nutrient-source-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #1a202c;
+}
+
+.mp-nutrient-source-title a {
+  color: #2f855a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mp-nutrient-source-title a:hover {
+  text-decoration: underline;
+}
+
+.mp-nutrient-source-val {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #2f855a;
+  white-space: nowrap;
+}
+
+.mp-nutrient-source-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+html[data-theme='dark'] .mp-macro-stat-card.is-clickable:hover,
+html[data-theme='dark'] .mp-micro-card.is-clickable:hover {
+  border-color: #4ade80;
+  box-shadow: 0 3px 12px rgba(74, 222, 128, 0.14);
+}
+
+html[data-theme='dark'] .mp-nutrient-source-summary {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-nutrient-source-row {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-nutrient-source-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-nutrient-source-title a,
+html[data-theme='dark'] .mp-nutrient-source-val {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .mp-nutrient-source-meta {
+  color: #94a3b8;
 }
