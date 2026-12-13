@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EmmaMarkdown from '../EmmaMarkdown';
+import ThemedSelect from '../ThemedSelect';
 import RecipeIdeaActions from '../RecipeIdeaActions';
 import VoiceDictationButton from '../VoiceDictationButton';
 import { getSystemInstructions, cleanRecipeTitle } from '../../utils/promptBuilder';
@@ -1047,7 +1048,7 @@ const EmmasRecipeEngine = () => {
                         className="chat-tool-btn export-pdf-btn"
                         title="Download this chat as a formatted PDF (.pdf) file"
                     >
-                        📕 Save PDF
+                        <span className="top-action-btn-icon" aria-hidden="true">📕 </span>Save PDF
                     </button>
                     <button
                         type="button"
@@ -1056,7 +1057,7 @@ const EmmasRecipeEngine = () => {
                         className={`chat-tool-btn recent-chats-btn ${showRecentChats ? 'active' : ''}`}
                         title="Browse recent chats saved in your account for 30 days"
                     >
-                        🕒 Recent Chats ({recentChats.length})
+                        <span className="top-action-btn-icon" aria-hidden="true">🕒 </span>Recent Chats ({recentChats.length})
                     </button>
                     <button 
                         onClick={handleResetEngine}
@@ -1090,7 +1091,7 @@ const EmmasRecipeEngine = () => {
                             onChange={(e) => setChatSearchQuery(e.target.value)}
                             aria-label="Search saved conversations"
                         />
-                        <select
+                        <ThemedSelect
                             className="recent-chats-filter-select"
                             value={chatModeFilter}
                             onChange={(e) => setChatModeFilter(e.target.value)}
@@ -1101,8 +1102,8 @@ const EmmasRecipeEngine = () => {
                             <option value="draft">📝 Recipe Draft</option>
                             <option value="full">📸 Masterpiece</option>
                             <option value="meal_planner">📅 Meal Planner</option>
-                        </select>
-                        <select
+                        </ThemedSelect>
+                        <ThemedSelect
                             className="recent-chats-filter-select"
                             value={chatDateFilter}
                             onChange={(e) => setChatDateFilter(e.target.value)}
@@ -1113,7 +1114,7 @@ const EmmasRecipeEngine = () => {
                             <option value="7d">Last 7 Days</option>
                             <option value="14d">Last 14 Days</option>
                             <option value="30d">Last 30 Days</option>
-                        </select>
+                        </ThemedSelect>
                     </div>
                     {hasActiveChatFilters && (
                         <div className="recent-chats-filter-status">

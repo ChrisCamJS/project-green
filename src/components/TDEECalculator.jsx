@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import ThemedSelect from './ThemedSelect';
 import './TDEECalculator.css';
 
 // ============================================================================
@@ -212,14 +213,15 @@ const TDEECalculator = ({
           </div>
           <div className="input-group">
             <label className="input-label">Gender</label>
-            <select
+            <ThemedSelect
               className="styled-select"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
+              aria-label="Gender"
             >
               <option value="male">Male</option>
               <option value="female">Female</option>
-            </select>
+            </ThemedSelect>
           </div>
         </div>
 
@@ -261,10 +263,11 @@ const TDEECalculator = ({
 
         <div className="input-group">
           <label className="input-label">Activity Level</label>
-          <select
+          <ThemedSelect
             className="styled-select"
             value={activityLevel}
             onChange={(e) => setActivityLevel(e.target.value)}
+            aria-label="Activity Level"
           >
             <option value="">-- Select an Option --</option>
             <option value="1.2">Sedentary (Little/no exercise)</option>
@@ -272,7 +275,7 @@ const TDEECalculator = ({
             <option value="1.55">Moderately Active (3-5 days/wk)</option>
             <option value="1.725">Very Active (6-7 days/wk)</option>
             <option value="1.9">Extra Active (Very physical)</option>
-          </select>
+          </ThemedSelect>
         </div>
       </div>
 

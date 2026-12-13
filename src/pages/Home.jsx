@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import RecipeCard from '../components/RecipeCard';
 import StoryCard from '../components/StoryCard';
 import SearchBar from '../components/SearchBar';
+import ThemedSelect from '../components/ThemedSelect';
 import Paginator from '../components/Paginator';
 import { RecipeViewControls, EndlessScrollSentinel } from '../components/RecipeViewControls';
 import SEOHead from '../components/SEOHead';
@@ -581,7 +582,7 @@ const Home = () => {
                                         </div>
 
                                         <div className={styles.filterDropdownSectionTitle}>Rating</div>
-                                        <select
+                                        <ThemedSelect
                                             className={styles.ratingFilterSelect}
                                             value={minRating}
                                             onChange={(e) => handleRatingChange(e.target.value)}
@@ -592,7 +593,7 @@ const Home = () => {
                                             <option value={3}>⭐ 3+ Stars</option>
                                             <option value={2}>⭐ 2+ Stars</option>
                                             <option value={1}>⭐ 1+ Stars</option>
-                                        </select>
+                                        </ThemedSelect>
                                     </>
                                 )}
 

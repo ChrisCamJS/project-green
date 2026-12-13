@@ -798,7 +798,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
               onClick={() => setActiveTab('overview')}
             >
-              🍽️ My Masterpieces ({recipes.length})
+              My Masterpieces ({recipes.length})
             </button>
             <button
               type="button"
@@ -807,7 +807,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'stories' ? 'active' : ''}`}
               onClick={() => setActiveTab('stories')}
             >
-              📖 My Stories ({stories.length})
+              My Stories ({stories.length})
             </button>
             <button
               type="button"
@@ -816,7 +816,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'achievements' ? 'active' : ''}`}
               onClick={() => setActiveTab('achievements')}
             >
-              🏆 Achievements
+              Achievements
             </button>
             <button
               type="button"
@@ -825,7 +825,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'followers' ? 'active' : ''}`}
               onClick={() => setActiveTab('followers')}
             >
-              👥 Followers ({profile.follower_count ?? 0})
+              Followers ({profile.follower_count ?? 0})
             </button>
             <button
               type="button"
@@ -834,7 +834,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'following' ? 'active' : ''}`}
               onClick={() => setActiveTab('following')}
             >
-              🤝 Following ({profile.following_count ?? followingList.length})
+              Following ({profile.following_count ?? followingList.length})
             </button>
             <button
               type="button"
@@ -843,7 +843,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'edit' ? 'active' : ''}`}
               onClick={() => setActiveTab('edit')}
             >
-              ✏️ Edit Profile
+              Edit Profile
             </button>
             <button
               type="button"
@@ -852,7 +852,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'wellness' ? 'active' : ''}`}
               onClick={() => setActiveTab('wellness')}
             >
-              🥗 Wellness &amp; Targets
+              Wellness &amp; Targets
             </button>
             <button
               type="button"
@@ -861,7 +861,7 @@ export default function Profile() {
               className={`profile-tab-btn ${activeTab === 'security' ? 'active' : ''}`}
               onClick={() => setActiveTab('security')}
             >
-              🔒 Email &amp; Password
+              Email &amp; Password
             </button>
           </div>
         )}
@@ -894,7 +894,7 @@ export default function Profile() {
                   onClick={() => setRecipeKindFilter('all')}
                   aria-pressed={recipeKindFilter === 'all'}
                 >
-                  🍽️ All Recipes ({recipes.length})
+                  All Recipes ({recipes.length})
                 </button>
                 <button
                   type="button"
@@ -902,7 +902,7 @@ export default function Profile() {
                   onClick={() => setRecipeKindFilter('originals')}
                   aria-pressed={recipeKindFilter === 'originals'}
                 >
-                  ✨ Originals ({originalRecipesCount})
+                  Originals ({originalRecipesCount})
                 </button>
                 <button
                   type="button"
@@ -910,7 +910,7 @@ export default function Profile() {
                   onClick={() => setRecipeKindFilter('variants')}
                   aria-pressed={recipeKindFilter === 'variants'}
                 >
-                  🔀 Variants ({variantRecipesCount})
+                  Variants ({variantRecipesCount})
                 </button>
               </div>
               <RecipeFilterToolbar

@@ -427,16 +427,19 @@ const RecipeDetails = () => {
     fetchRecipe();
   }, [id]);
 
-  // Ensure view resets to the top when the recipe finishes rendering
+  const scrolledForRecipeIdRef = useRef(null);
+
+  // Ensure view resets to the top only once when a newly navigated recipe finishes rendering
   useEffect(() => {
-    if (!loading && recipe) {
+    if (!loading && recipe && scrolledForRecipeIdRef.current !== String(id)) {
+      scrolledForRecipeIdRef.current = String(id);
       try {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       } catch {
         window.scrollTo(0, 0);
       }
     }
-  }, [loading, recipe]);
+  }, [id, loading, recipe]);
 
   // --- LIVE AUDIO TRANSCRIPTION & RECENT CHATS PERSISTENCE ---
   const handleLiveTranscriptTurn = useCallback(({ role, text }) => {
@@ -1985,14 +1988,16 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
           
 
           <div className="recipe-rating-wrapper">
-            <StarRating 
-              recipeId={recipe.id} 
-              initialRating={recipe.average_rating || 0} 
-              onRate={handleRateRecipe} 
-            />
-            <span className="rating-count">
-              ({recipe.rating_count || 0} reviews)
-            </span>
+            <div className="recipe-rating-stars-group">
+              <StarRating 
+                recipeId={recipe.id} 
+                initialRating={recipe.average_rating || 0} 
+                onRate={handleRateRecipe} 
+              />
+              <span className="rating-count">
+                ({recipe.rating_count || 0} {Number(recipe.rating_count || 0) === 1 ? 'review' : 'reviews'})
+              </span>
+            </div>
             <FavoriteButton recipeId={recipe.id} initialFavorited={recipe.isFavorited || false} />
           </div>
           

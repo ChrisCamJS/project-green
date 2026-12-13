@@ -558,3 +558,318 @@ html[data-theme='dark'] .toggle-micros-btn {
 html[data-theme='dark'] .toggle-micros-btn:hover {
   background-color: #334155;
 }
+
+.nutrition-panel-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.toggle-math-btn {
+  padding: 0.35rem 0.68rem;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.toggle-math-btn:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.macro-proof-row.is-clickable,
+.macro-proof-total.is-clickable {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.25rem 0.35rem;
+  border-radius: 6px;
+  transition: background-color 0.14s ease;
+}
+
+.macro-proof-total.is-clickable {
+  border-top: 1px solid #cbd5e1;
+  border-radius: 0 0 6px 6px;
+  padding-top: 0.6rem;
+}
+
+.macro-proof-row.is-clickable:hover,
+.macro-proof-total.is-clickable:hover {
+  background-color: rgba(47, 133, 90, 0.08);
+}
+
+.micro-header-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.micro-row-clickable {
+  cursor: pointer;
+}
+
+.micro-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+  margin-top: 0.45rem;
+}
+
+@media (min-width: 900px) {
+  .micro-compact-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+}
+
+.micro-compact-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.micro-compact-card:hover {
+  border-color: #38a169;
+  transform: translateY(-1px);
+}
+
+.micro-compact-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: #1e293b;
+}
+
+.micro-compact-top strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.micro-compact-dv {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #166534;
+  background-color: #dcfce7;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.micro-compact-amt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.np-source-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.np-source-modal {
+  width: 100%;
+  max-width: 500px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 1.2rem;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+}
+
+.np-source-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.np-source-header h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #0f172a;
+}
+
+.np-source-close {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  border-radius: 6px;
+}
+
+.np-source-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.np-source-dv-pill {
+  background-color: #dcfce7;
+  color: #166534;
+  border-radius: 999px;
+  padding: 0.12rem 0.52rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.np-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.np-source-row {
+  padding: 0.6rem 0.75rem;
+  border-radius: 9px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.np-source-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.np-source-val {
+  font-weight: 700;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.np-source-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.np-source-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+.np-source-footer {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+html[data-theme='dark'] .toggle-math-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .toggle-math-btn:hover {
+  background-color: #334155;
+}
+
+html[data-theme='dark'] .macro-proof-total.is-clickable {
+  border-top-color: #334155;
+}
+
+html[data-theme='dark'] .macro-proof-row.is-clickable:hover,
+html[data-theme='dark'] .macro-proof-total.is-clickable:hover {
+  background-color: rgba(74, 222, 128, 0.1);
+}
+
+html[data-theme='dark'] .micro-compact-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .micro-compact-card:hover {
+  border-color: #4ade80;
+}
+
+html[data-theme='dark'] .micro-compact-top {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .micro-compact-dv {
+  background-color: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .micro-compact-amt {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .np-source-modal {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .np-source-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .np-source-close,
+html[data-theme='dark'] .np-source-sub,
+html[data-theme='dark'] .np-source-empty {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .np-source-summary,
+html[data-theme='dark'] .np-source-row {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .np-source-dv-pill {
+  background-color: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .np-source-val {
+  color: #4ade80;
+}

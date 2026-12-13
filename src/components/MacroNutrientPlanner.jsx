@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import ThemedSelect from './ThemedSelect';
 import './MacroNutrientPlanner.css';
 
 // ============================================================================
@@ -218,10 +219,11 @@ const MacroNutrientPlanner = ({
         </div>
         <div className="input-group">
           <label className="input-label">Select Plan</label>
-          <select
+          <ThemedSelect
             className="styled-select select-pink"
             value={plan}
             onChange={(e) => setPlan(e.target.value)}
+            aria-label="Select Plan"
           >
             <option value="">-- Select a Plan --</option>
             <option value="balanced">Balanced Diet (40c/30p/30f)</option>
@@ -229,7 +231,7 @@ const MacroNutrientPlanner = ({
             <option value="high-protein">High-Protein (30c/40p/30f)</option>
             <option value="high-carb">High-Carb / Endurance (60c/20p/20f)</option>
             <option value="custom">Custom Percentages...</option>
-          </select>
+          </ThemedSelect>
         </div>
       </div>
 

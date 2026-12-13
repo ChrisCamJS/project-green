@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import './ThemedSelect.css';
 
 function extractOptions(children) {
@@ -85,62 +86,64 @@ export default function ThemedSelect({
         <span className="vv-themed-select-chevron" aria-hidden="true">▾</span>
       </button>
 
-      {open && (
-        <div
-          className="vv-themed-picker-backdrop"
-          role="presentation"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-        >
+      {open &&
+        createPortal(
           <div
-            className="vv-themed-select-dialog"
-            role="listbox"
-            aria-label={ariaLabel || 'Select option'}
-            onClick={(e) => e.stopPropagation()}
+            className="vv-themed-picker-backdrop"
+            role="presentation"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setOpen(false);
+            }}
           >
-            {ariaLabel && (
-              <div className="vv-themed-picker-head">
-                <span>{ariaLabel}</span>
-                <button
-                  type="button"
-                  className="vv-themed-picker-close"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close"
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-            <div className="vv-themed-select-options">
-              {options.map((opt, idx) => {
-                if (opt.isGroup) {
-                  return (
-                    <div key={`grp-${idx}-${opt.label}`} className="vv-themed-select-group">
-                      {opt.label}
-                    </div>
-                  );
-                }
-                const isSelected = String(opt.value) === String(value ?? '');
-                return (
+            <div
+              className="vv-themed-select-dialog"
+              role="listbox"
+              aria-label={ariaLabel || 'Select option'}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {ariaLabel && (
+                <div className="vv-themed-picker-head">
+                  <span>{ariaLabel}</span>
                   <button
-                    key={`${opt.value}-${idx}`}
                     type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    disabled={opt.disabled}
-                    className={`vv-themed-select-option ${isSelected ? 'selected' : ''}`}
-                    onClick={() => handleSelect(opt)}
+                    className="vv-themed-picker-close"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close"
                   >
-                    <span>{opt.label}</span>
-                    {isSelected && <span className="vv-themed-select-check" aria-hidden="true">✓</span>}
+                    ✕
                   </button>
-                );
-              })}
+                </div>
+              )}
+              <div className="vv-themed-select-options">
+                {options.map((opt, idx) => {
+                  if (opt.isGroup) {
+                    return (
+                      <div key={`grp-${idx}-${opt.label}`} className="vv-themed-select-group">
+                        {opt.label}
+                      </div>
+                    );
+                  }
+                  const isSelected = String(opt.value) === String(value ?? '');
+                  return (
+                    <button
+                      key={`${opt.value}-${idx}`}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      disabled={opt.disabled}
+                      className={`vv-themed-select-option ${isSelected ? 'selected' : ''}`}
+                      onClick={() => handleSelect(opt)}
+                    >
+                      <span>{opt.label}</span>
+                      {isSelected && <span className="vv-themed-select-check" aria-hidden="true">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

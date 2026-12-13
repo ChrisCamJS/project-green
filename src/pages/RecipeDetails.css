@@ -1170,10 +1170,24 @@ button.recipe-instruction-number:hover {
 .recipe-rating-wrapper {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  width: 100%;
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;
   margin: 0.75rem 0 1.25rem 0;
+}
+
+.recipe-rating-stars-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 640px) {
+  .recipe-rating-wrapper {
+    justify-content: flex-start;
+  }
 }
 
 .recipe-section-heading-row {

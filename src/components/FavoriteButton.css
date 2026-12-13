@@ -28,3 +28,19 @@
   background: #f87171;
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
 }
+
+html[data-theme='dark'] .favorite-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .favorite-btn:hover {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .favorite-btn.favorited {
+  background: #dc2626;
+  border-color: #fca5a5;
+}

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import './ThemedDateInput.css';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -98,87 +99,89 @@ export default function ThemedDateInput({
         <span aria-hidden="true">📅</span>
       </button>
 
-      {open && (
-        <div
-          className="vv-themed-picker-backdrop"
-          role="presentation"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-        >
+      {open &&
+        createPortal(
           <div
-            className="vv-themed-date-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-label={ariaLabel || 'Choose date'}
-            onClick={(e) => e.stopPropagation()}
+            className="vv-themed-picker-backdrop"
+            role="presentation"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setOpen(false);
+            }}
           >
-            <div className="vv-themed-date-header">
-              <button
-                type="button"
-                className="vv-themed-date-nav"
-                onClick={() => shiftMonth(-1)}
-                aria-label="Previous month"
-              >
-                ‹
-              </button>
-              <strong>
-                {MONTHS[viewMonth]} {viewYear}
-              </strong>
-              <button
-                type="button"
-                className="vv-themed-date-nav"
-                onClick={() => shiftMonth(1)}
-                aria-label="Next month"
-              >
-                ›
-              </button>
-            </div>
+            <div
+              className="vv-themed-date-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label={ariaLabel || 'Choose date'}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="vv-themed-date-header">
+                <button
+                  type="button"
+                  className="vv-themed-date-nav"
+                  onClick={() => shiftMonth(-1)}
+                  aria-label="Previous month"
+                >
+                  ‹
+                </button>
+                <strong>
+                  {MONTHS[viewMonth]} {viewYear}
+                </strong>
+                <button
+                  type="button"
+                  className="vv-themed-date-nav"
+                  onClick={() => shiftMonth(1)}
+                  aria-label="Next month"
+                >
+                  ›
+                </button>
+              </div>
 
-            <div className="vv-themed-date-weekdays">
-              {WEEKDAYS.map((w) => (
-                <span key={w}>{w}</span>
-              ))}
-            </div>
+              <div className="vv-themed-date-weekdays">
+                {WEEKDAYS.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </div>
 
-            <div className="vv-themed-date-grid">
-              {calendarDays.map((ymd, idx) => {
-                if (!ymd) return <span key={`empty-${idx}`} />;
-                const dayNum = parseInt(ymd.slice(-2), 10);
-                const isSelected = ymd === value;
-                const isToday = ymd === todayYmd;
-                return (
-                  <button
-                    key={ymd}
-                    type="button"
-                    className={`vv-themed-date-cell ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`}
-                    onClick={() => pickDate(ymd)}
-                  >
-                    {dayNum}
-                  </button>
-                );
-              })}
-            </div>
+              <div className="vv-themed-date-grid">
+                {calendarDays.map((ymd, idx) => {
+                  if (!ymd) return <span key={`empty-${idx}`} />;
+                  const dayNum = parseInt(ymd.slice(-2), 10);
+                  const isSelected = ymd === value;
+                  const isToday = ymd === todayYmd;
+                  return (
+                    <button
+                      key={ymd}
+                      type="button"
+                      className={`vv-themed-date-cell ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`}
+                      onClick={() => pickDate(ymd)}
+                    >
+                      {dayNum}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="vv-themed-date-footer">
-              <button
-                type="button"
-                className="vv-themed-date-today-btn"
-                onClick={() => pickDate(todayYmd)}
-              >
-                Today
-              </button>
-              <button
-                type="button"
-                className="vv-themed-date-close-btn"
-                onClick={() => setOpen(false)}
-              >
-                Close
-              </button>
+              <div className="vv-themed-date-footer">
+                <button
+                  type="button"
+                  className="vv-themed-date-today-btn"
+                  onClick={() => pickDate(todayYmd)}
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  className="vv-themed-date-close-btn"
+                  onClick={() => setOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

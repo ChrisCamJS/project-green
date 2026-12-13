@@ -2,6 +2,7 @@
 
 import React, { useState, useId, useRef, useEffect } from 'react';
 import { DEFAULT_IMAGE_STYLE_OPTIONS } from '../../services/geminiApi';
+import ThemedSelect from '../ThemedSelect';
 
 const KITCHEN_COLOR_PRESETS = [
   { label: 'Default Neutral', value: '' },
@@ -138,10 +139,11 @@ const ImageStyleOptions = ({
           <div className="style-pair-grid">
             <div className="style-field-block">
               <label htmlFor={`${uid}-color-select`}>Kitchen Color</label>
-              <select
+              <ThemedSelect
                 id={`${uid}-color-select`}
                 className="style-select"
                 value={selectedColorDropdownValue}
+                aria-label="Kitchen Color"
                 onChange={(e) => {
                   const val = e.target.value;
                   if (val === '__custom__') {
@@ -162,15 +164,16 @@ const ImageStyleOptions = ({
                   </option>
                 ))}
                 <option value="__custom__">Custom Palette...</option>
-              </select>
+              </ThemedSelect>
             </div>
 
             <div className="style-field-block">
               <label htmlFor={`${uid}-vessel`}>Serving Dish</label>
-              <select
+              <ThemedSelect
                 id={`${uid}-vessel`}
                 className="style-select"
                 value={current.servingVessel}
+                aria-label="Serving Dish"
                 onChange={(e) => updateField('servingVessel', e.target.value)}
                 disabled={disabled}
               >
@@ -179,7 +182,7 @@ const ImageStyleOptions = ({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </ThemedSelect>
             </div>
           </div>
 
@@ -202,10 +205,11 @@ const ImageStyleOptions = ({
           <div className="style-grid">
             <div className="style-field-block">
               <label htmlFor={`${uid}-surface`}>Countertop / Surface</label>
-              <select
+              <ThemedSelect
                 id={`${uid}-surface`}
                 className="style-select"
                 value={current.surfaceStyle}
+                aria-label="Countertop / Surface"
                 onChange={(e) => updateField('surfaceStyle', e.target.value)}
                 disabled={disabled}
               >
@@ -214,15 +218,16 @@ const ImageStyleOptions = ({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </ThemedSelect>
             </div>
 
             <div className="style-field-block">
               <label htmlFor={`${uid}-lighting`}>Lighting &amp; Atmosphere</label>
-              <select
+              <ThemedSelect
                 id={`${uid}-lighting`}
                 className="style-select"
                 value={current.lightingStyle}
+                aria-label="Lighting & Atmosphere"
                 onChange={(e) => updateField('lightingStyle', e.target.value)}
                 disabled={disabled}
               >
@@ -231,15 +236,16 @@ const ImageStyleOptions = ({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </ThemedSelect>
             </div>
 
             <div className="style-field-block">
               <label htmlFor={`${uid}-angle`}>Camera Angle</label>
-              <select
+              <ThemedSelect
                 id={`${uid}-angle`}
                 className="style-select"
                 value={current.cameraAngle}
+                aria-label="Camera Angle"
                 onChange={(e) => updateField('cameraAngle', e.target.value)}
                 disabled={disabled}
               >
@@ -248,7 +254,7 @@ const ImageStyleOptions = ({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </ThemedSelect>
             </div>
           </div>
 

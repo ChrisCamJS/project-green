@@ -620,13 +620,25 @@ html[data-theme='dark'] .diet-pill.warning {
   }
 
   .action-row.top-action {
-    justify-content: center;
-    gap: 0.45rem;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
   }
 
-  .action-row.top-action .chat-tool-btn {
-    font-size: 0.82rem;
-    padding: 0.45rem 0.75rem;
+  .action-row.top-action .top-action-btn-icon {
+    display: none;
+  }
+
+  .action-row.top-action .chat-tool-btn,
+  .action-row.top-action .new-chat-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    padding: 0.42rem 0.52rem;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    text-align: center;
   }
 }
 
@@ -1853,19 +1865,22 @@ html[data-theme='dark'] .mic-btn.listening .mic-icon {
 }
 
 html[data-theme='dark'] .textarea-action-icons .mobile-attach-gdrive-btn,
-html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn {
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn,
+html[data-theme='dark'] .follow-up-inline-ref-btn {
   background-color: #1e293b;
   border-color: #334155;
   color: #e2e8f0;
 }
 
 html[data-theme='dark'] .textarea-action-icons .mobile-attach-gdrive-btn:hover:not(.disabled),
-html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn:hover:not(.disabled) {
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn:hover:not(.disabled),
+html[data-theme='dark'] .follow-up-inline-ref-btn:hover:not(:disabled) {
   background-color: #334155;
   color: #86efac;
 }
 
-html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn.has-ref {
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn.has-ref,
+html[data-theme='dark'] .follow-up-inline-ref-btn.active {
   background-color: rgba(20, 83, 45, 0.45);
   border-color: #22c55e;
   color: #86efac;
