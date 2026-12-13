@@ -38,6 +38,11 @@ const LiveChat = ({
   const [sessionTokensSpent, setSessionTokensSpent] = useState(0);
   const [autoPublishedCatalogText, setAutoPublishedCatalogText] = useState('');
   const { user, spendToken, promptPurchaseTokens } = useAuth();
+  const isFreeMealPlannerLive = Boolean(
+    mealPlanContext &&
+      (user?.is_admin ||
+        (user?.account_tier === 'premium' && user?.tier_privileges?.premium_free_meal_planner !== false))
+  );
   const { startRecording, stopRecording, audioError } = useAudioStream();
 
   const wsRef = useRef(null);
@@ -125,66 +130,73 @@ const LiveChat = ({
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
 
-    const billingInterval = setInterval(async () => {
-      const res = await spendTokenRef.current(LIVE_AUDIO_TOKENS_PER_MIN, {
-        actionLabel: 'Live Audio Minute with Emma',
-        skipConfirm: true,
-      });
+    const billingInterval = isFreeMealPlannerLive
+      ? null
+      : setInterval(async () => {
+          const res = await spendTokenRef.current(LIVE_AUDIO_TOKENS_PER_MIN, {
+            actionLabel: 'Live Audio Minute with Emma',
+            skipConfirm: true,
+          });
 
-      if (res?.success) {
-        setSessionTokensSpent((prev) => Number((prev + LIVE_AUDIO_TOKENS_PER_MIN).toFixed(2)));
-      } else {
-        // Out of tokens mid-session: cleanly shut down the live audio connection
-        stopRecordingRef.current();
-        if (
-          wsRef.current &&
-          (wsRef.current.readyState === WebSocket.OPEN ||
-            wsRef.current.readyState === WebSocket.CONNECTING)
-        ) {
-          wsRef.current.close();
-        }
-        playerRef.current?.stop();
-        setIsLive(false);
-        setStatus('Session paused — out of tokens! Top up to keep chatting.');
-      }
-    }, 60000);
+          if (res?.success) {
+            setSessionTokensSpent((prev) => Number((prev + LIVE_AUDIO_TOKENS_PER_MIN).toFixed(2)));
+          } else {
+            // Out of tokens mid-session: cleanly shut down the live audio connection
+            stopRecordingRef.current();
+            if (
+              wsRef.current &&
+              (wsRef.current.readyState === WebSocket.OPEN ||
+                wsRef.current.readyState === WebSocket.CONNECTING)
+            ) {
+              wsRef.current.close();
+            }
+            playerRef.current?.stop();
+            setIsLive(false);
+            setStatus('Session paused — out of tokens! Top up to keep chatting.');
+          }
+        }, 60000);
 
     return () => {
       clearInterval(timerInterval);
-      clearInterval(billingInterval);
+      if (billingInterval) clearInterval(billingInterval);
     };
-  }, [isLive]);
+  }, [isLive, isFreeMealPlannerLive]);
 
   // 2. ONE BEAUTIFUL, UNIFIED FUNCTION
   const startLiveSession = async () => {
-    // THE BOUNCER: check for at least 1 minute (0.10 tokens)
-    if (Number(user?.generation_tokens ?? 0) < LIVE_AUDIO_TOKENS_PER_MIN) {
-      setStatus('Skint! You need at least 0.10 tokens to start Live Audio.');
-      await promptPurchaseTokens(LIVE_AUDIO_TOKENS_PER_MIN, 'Live Audio Session with Emma (0.10 Tokens/min)');
-      return;
-    }
+    if (!isFreeMealPlannerLive) {
+      // THE BOUNCER: check for at least 1 minute (0.10 tokens)
+      if (Number(user?.generation_tokens ?? 0) < LIVE_AUDIO_TOKENS_PER_MIN) {
+        setStatus('Skint! You need at least 0.10 tokens to start Live Audio.');
+        await promptPurchaseTokens(LIVE_AUDIO_TOKENS_PER_MIN, 'Live Audio Session with Emma (0.10 Tokens/min)');
+        return;
+      }
 
-    setStatus('Consulting the ledger...');
+      setStatus('Consulting the ledger...');
 
-    // THE TOLLBOOTH: always confirm and deduct first minute (0.10 tokens) before going live
-    const tokenResult = await spendToken(LIVE_AUDIO_TOKENS_PER_MIN, {
-      actionLabel: 'Live Audio with Emma (0.10 Tokens/min)',
-      skipConfirm: Boolean(preConfirmed && !consumedPreConfirmRef.current),
-    });
+      // THE TOLLBOOTH: always confirm and deduct first minute (0.10 tokens) before going live
+      const tokenResult = await spendToken(LIVE_AUDIO_TOKENS_PER_MIN, {
+        actionLabel: 'Live Audio with Emma (0.10 Tokens/min)',
+        skipConfirm: Boolean(preConfirmed && !consumedPreConfirmRef.current),
+      });
 
-    if (tokenResult?.cancelled) {
-      setStatus('Disconnected');
-      return;
-    }
+      if (tokenResult?.cancelled) {
+        setStatus('Disconnected');
+        return;
+      }
 
-    if (!tokenResult?.success) {
-      setStatus(`Cheeky! The till wouldn't open: ${tokenResult?.message || 'Unable to verify tokens.'}`);
-      return;
+      if (!tokenResult?.success) {
+        setStatus(`Cheeky! The till wouldn't open: ${tokenResult?.message || 'Unable to verify tokens.'}`);
+        return;
+      }
+
+      setSessionTokensSpent(LIVE_AUDIO_TOKENS_PER_MIN);
+    } else {
+      setSessionTokensSpent(0);
     }
 
     consumedPreConfirmRef.current = true;
     setElapsedSeconds(0);
-    setSessionTokensSpent(LIVE_AUDIO_TOKENS_PER_MIN);
     setStatus('Connecting to Emma...');
 
     try {

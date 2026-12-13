@@ -58,6 +58,13 @@ const RecipeDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, spendToken, confirmTokenUsage, promptPurchaseTokens, syncTokenBalance } = useAuth();
+  const hasUpgradedVoice = Boolean(
+    user?.is_admin ||
+      (user?.account_tier === 'premium' && user?.tier_privileges?.premium_upgraded_audio !== false)
+  );
+  const canCreateStories = Boolean(
+    user?.is_admin || user?.account_tier === 'premium' || user?.tier_privileges?.basic_can_create_stories
+  );
   const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
   const [isSocialStudioOpen, setIsSocialStudioOpen] = useState(false);
@@ -116,12 +123,77 @@ const RecipeDetails = () => {
     setCheckedSteps({});
   }, [id]);
 
-  const toggleIngredientChecked = (idx) => {
-    setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  const [flashIngredientIdx, setFlashIngredientIdx] = useState(null);
+  const [flashStepIdx, setFlashStepIdx] = useState(null);
+  const flashIngTimerRef = useRef(null);
+  const flashStepTimerRef = useRef(null);
+
+  const triggerIngredientFlash = (targetIdx) => {
+    if (flashIngTimerRef.current) clearTimeout(flashIngTimerRef.current);
+    setFlashIngredientIdx(null);
+    requestAnimationFrame(() => {
+      setFlashIngredientIdx(targetIdx);
+      flashIngTimerRef.current = setTimeout(() => setFlashIngredientIdx(null), 750);
+    });
   };
 
-  const toggleStepChecked = (stepKey) => {
-    setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] }));
+  const triggerStepFlash = (targetIdx) => {
+    if (flashStepTimerRef.current) clearTimeout(flashStepTimerRef.current);
+    setFlashStepIdx(null);
+    requestAnimationFrame(() => {
+      setFlashStepIdx(targetIdx);
+      flashStepTimerRef.current = setTimeout(() => setFlashStepIdx(null), 750);
+    });
+  };
+
+  const toggleIngredientChecked = (idx) => {
+    const list = Array.isArray(recipe?.ingredients) ? recipe.ingredients : [];
+    if (checkedIngredients[idx]) {
+      if (activeKey === 'ingredients') stopSpeech();
+      setCheckedIngredients((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((k) => {
+          if (Number(k) >= idx) delete next[k];
+        });
+        return next;
+      });
+      return;
+    }
+    const nextIdx = list.findIndex((_, i) => !checkedIngredients[i]);
+    if (idx !== nextIdx) {
+      if (nextIdx >= 0) triggerIngredientFlash(nextIdx);
+      return;
+    }
+    if (activeKey === 'ingredients') stopSpeech();
+    setCheckedIngredients((prev) => ({ ...prev, [idx]: true }));
+  };
+
+  const toggleStepChecked = (stepKey, stepIdx = -1) => {
+    const steps = Array.isArray(recipe?.instructions) ? recipe.instructions : [];
+    if (checkedSteps[stepKey]) {
+      if (activeKey === 'instructions') stopSpeech();
+      setCheckedSteps((prev) => {
+        const next = { ...prev };
+        if (stepIdx >= 0 && steps.length > 0) {
+          steps.forEach((s, i) => {
+            if (i >= stepIdx) {
+              delete next[s.id ?? i];
+            }
+          });
+        } else {
+          delete next[stepKey];
+        }
+        return next;
+      });
+      return;
+    }
+    const nextIdx = steps.findIndex((s, i) => !checkedSteps[s.id ?? i]);
+    if (stepIdx !== nextIdx) {
+      if (nextIdx >= 0) triggerStepFlash(nextIdx);
+      return;
+    }
+    if (activeKey === 'instructions') stopSpeech();
+    setCheckedSteps((prev) => ({ ...prev, [stepKey]: true }));
   };
 
   useEffect(() => {
@@ -189,7 +261,7 @@ const RecipeDetails = () => {
     };
   }, []);
 
-  const { speechState, activeKey, handleSpeak } = useEmmaVoice();
+  const { speechState, activeKey, handleSpeak, handlePlayCachedRecipeAudio, stopSpeech } = useEmmaVoice();
   const [chatMessage, setChatMessage] = useState('');
   const chatInputRef = useRef(null);
   const chatHistoryWindowRef = useRef(null);
@@ -1453,8 +1525,8 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
       <div className="recipe-card">
         <header className="recipe-header">
-          <div className="recipe-dietary-header-badges">
-            {isVariantRecipe && (
+          {isVariantRecipe && (
+            <div className="recipe-variant-badge-row">
               <VariantBadge
                 parentRecipeId={parentRecipeId}
                 parentRecipeTitle={parentRecipeTitle}
@@ -1462,7 +1534,9 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                 isMasterpiece={isMasterpieceVariant}
                 variantSummary={variantSummary}
               />
-            )}
+            </div>
+          )}
+          <div className="recipe-dietary-header-badges">
             {getRecipeDietaryFlags(recipe).oilFree && (
               <span className="recipe-badge-oil-free">Oil-Free</span>
             )}
@@ -1675,6 +1749,12 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   navigateToLogin(navigate);
                   return;
                 }
+                if (!canCreateStories) {
+                  if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+                    navigate('/buy-tokens');
+                  }
+                  return;
+                }
                 setIsStoryModalOpen(true);
               }}
               title="Write a blog post / cooking story about this recipe"
@@ -1821,6 +1901,12 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                       setShowMoreActionsMenu(false);
                       if (!user) {
                         navigateToLogin(navigate);
+                        return;
+                      }
+                      if (!canCreateStories) {
+                        if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+                          navigate('/buy-tokens');
+                        }
                         return;
                       }
                       setIsStoryModalOpen(true);
@@ -2025,7 +2111,20 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     type="button"
                     className="recipe-section-speak-btn no-print"
                     onClick={() => {
-                      const spoken = recipe.ingredients
+                      const hasCheckedIng =
+                        checklistEnabled &&
+                        recipe.ingredients.some((_, idx) => Boolean(checkedIngredients[idx]));
+                      const nextIngIdx = hasCheckedIng
+                        ? recipe.ingredients.findIndex((_, idx) => !checkedIngredients[idx])
+                        : -1;
+                      if (hasCheckedIng && nextIngIdx === -1) {
+                        handleSpeak('All ingredients are checked off.', 'ingredients');
+                        return;
+                      }
+                      const targetIngredients = hasCheckedIng
+                        ? [recipe.ingredients[nextIngIdx]]
+                        : recipe.ingredients;
+                      const spoken = targetIngredients
                         .map((ing) => {
                           const hasQty = Number(ing.quantity) !== 0 && Number(ing.quantity) !== 1;
                           const hasUnit = ing.unit && ing.unit !== 'serving' && ing.unit !== '';
@@ -2039,27 +2138,49 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                             .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
                         })
                         .join('\n');
-                      handleSpeak(spoken, 'ingredients');
+                      if (hasCheckedIng || !hasUpgradedVoice) {
+                        handleSpeak(spoken, 'ingredients');
+                      } else {
+                        handlePlayCachedRecipeAudio({
+                          recipeId: recipe.id,
+                          section: 'ingredients',
+                          text: spoken,
+                          sourceKey: 'ingredients',
+                        });
+                      }
                     }}
                     title="Listen to Ingredients"
                     aria-label="Listen to Ingredients"
                   >
-                    {speechState === 'playing' && activeKey === 'ingredients'
-                      ? '⏸️'
-                      : speechState === 'paused' && activeKey === 'ingredients'
-                        ? '▶️'
-                        : '🔊'}
+                    {speechState === 'loading' && activeKey === 'ingredients'
+                      ? '⏳'
+                      : speechState === 'playing' && activeKey === 'ingredients'
+                        ? '⏸️'
+                        : speechState === 'paused' && activeKey === 'ingredients'
+                          ? '▶️'
+                          : '🔊'}
                   </button>
                 )}
               </div>
               <ul className="recipe-ingredients-list">
                 {recipe.ingredients && recipe.ingredients.length > 0 ? (
-                  recipe.ingredients.map((ing, index) => {
-                    const hasRealQuantity = Number(ing.quantity) !== 0 && Number(ing.quantity) !== 1;
-                    const hasRealUnit = ing.unit && ing.unit !== 'serving' && ing.unit !== '';
-                    const isDone = checklistEnabled && Boolean(checkedIngredients[index]);
-                    return (
-                      <li key={index} className={`recipe-ingredient-item ${isDone ? 'is-done' : ''}`}>
+                  (() => {
+                    const hasCheckedIng =
+                      checklistEnabled &&
+                      recipe.ingredients.some((_, idx) => Boolean(checkedIngredients[idx]));
+                    const nextIngIdx = hasCheckedIng
+                      ? recipe.ingredients.findIndex((_, idx) => !checkedIngredients[idx])
+                      : -1;
+                    return recipe.ingredients.map((ing, index) => {
+                      const hasRealQuantity = Number(ing.quantity) !== 0 && Number(ing.quantity) !== 1;
+                      const hasRealUnit = ing.unit && ing.unit !== 'serving' && ing.unit !== '';
+                      const isDone = checklistEnabled && Boolean(checkedIngredients[index]);
+                      const isNext = !isDone && index === nextIngIdx;
+                      return (
+                        <li
+                          key={index}
+                          className={`recipe-ingredient-item ${isDone ? 'is-done' : isNext ? 'is-next' : ''} ${index === flashIngredientIdx ? 'is-flash' : ''}`}
+                        >
                         {checklistEnabled ? (
                           <button
                             type="button"
@@ -2079,8 +2200,9 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                           <span className="recipe-ingredient-name"> <EmmaMarkdown inline>{ing.ingredient_name}</EmmaMarkdown></span>
                         </div>
                       </li>
-                    );
-                  })
+                      );
+                    });
+                  })()
                 ) : <li className="recipe-empty-state">No Ingredients Found.</li>}
               </ul>
             </section>
@@ -2093,34 +2215,69 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     type="button"
                     className="recipe-section-speak-btn no-print"
                     onClick={() => {
-                      const spoken = recipe.instructions
+                      const hasCheckedStep =
+                        checklistEnabled &&
+                        recipe.instructions.some((s, idx) => Boolean(checkedSteps[s.id ?? idx]));
+                      const nextStepIdx = hasCheckedStep
+                        ? recipe.instructions.findIndex((s, idx) => !checkedSteps[s.id ?? idx])
+                        : -1;
+                      if (hasCheckedStep && nextStepIdx === -1) {
+                        handleSpeak('All steps are complete.', 'instructions');
+                        return;
+                      }
+                      const targetSteps = hasCheckedStep
+                        ? [recipe.instructions[nextStepIdx]]
+                        : recipe.instructions;
+                      const spoken = targetSteps
                         .map((step) => `Step ${step.step_number}. ${String(step.instruction_text || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')}`)
                         .join('\n');
-                      handleSpeak(spoken, 'instructions');
+                      if (hasCheckedStep || !hasUpgradedVoice) {
+                        handleSpeak(spoken, 'instructions');
+                      } else {
+                        handlePlayCachedRecipeAudio({
+                          recipeId: recipe.id,
+                          section: 'instructions',
+                          text: spoken,
+                          sourceKey: 'instructions',
+                        });
+                      }
                     }}
                     title="Listen to Instructions"
                     aria-label="Listen to Instructions"
                   >
-                    {speechState === 'playing' && activeKey === 'instructions'
-                      ? '⏸️'
-                      : speechState === 'paused' && activeKey === 'instructions'
-                        ? '▶️'
-                        : '🔊'}
+                    {speechState === 'loading' && activeKey === 'instructions'
+                      ? '⏳'
+                      : speechState === 'playing' && activeKey === 'instructions'
+                        ? '⏸️'
+                        : speechState === 'paused' && activeKey === 'instructions'
+                          ? '▶️'
+                          : '🔊'}
                   </button>
                 )}
               </div>
               <ol className="recipe-instructions-list">
                 {recipe.instructions && recipe.instructions.length > 0 ? (
-                  recipe.instructions.map((step, stepIdx) => {
-                    const stepKey = step.id ?? stepIdx;
-                    const isStepDone = checklistEnabled && Boolean(checkedSteps[stepKey]);
-                    return (
-                      <li key={stepKey} className={`recipe-instruction-item ${isStepDone ? 'is-done' : ''}`}>
+                  (() => {
+                    const hasCheckedStep =
+                      checklistEnabled &&
+                      recipe.instructions.some((s, idx) => Boolean(checkedSteps[s.id ?? idx]));
+                    const nextStepIdx = hasCheckedStep
+                      ? recipe.instructions.findIndex((s, idx) => !checkedSteps[s.id ?? idx])
+                      : -1;
+                    return recipe.instructions.map((step, stepIdx) => {
+                      const stepKey = step.id ?? stepIdx;
+                      const isStepDone = checklistEnabled && Boolean(checkedSteps[stepKey]);
+                      const isNextStep = !isStepDone && stepIdx === nextStepIdx;
+                      return (
+                        <li
+                          key={stepKey}
+                          className={`recipe-instruction-item ${isStepDone ? 'is-done' : isNextStep ? 'is-next' : ''} ${stepIdx === flashStepIdx ? 'is-flash' : ''}`}
+                        >
                         {checklistEnabled ? (
                           <button
                             type="button"
                             className="recipe-instruction-number"
-                            onClick={() => toggleStepChecked(stepKey)}
+                            onClick={() => toggleStepChecked(stepKey, stepIdx)}
                             aria-pressed={isStepDone}
                             title={isStepDone ? 'Mark step incomplete' : 'Cross off step'}
                           >
@@ -2133,8 +2290,9 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                           <EmmaMarkdown>{step.instruction_text}</EmmaMarkdown>
                         </div>
                       </li>
-                    );
-                  })
+                      );
+                    });
+                  })()
                 ) : <li className="recipe-empty-state">No instructions provided. Chuck it in a pan and hope for the best!</li>}
               </ol>
             </section>
@@ -2158,7 +2316,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
         {/* EMMA'S DRESSED-UP DEEP DIVE */}
         {displayNotes && (
-            <div className="recipe-deep-dive-container" style={{ margin: '0 1.5rem 2rem 1.5rem', padding: '1.5rem', backgroundColor: '#faf5ff', borderRadius: '12px', borderLeft: '4px solid #805ad5' }}>
+            <div className="recipe-deep-dive-container" style={{ backgroundColor: '#faf5ff', borderRadius: '12px', borderLeft: '4px solid #805ad5' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e9d5ff', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
                     <h3 className="recipe-deep-dive-title" style={{ margin: 0, color: '#6b21a8', fontSize: '1.25rem', fontWeight: 'bold' }}>
                         <span className="deep-dive-title-desktop">🔬 Emma&apos;s Deep Dive Analysis</span>
@@ -2166,14 +2324,29 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     </h3>
                     <button
                         type="button"
-                        onClick={() => handleSpeak(displayNotes, 'deepDive')}
+                        onClick={() => {
+                            if (!hasUpgradedVoice) {
+                                handleSpeak(displayNotes, 'deepDive');
+                            } else {
+                                handlePlayCachedRecipeAudio({
+                                    recipeId: recipe.id,
+                                    section: 'deep_dive',
+                                    text: displayNotes,
+                                    sourceKey: 'deepDive',
+                                });
+                            }
+                        }}
                         style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem', opacity: '0.6', padding: '0', transition: 'opacity 0.2s ease' }}
                         aria-label={speechState === 'playing' && activeKey === 'deepDive' ? "Pause Emma's Deep Dive" : (speechState === 'paused' && activeKey === 'deepDive' ? "Resume Emma's Deep Dive" : "Listen to Emma's Deep Dive")}
                         title="Listen to Emma's Deep Dive"
                         onMouseEnter={(e) => e.target.style.opacity = '1'}
                         onMouseLeave={(e) => e.target.style.opacity = '0.6'}
                     >
-                        {speechState === 'playing' && activeKey === 'deepDive' ? '⏸️' : (speechState === 'paused' && activeKey === 'deepDive' ? '▶️' : '🔊')}
+                        {speechState === 'loading' && activeKey === 'deepDive'
+                            ? '⏳'
+                            : speechState === 'playing' && activeKey === 'deepDive'
+                                ? '⏸️'
+                                : (speechState === 'paused' && activeKey === 'deepDive' ? '▶️' : '🔊')}
                     </button>
                 </div>
                 <ReactMarkdown>{displayNotes}</ReactMarkdown>
@@ -2324,6 +2497,12 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
         onWriteStory={() => {
           if (!user) {
             navigateToLogin(navigate);
+            return;
+          }
+          if (!canCreateStories) {
+            if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+              navigate('/buy-tokens');
+            }
             return;
           }
           setIsStoryModalOpen(true);

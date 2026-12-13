@@ -229,7 +229,7 @@ const Header = () => {
                         Home
                     </Link>
 
-                    {user && isPremium && (
+                    {user && (
                         <Link
                             to="/engine"
                             onClick={closeAllMenus}
@@ -360,8 +360,7 @@ const Header = () => {
                                             onClick={closeAllMenus}
                                             className="account-dropdown-item"
                                         >
-                                            <TokenIcon />
-                                            <span>Buy Tokens</span>
+                                            <span>{isPremium || isAdmin ? '👑 Membership & Tokens' : '👑 Go Premium'}</span>
                                         </Link>
 
                                         {isAdmin && (
@@ -528,7 +527,7 @@ const Header = () => {
                                 🏠 Home
                             </Link>
                         </li>
-                        {user && isPremium && (
+                        {user && (
                             <li>
                                 <Link
                                     to="/engine"
@@ -592,8 +591,7 @@ const Header = () => {
                                     onClick={closeAllMenus}
                                     className={isActivePath('/buy-tokens') ? 'active' : ''}
                                 >
-                                    <TokenIcon style={{ marginRight: '0.45rem' }} />
-                                    <span>Buy Tokens</span>
+                                    <span>{isPremium || isAdmin ? '👑 Membership & Tokens' : '👑 Go Premium'}</span>
                                 </Link>
                             </li>
                             {isAdmin && (

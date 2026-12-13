@@ -5,13 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import './BuyTokens.css';
 
 const DEFAULT_BUNDLES = [
-  { id: 'starter', label: 'Starter Pack', tokens: 5, amountCents: 100, priceDisplay: '$1.00', badge: null },
-  { id: 'chef', label: "Chef's Stash", tokens: 25, amountCents: 500, priceDisplay: '$5.00', badge: null },
-  { id: 'masterpiece', label: 'Masterpiece Pack', tokens: 50, amountCents: 1000, priceDisplay: '$10.00', badge: 'Popular' },
-  { id: 'legend', label: 'Vault Legend', tokens: 100, amountCents: 2000, priceDisplay: '$20.00', badge: 'Best Value' },
+  { id: 'chef', label: "Chef's Stash", tokens: 15, amountCents: 500, priceDisplay: '$5.00', tokensPerDollar: 3, badge: null },
+  { id: 'masterpiece', label: 'Masterpiece Pack', tokens: 30, amountCents: 1000, priceDisplay: '$10.00', tokensPerDollar: 3, badge: 'Popular' },
+  { id: 'legend', label: 'Vault Legend', tokens: 100, amountCents: 2000, priceDisplay: '$20.00', tokensPerDollar: 5, badge: null },
+  { id: 'banquet', label: 'Royal Pantry', tokens: 250, amountCents: 5000, priceDisplay: '$50.00', tokensPerDollar: 5, badge: 'Best Value' },
 ];
-
-const QUICK_CUSTOM_STEPS = [5, 15, 30, 75];
 
 const BuyTokens = () => {
   const { user, updateUser } = useAuth();
@@ -19,19 +17,24 @@ const BuyTokens = () => {
 
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [config, setConfig] = useState({
-    pricePerTokenCents: 20,
-    tokensPerDollar: 5,
-    minTokens: 5,
-    maxTokens: 2500,
+    pricePerTokenCents: 33.33,
+    tokensPerDollar: 3,
+    minTokens: 15,
+    maxTokens: 1500,
+    membershipPriceCents: 699,
     bundles: DEFAULT_BUNDLES,
     stripeConfigured: true,
+    accountTier: user?.account_tier || 'basic',
+    subscriptionStatus: null,
+    hasStripeCustomer: false,
+    tierPrivileges: user?.tier_privileges || null,
     purchases: [],
   });
 
-  const [selectedTokens, setSelectedTokens] = useState(25);
-  const [customInput, setCustomInput] = useState('25');
+  const [selectedTokens, setSelectedTokens] = useState(15);
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [isMembershipBusy, setIsMembershipBusy] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [banner, setBanner] = useState(null);
   const [pendingSessionId, setPendingSessionId] = useState(null);
@@ -43,17 +46,26 @@ const BuyTokens = () => {
       const res = await api.getPaymentConfig();
       if (res?.success) {
         setConfig({
-          pricePerTokenCents: res.pricePerTokenCents ?? 20,
-          tokensPerDollar: res.tokensPerDollar ?? 5,
-          minTokens: res.minTokens ?? 5,
-          maxTokens: res.maxTokens ?? 2500,
+          pricePerTokenCents: res.pricePerTokenCents ?? 33.33,
+          tokensPerDollar: res.tokensPerDollar ?? 3,
+          minTokens: res.minTokens ?? 15,
+          maxTokens: res.maxTokens ?? 1500,
+          membershipPriceCents: res.membershipPriceCents ?? 699,
           bundles: Array.isArray(res.bundles) && res.bundles.length ? res.bundles : DEFAULT_BUNDLES,
           stripeConfigured: Boolean(res.stripeConfigured),
+          accountTier: res.accountTier || user?.account_tier || 'basic',
+          subscriptionStatus: res.subscriptionStatus || null,
+          hasStripeCustomer: Boolean(res.hasStripeCustomer),
+          tierPrivileges: res.tierPrivileges || null,
           purchases: Array.isArray(res.purchases) ? res.purchases : [],
         });
 
-        if (typeof res.currentTokens === 'number') {
-          updateUser({ generation_tokens: res.currentTokens });
+        const patch = {};
+        if (typeof res.currentTokens === 'number') patch.generation_tokens = res.currentTokens;
+        if (res.accountTier) patch.account_tier = res.accountTier;
+        if (res.tierPrivileges) patch.tier_privileges = res.tierPrivileges;
+        if (Object.keys(patch).length > 0) {
+          updateUser(patch);
         }
       }
     } catch (err) {
@@ -78,15 +90,18 @@ const BuyTokens = () => {
     try {
       const res = await api.verifyCheckoutSession(sessionId);
       if (res?.success) {
-        if (typeof res.tokensRemaining === 'number') {
-          updateUser({ generation_tokens: res.tokensRemaining });
-        }
+        const patch = {};
+        if (typeof res.tokensRemaining === 'number') patch.generation_tokens = res.tokensRemaining;
+        if (res.accountTier) patch.account_tier = res.accountTier;
+        if (Object.keys(patch).length > 0) updateUser(patch);
         setPendingSessionId(null);
         setBanner({
           type: 'success',
-          text: res.alreadyCredited
-            ? `🎉 Verified! Your ${res.tokensAdded} tokens are ready in your Vault.`
-            : `🎉 Top-Up Complete! +${res.tokensAdded} tokens added to your Vault balance.`,
+          text: res.isMembership
+            ? `👑 Welcome to Premium! Your membership is active, +${res.tokensAdded} non-expiring tokens added, and your Vault VIP achievement is unlocked!`
+            : res.alreadyCredited
+              ? `🎉 Verified! Your ${res.tokensAdded} tokens are ready in your Vault.`
+              : `🎉 Top-Up Complete! +${res.tokensAdded} tokens added to your Vault balance.`,
         });
         setSearchParams({}, { replace: true });
         await loadConfig();
@@ -134,26 +149,17 @@ const BuyTokens = () => {
 
   const handleSelectBundle = (tokens) => {
     setSelectedTokens(tokens);
-    setCustomInput(String(tokens));
-  };
-
-  const handleCustomChange = (val) => {
-    setCustomInput(val);
-    const parsed = parseInt(val, 10);
-    if (!Number.isNaN(parsed) && parsed > 0) {
-      setSelectedTokens(parsed);
-    }
   };
 
   const handleCheckout = async (e) => {
     e.preventDefault();
     setBanner(null);
 
-    const parsedTokens = parseInt(customInput, 10);
+    const parsedTokens = parseInt(selectedTokens, 10);
     if (Number.isNaN(parsedTokens) || parsedTokens < config.minTokens || parsedTokens > config.maxTokens) {
       setBanner({
         type: 'error',
-        text: `Please enter a whole number of tokens between ${config.minTokens} and ${config.maxTokens} ($${((config.minTokens * config.pricePerTokenCents) / 100).toFixed(2)} minimum).`,
+        text: 'Please select a token bundle to continue.',
       });
       return;
     }
@@ -187,12 +193,71 @@ const BuyTokens = () => {
     }
   };
 
+  const handleMembershipCheckout = async () => {
+    setBanner(null);
+    if (!config.stripeConfigured) {
+      setBanner({
+        type: 'error',
+        text: 'Stripe credentials are not configured yet.',
+      });
+      return;
+    }
+    setIsMembershipBusy(true);
+    try {
+      const res = await api.createMembershipCheckoutSession();
+      if (res?.success && res.checkoutUrl) {
+        window.location.assign(res.checkoutUrl);
+      } else {
+        setBanner({
+          type: 'error',
+          text: res?.message || 'Unable to start Premium Membership checkout.',
+        });
+      }
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        text: err.message || 'Could not start Premium Membership checkout.',
+      });
+    } finally {
+      setIsMembershipBusy(false);
+    }
+  };
+
+  const handleManageMembership = async () => {
+    setBanner(null);
+    setIsMembershipBusy(true);
+    try {
+      const res = await api.createPortalSession();
+      if (res?.success && res.portalUrl) {
+        window.location.assign(res.portalUrl);
+      } else {
+        setBanner({
+          type: 'error',
+          text: res?.message || 'Unable to open Stripe billing portal.',
+        });
+      }
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        text: err.message || 'Could not open billing portal.',
+      });
+    } finally {
+      setIsMembershipBusy(false);
+    }
+  };
+
   const currentBalance = Number(user?.generation_tokens ?? 0);
-  const numericTokens = Math.max(0, parseInt(customInput, 10) || 0);
-  const pricePerTokenDollars = (config.pricePerTokenCents || 20) / 100;
-  const totalUsd = (numericTokens * pricePerTokenDollars).toFixed(2);
+  const numericTokens = Math.max(0, parseInt(selectedTokens, 10) || 0);
+  const tokensPerDollar = config.tokensPerDollar || 3;
+  const activeTokensPerDollar = numericTokens >= 100 ? 5 : tokensPerDollar;
+  const totalUsd = (numericTokens / activeTokensPerDollar).toFixed(2);
   const isValidOrder = numericTokens >= config.minTokens && numericTokens <= config.maxTokens;
   const projectedBalance = (currentBalance + (isValidOrder ? numericTokens : 0)).toFixed(1);
+  const isAdminUser = Boolean(user?.is_admin === 1 || user?.is_admin === '1' || user?.is_admin === true);
+  const isPremiumMember = isAdminUser || (config.accountTier || user?.account_tier) === 'premium';
+  const priv = config.tierPrivileges || user?.tier_privileges || {};
+  const premiumMonthlyTokens = priv.premium_monthly_tokens ?? 20;
+  const membershipPriceUsd = ((config.membershipPriceCents || 699) / 100).toFixed(2);
 
   return (
     <div className="buy-tokens-page">
@@ -200,7 +265,7 @@ const BuyTokens = () => {
         <Link to="/" className="buy-tokens-nav-link">
           &larr; Back to Recipe Vault
         </Link>
-        {user?.account_tier === 'premium' && (
+        {user && (
           <Link to="/engine" className="buy-tokens-nav-link">
             Open Flavor Forge &rarr;
           </Link>
@@ -238,27 +303,79 @@ const BuyTokens = () => {
 
       <section className="buy-tokens-hero">
         <div className="buy-tokens-hero-copy">
-          <h1>Top Up Emma Tokens</h1>
+          <h1>Upgrade or Top Up Tokens</h1>
           <p className="buy-tokens-subtitle">
-            Power Emma&apos;s Masterpiece Recipes, AI Dish Photography, Full Micronutrient Deep Dives, and Live Audio Sessions.
+            Go Premium for unlimited Emma chat, free Meal Planner AI, upgraded voice audio, and {premiumMonthlyTokens} monthly tokens — or buy token packs anytime ($5.00 minimum).
           </p>
           <div className="buy-tokens-rate-pill">
-            <strong>$1.00 USD = {config.tokensPerDollar} Tokens</strong>
-            <span>($0.20 / 20¢ per token • Never expire)</span>
+            <strong>$1.00 USD = {tokensPerDollar} Tokens (5/$1 on $20+)</strong>
+            <span>($5.00 min • Tokens never expire)</span>
           </div>
         </div>
 
         <div className="buy-tokens-balance-card">
-          <span className="balance-card-label">Current Vault Balance</span>
+          <span className="balance-card-label">
+            Current Plan: <strong>{isAdminUser ? '👑 Admin (Full Premium)' : isPremiumMember ? '👑 Premium' : 'Basic'}</strong>
+          </span>
           <strong className="balance-card-value">{Number(currentBalance.toFixed(2))}</strong>
           <span className="balance-card-unit">Generation Tokens</span>
           <ul className="balance-card-costs">
             <li>📸 Full Masterpiece + Photo + Micros: <strong>1.0 Token</strong></li>
             <li>🔬 Draft Photo or Deep Dive Upgrade: <strong>0.5 Tokens</strong></li>
             <li>🎙️ Live Audio Session with Emma: <strong>0.10 Tokens / min</strong></li>
-            <li>📅 Meal Planner AI Chat with Emma: <strong>0.05 Tokens / msg</strong></li>
+            <li>📅 Meal Planner AI: <strong>{isPremiumMember ? 'FREE (Premium)' : '0.05 Tokens / msg'}</strong></li>
           </ul>
         </div>
+      </section>
+
+      <section className="premium-membership-card" aria-label="Premium Membership">
+        <div className="premium-membership-header">
+          <div>
+            <span className="premium-membership-eyebrow">
+              {isPremiumMember ? '👑 Active Membership' : '⭐ Best Value • Recommended'}
+            </span>
+            <h2>The Veggie Vault Premium Membership</h2>
+            <p className="premium-membership-price">
+              <strong>${membershipPriceUsd}</strong> <span>/ month + applicable tax</span>
+            </p>
+          </div>
+          <div className="premium-membership-actions">
+            {isAdminUser ? (
+              <span className="premium-active-pill">✓ Admin Full Premium Access (No Charge)</span>
+            ) : isPremiumMember ? (
+              config.hasStripeCustomer ? (
+                <button
+                  type="button"
+                  className="premium-cta-btn secondary"
+                  onClick={handleManageMembership}
+                  disabled={isMembershipBusy || !config.stripeConfigured}
+                >
+                  {isMembershipBusy ? 'Opening Portal...' : 'Manage Membership'}
+                </button>
+              ) : (
+                <span className="premium-active-pill">✓ Premium Active</span>
+              )
+            ) : (
+              <button
+                type="button"
+                className="premium-cta-btn"
+                onClick={handleMembershipCheckout}
+                disabled={isMembershipBusy || loadingConfig || !config.stripeConfigured}
+              >
+                {isMembershipBusy ? 'Redirecting to Stripe...' : `Join Premium — $${membershipPriceUsd}/mo`}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <ul className="premium-perks-grid">
+          <li>✨ <strong>{premiumMonthlyTokens} Non-Expiring Tokens / month</strong> (~${(premiumMonthlyTokens / tokensPerDollar).toFixed(2)} value included)</li>
+          <li>💬 <strong>{priv.premium_unlimited_chat !== false ? 'Unlimited' : `${priv.premium_daily_chat_limit ?? 20}/day`} Chat</strong> with Emma</li>
+          <li>🍳 <strong>Higher Daily Limits</strong> for Emma recipe draft creation</li>
+          <li>📅 <strong>Free Meal Planner AI &amp; Live Audio</strong> (0 tokens for Premium)</li>
+          <li>🎙️ <strong>Upgraded Emma Studio Voice</strong> for recipes &amp; conversation chats</li>
+          <li>📖 <strong>Write &amp; Publish Cooking Stories</strong> + 👑 Vault VIP Achievement</li>
+        </ul>
       </section>
 
       <form className="buy-tokens-grid" onSubmit={handleCheckout}>
@@ -267,7 +384,7 @@ const BuyTokens = () => {
             <h2>1. Choose a Token Bundle</h2>
             <div className="bundle-grid">
               {config.bundles.map((bundle) => {
-                const isSelected = selectedTokens === bundle.tokens && String(bundle.tokens) === String(customInput);
+                const isSelected = selectedTokens === bundle.tokens;
                 return (
                   <button
                     key={bundle.id}
@@ -279,52 +396,10 @@ const BuyTokens = () => {
                     <span className="bundle-name">{bundle.label}</span>
                     <strong className="bundle-tokens">{bundle.tokens} Tokens</strong>
                     <span className="bundle-price">{bundle.priceDisplay} USD</span>
-                    <span className="bundle-rate">$0.20 / token</span>
+                    <span className="bundle-rate">{bundle.tokensPerDollar || (bundle.tokens >= 100 ? 5 : tokensPerDollar)} tokens / $1</span>
                   </button>
                 );
               })}
-            </div>
-
-            <div className="custom-tokens-box">
-              <div className="custom-tokens-header">
-                <label htmlFor="custom-token-count">
-                  Or enter a custom token amount (min {config.minTokens} tokens = $1.00)
-                </label>
-                <div className="custom-quick-pills">
-                  {QUICK_CUSTOM_STEPS.map((qty) => (
-                    <button
-                      key={qty}
-                      type="button"
-                      className={`custom-quick-pill ${String(qty) === String(customInput) ? 'active' : ''}`}
-                      onClick={() => handleSelectBundle(qty)}
-                    >
-                      +{qty} (${(qty * pricePerTokenDollars).toFixed(0)})
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="custom-input-row">
-                <input
-                  id="custom-token-count"
-                  type="number"
-                  min={config.minTokens}
-                  max={config.maxTokens}
-                  step="1"
-                  value={customInput}
-                  onChange={(e) => handleCustomChange(e.target.value)}
-                  className="custom-token-input"
-                />
-                <div className="custom-usd-preview">
-                  <span>=</span>
-                  <strong>${totalUsd} USD</strong>
-                </div>
-              </div>
-              {!isValidOrder && (
-                <p className="custom-validation-error">
-                  Please choose between {config.minTokens} and {config.maxTokens} whole tokens.
-                </p>
-              )}
             </div>
           </section>
 
@@ -354,7 +429,7 @@ const BuyTokens = () => {
                   onChange={() => setPaymentMethod('crypto')}
                 />
                 <div className="pm-content">
-                  <strong>🪙 Crypto (USDC / Stablecoins) &amp; Card</strong>
+                  <strong>💎 Crypto (USDC / Stablecoins) &amp; Card</strong>
                   <span>Pay with USDC / USDP from your wallet (plus Card fallback) on Stripe Checkout</span>
                 </div>
               </label>
@@ -372,11 +447,15 @@ const BuyTokens = () => {
             </div>
             <div className="summary-row">
               <span>Unit Rate</span>
-              <span>$0.20 / token (5 per $1)</span>
+              <span>
+                {activeTokensPerDollar === 5
+                  ? '5 tokens / $1.00 ($0.20/token)'
+                  : `${tokensPerDollar} tokens / $1.00 (~$0.33/token)`}
+              </span>
             </div>
             <div className="summary-row">
               <span>Payment Method</span>
-              <span>{paymentMethod === 'crypto' ? '🪙 Crypto + Card' : '💳 Card & Wallets'}</span>
+              <span>{paymentMethod === 'crypto' ? '💎 Crypto + Card' : '💳 Card & Wallets'}</span>
             </div>
             <div className="summary-row">
               <span>New Balance After Checkout</span>
@@ -429,7 +508,7 @@ const BuyTokens = () => {
                     <td>{new Date(row.completed_at || row.created_at).toLocaleString()}</td>
                     <td><strong>+{Number(row.tokens_purchased)} tokens</strong></td>
                     <td>${(Number(row.amount_cents || 0) / 100).toFixed(2)} USD</td>
-                    <td>{row.payment_method_hint === 'crypto' ? '🪙 Crypto / Stripe' : '💳 Card / Stripe'}</td>
+                    <td>{row.payment_method_hint === 'crypto' ? '💎 Crypto / Stripe' : '💳 Card / Stripe'}</td>
                     <td><span className="purchase-status-pill">Completed</span></td>
                   </tr>
                 ))}

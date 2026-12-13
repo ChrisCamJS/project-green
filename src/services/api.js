@@ -608,6 +608,13 @@ export const api = {
         });
     },
 
+    getRecipeTts: ({ recipeId, section, text }) => {
+        return fetchWrapper('/ai/recipe-tts', {
+            method: 'POST',
+            body: JSON.stringify({ recipe_id: recipeId, section, text }),
+        });
+    },
+
     createRecipeVariant: (payload) => {
         return fetchWrapper('/recipes/create-variant', {
             method: 'POST',
@@ -768,6 +775,63 @@ export const api = {
             body: JSON.stringify({
                 daily_free_chat_limit: Number(dailyFreeChatLimit),
                 daily_free_draft_limit: Number(dailyFreeDraftLimit),
+            }),
+        });
+    },
+
+    getAdminTierPrivilegesSetting: () => {
+        return fetchWrapper('/admin/settings/tier-privileges');
+    },
+
+    saveAdminTierPrivilegesSetting: (privileges) => {
+        return fetchWrapper('/admin/settings/tier-privileges', {
+            method: 'PUT',
+            body: JSON.stringify(privileges || {}),
+        });
+    },
+
+    createMembershipCheckoutSession: () => {
+        return fetchWrapper('/payments/create-membership-checkout', {
+            method: 'POST',
+            body: JSON.stringify({}),
+        });
+    },
+
+    createPortalSession: () => {
+        return fetchWrapper('/payments/create-portal-session', {
+            method: 'POST',
+            body: JSON.stringify({}),
+        });
+    },
+
+    getEmmaTts: ({ text }) => {
+        return fetchWrapper('/ai/tts', {
+            method: 'POST',
+            body: JSON.stringify({ text }),
+        });
+    },
+
+    giftAdminUserPremium: ({ identifier, months = 1, includeTokens = true }) => {
+        return fetchWrapper('/admin/users/gift-premium', {
+            method: 'POST',
+            body: JSON.stringify({
+                identifier,
+                months: Number(months),
+                include_tokens: Boolean(includeTokens),
+            }),
+        });
+    },
+
+    getAdminSecurityAlerts: () => {
+        return fetchWrapper('/admin/security-alerts');
+    },
+
+    handleAdminSecurityAlertAction: (alertId, action) => {
+        return fetchWrapper('/admin/security-alerts/action', {
+            method: 'POST',
+            body: JSON.stringify({
+                alert_id: Number(alertId),
+                action,
             }),
         });
     }

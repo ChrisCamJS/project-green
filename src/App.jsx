@@ -67,10 +67,6 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/buy-tokens" element={<BuyTokens />} />
                 <Route path="/meal-planner" element={<MealPlanner />} />
-              </Route>
-
-              {/* Protect the Premium Engine route! */}
-              <Route element={<ProtectedRoute premiumOnly={true} />}>
                 <Route path='/engine' element={<EmmasRecipeEngine />} />
               </Route>
               <Route path='/login' element={<Login />} />

@@ -1387,14 +1387,21 @@ export default function MealPlanner() {
     [executeMealPlanActions]
   );
 
+  const isFreeMealPlanner = Boolean(
+    user?.is_admin ||
+      (user?.account_tier === 'premium' && user?.tier_privileges?.premium_free_meal_planner !== false)
+  );
+
   const handleConciergeModeSwitch = async (nextMode) => {
     if (nextMode === conciergeMode) return;
-    if (nextMode === 'live') {
+    if (nextMode === 'live' && !isFreeMealPlanner) {
       const confirmed = await confirmTokenUsage(
         0.1,
         'Entering Live Audio Mode on your Meal Planner (0.10 Tokens/min)'
       );
       if (!confirmed) return;
+      setLivePreConfirmed(true);
+    } else if (nextMode === 'live') {
       setLivePreConfirmed(true);
     }
     setConciergeMode(nextMode);
@@ -1431,21 +1438,23 @@ export default function MealPlanner() {
     const trimmed = String(promptText || '').trim();
     if (!trimmed || emmaBusy) return;
 
-    if (Number(user?.generation_tokens ?? 0) < MEAL_PLAN_CHAT_COST) {
-      await promptPurchaseTokens(
-        MEAL_PLAN_CHAT_COST,
-        'Chatting with Emma on Meal Planner (0.05 Tokens/message)'
-      );
-      return;
-    }
+    if (!isFreeMealPlanner) {
+      if (Number(user?.generation_tokens ?? 0) < MEAL_PLAN_CHAT_COST) {
+        await promptPurchaseTokens(
+          MEAL_PLAN_CHAT_COST,
+          'Chatting with Emma on Meal Planner (0.05 Tokens/message)'
+        );
+        return;
+      }
 
-    if (!mealChatConfirmedRef.current) {
-      const confirmed = await confirmTokenUsage(
-        MEAL_PLAN_CHAT_COST,
-        'Chatting with Emma on Meal Planner (0.05 Tokens/message)'
-      );
-      if (!confirmed) return;
-      mealChatConfirmedRef.current = true;
+      if (!mealChatConfirmedRef.current) {
+        const confirmed = await confirmTokenUsage(
+          MEAL_PLAN_CHAT_COST,
+          'Chatting with Emma on Meal Planner (0.05 Tokens/message)'
+        );
+        if (!confirmed) return;
+        mealChatConfirmedRef.current = true;
+      }
     }
 
     setEmmaInput('');
@@ -1483,13 +1492,15 @@ export default function MealPlanner() {
         executionResult = await executeMealPlanActions(actions);
       }
 
-      // Deduct usage-based token cost only after AI call succeeds
-      const tokenRes = await spendToken(MEAL_PLAN_CHAT_COST, {
-        actionLabel: 'Emma Meal Planner Chat',
-        skipConfirm: true,
-      });
-      if (tokenRes?.success) {
-        setMealChatTokensSpent((prev) => Number((prev + MEAL_PLAN_CHAT_COST).toFixed(2)));
+      // Deduct usage-based token cost only after AI call succeeds (free for Premium/Admin)
+      if (!isFreeMealPlanner) {
+        const tokenRes = await spendToken(MEAL_PLAN_CHAT_COST, {
+          actionLabel: 'Emma Meal Planner Chat',
+          skipConfirm: true,
+        });
+        if (tokenRes?.success) {
+          setMealChatTokensSpent((prev) => Number((prev + MEAL_PLAN_CHAT_COST).toFixed(2)));
+        }
       }
 
       const finalHistory = [

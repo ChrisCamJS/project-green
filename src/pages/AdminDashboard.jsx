@@ -52,6 +52,7 @@ const AdminDashboard = () => {
   const [newInviteMaxUses, setNewInviteMaxUses] = useState('');
   const [newInviteExpiresAt, setNewInviteExpiresAt] = useState('');
   const [newInviteBonusTokens, setNewInviteBonusTokens] = useState('');
+  const [newInviteGiftPremium, setNewInviteGiftPremium] = useState(false);
   const recipesLoadedRef = useRef(false);
   const invitesLoadedRef = useRef(false);
 
@@ -517,6 +518,7 @@ const AdminDashboard = () => {
           max_uses: newInviteMaxUses === '' ? null : Number(newInviteMaxUses),
           expires_at: newInviteExpiresAt || null,
           bonus_tokens: newInviteBonusTokens === '' ? null : Number(newInviteBonusTokens),
+          gift_premium_months: newInviteGiftPremium ? 1 : 0,
         })
       });
       const data = await response.json();
@@ -527,6 +529,7 @@ const AdminDashboard = () => {
         setNewInviteMaxUses('');
         setNewInviteExpiresAt('');
         setNewInviteBonusTokens('');
+        setNewInviteGiftPremium(false);
         loadInvites();
       } else {
         addToast(data.message || 'Failed to generate code.', 'error');
@@ -1227,6 +1230,16 @@ const AdminDashboard = () => {
                             placeholder="Default" 
                         />
                     </div>
+                    <div className={styles.formGroup} style={{ justifyContent: 'center' }}>
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', marginTop: '1.25rem' }}>
+                            <input
+                                type="checkbox"
+                                checked={newInviteGiftPremium}
+                                onChange={(e) => setNewInviteGiftPremium(e.target.checked)}
+                            />
+                            <span>👑 Attach 1 Free Month of Premium</span>
+                        </label>
+                    </div>
                 </div>
                 <div className={styles.inviteSubmitRow}>
                     <button type="submit" className={styles.saveBtn}>
@@ -1280,6 +1293,11 @@ const AdminDashboard = () => {
                                                 ? `🎁 ${code.bonus_tokens} signup tokens`
                                                 : '🎁 Default signup tokens'}
                                         </span>
+                                        {Number(code.gift_premium_months || 0) > 0 && (
+                                            <span className={styles.recipeMetaChip}>
+                                                👑 +{code.gift_premium_months} mo Free Premium
+                                            </span>
+                                        )}
                                         <span className={styles.recipeMetaChip}>
                                             {code.expires_at
                                                 ? `Expires: ${new Date(String(code.expires_at).replace(' ', 'T')).toLocaleDateString()}`

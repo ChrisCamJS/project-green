@@ -164,6 +164,14 @@ export default function Favorites() {
       return;
     }
 
+    const canStory = Boolean(user?.is_admin || user?.account_tier === 'premium' || user?.tier_privileges?.basic_can_create_stories);
+    if (!canStory) {
+      if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+        navigate('/buy-tokens');
+      }
+      return;
+    }
+
     setEditingStory(null);
     setEditorRecipe({
       id: recipeItem.id,

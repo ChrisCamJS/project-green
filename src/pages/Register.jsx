@@ -155,8 +155,8 @@ export default function Register() {
     return (
         <div className={styles.loginContainer}>
             <div className={styles.loginCard}>
-                <h2>Veggie Vault Beta Access</h2>
-                <p>Claim your golden ticket and set up your vault credentials.</p>
+                <h2>Create Your Veggie Vault Account</h2>
+                <p>Sign up to explore whole-food plant-based recipes, meal planning, and Emma AI.</p>
                 {error && <div className={styles.errorMessage}>{error}</div>}
                 {successMsg && <div className={styles.successMessage}>{successMsg}</div>}
                 
@@ -271,24 +271,23 @@ export default function Register() {
                     </div>
 
                     <div className={styles.formGroup}>
-                        <label htmlFor="reg-invite-code">Beta Invite Code</label>
+                        <label htmlFor="reg-invite-code">Invite / Promo Code (Optional)</label>
                         <input 
                             id="reg-invite-code"
                             type="text" 
                             value={inviteCode} 
                             onChange={(e) => setInviteCode(e.target.value)} 
-                            placeholder="Enter your VIP invite code"
+                            placeholder="Have a promo or invite code? Enter it here"
                             disabled={isSubmitting}
-                            required 
                         />
                     </div>
 
                     <button type="submit" className={styles.loginBtn} disabled={isSubmitting}>
-                        {isSubmitting ? 'Unlocking Beta Access...' : 'Join the Beta'}
+                        {isSubmitting ? 'Creating Account...' : 'Create Account'}
                     </button>
                 </form>
                 <p className={styles.toggleText} style={{ marginTop: '15px', marginBottom: 0 }}>
-                    Already have the golden ticket? <span onClick={() => navigate('/login')}>Log in here</span>.
+                    Already have an account? <span onClick={() => navigate('/login')}>Log in here</span>.
                 </p>
             </div>
         </div>

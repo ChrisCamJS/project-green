@@ -195,6 +195,13 @@ export default function RecipeConnections() {
                 navigateToLogin(navigate);
                 return;
               }
+              const canStory = Boolean(user?.is_admin || user?.account_tier === 'premium' || user?.tier_privileges?.basic_can_create_stories);
+              if (!canStory) {
+                if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+                  navigate('/buy-tokens');
+                }
+                return;
+              }
               setIsStoryModalOpen(true);
             }}
           >
@@ -567,6 +574,13 @@ export default function RecipeConnections() {
             onClick={() => {
               if (!user) {
                 navigateToLogin(navigate);
+                return;
+              }
+              const canStory = Boolean(user?.is_admin || user?.account_tier === 'premium' || user?.tier_privileges?.basic_can_create_stories);
+              if (!canStory) {
+                if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+                  navigate('/buy-tokens');
+                }
                 return;
               }
               setIsStoryModalOpen(true);

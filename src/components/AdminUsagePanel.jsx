@@ -48,11 +48,30 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
   const grantBoxRef = useRef(null);
 
   // Default new-account signup tokens setting
-  const [defaultSignupTokens, setDefaultSignupTokens] = useState('10');
+  const [defaultSignupTokens, setDefaultSignupTokens] = useState('3');
   const [savingSignupTokens, setSavingSignupTokens] = useState(false);
   const [dailyFreeChatLimit, setDailyFreeChatLimit] = useState('20');
   const [dailyFreeDraftLimit, setDailyFreeDraftLimit] = useState('10');
   const [savingAiLimits, setSavingAiLimits] = useState(false);
+  const [tierPrivileges, setTierPrivileges] = useState({
+    premium_monthly_tokens: 20,
+    premium_unlimited_chat: true,
+    premium_daily_chat_limit: 20,
+    premium_daily_draft_limit: 30,
+    premium_free_meal_planner: true,
+    premium_upgraded_audio: true,
+    basic_can_create_stories: false,
+    basic_can_create_variants: false,
+  });
+  const [savingTierPrivileges, setSavingTierPrivileges] = useState(false);
+  const [giftIdentifier, setGiftIdentifier] = useState('');
+  const [giftMonths, setGiftMonths] = useState('1');
+  const [giftIncludeTokens, setGiftIncludeTokens] = useState(true);
+  const [giftBusy, setGiftBusy] = useState(false);
+  const [securityAlerts, setSecurityAlerts] = useState([]);
+  const [securityAlertBusyId, setSecurityAlertBusyId] = useState(null);
+  const [userPage, setUserPage] = useState(1);
+  const USERS_PER_PAGE = 10;
 
   const loadUsage = useCallback(async () => {
     setLoading(true);
@@ -99,10 +118,30 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
         }
       })
       .catch(() => {});
+    api
+      .getAdminTierPrivilegesSetting()
+      .then((res) => {
+        if (active && res?.success && res.privileges) {
+          setTierPrivileges((prev) => ({ ...prev, ...res.privileges }));
+        }
+      })
+      .catch(() => {});
+    api
+      .getAdminSecurityAlerts()
+      .then((res) => {
+        if (active && res?.success && Array.isArray(res.alerts)) {
+          setSecurityAlerts(res.alerts);
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    setUserPage(1);
+  }, [searchQuery, period, sortBy]);
 
   const filteredSortedUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -256,6 +295,72 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
       addToast?.(err?.message || 'Failed to save daily AI limits.', 'error');
     } finally {
       setSavingAiLimits(false);
+    }
+  };
+
+  const handleSaveTierPrivileges = async (e) => {
+    e.preventDefault();
+    setSavingTierPrivileges(true);
+    try {
+      const res = await api.saveAdminTierPrivilegesSetting({
+        ...tierPrivileges,
+        premium_monthly_tokens: Number(tierPrivileges.premium_monthly_tokens) || 0,
+        premium_daily_chat_limit: Number(tierPrivileges.premium_daily_chat_limit) || 0,
+        premium_daily_draft_limit: Number(tierPrivileges.premium_daily_draft_limit) || 0,
+      });
+      if (res?.success && res.privileges) {
+        setTierPrivileges((prev) => ({ ...prev, ...res.privileges }));
+        addToast?.(res.message || 'Tier privileges updated!', 'success');
+      }
+    } catch (err) {
+      addToast?.(err?.message || 'Failed to save tier privileges.', 'error');
+    } finally {
+      setSavingTierPrivileges(false);
+    }
+  };
+
+  const handleGiftPremium = async (e) => {
+    e.preventDefault();
+    const ident = giftIdentifier.trim();
+    if (!ident) {
+      addToast?.('Please enter a username or email.', 'error');
+      return;
+    }
+    setGiftBusy(true);
+    try {
+      const res = await api.giftAdminUserPremium({
+        identifier: ident,
+        months: Number(giftMonths) || 1,
+        includeTokens: giftIncludeTokens,
+      });
+      if (res?.success) {
+        addToast?.(res.message || 'Premium membership gifted!', 'success');
+        setGiftIdentifier('');
+        loadUsage();
+      }
+    } catch (err) {
+      addToast?.(err?.message || 'Failed to gift Premium membership.', 'error');
+    } finally {
+      setGiftBusy(false);
+    }
+  };
+
+  const handleSecurityAction = async (alertId, action) => {
+    setSecurityAlertBusyId(alertId);
+    try {
+      const res = await api.handleAdminSecurityAlertAction(alertId, action);
+      if (res?.success) {
+        addToast?.(res.message || 'Security alert updated.', 'success');
+        const refresh = await api.getAdminSecurityAlerts();
+        if (refresh?.success && Array.isArray(refresh.alerts)) {
+          setSecurityAlerts(refresh.alerts);
+        }
+        loadUsage();
+      }
+    } catch (err) {
+      addToast?.(err?.message || 'Failed to process security alert.', 'error');
+    } finally {
+      setSecurityAlertBusyId(null);
     }
   };
 
@@ -429,6 +534,127 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
         </form>
       </div>
 
+      <div className="usage-grant-card">
+        <div className="usage-grant-header">
+          <h4>👑 Premium &amp; Basic Tier Privileges</h4>
+          <span>Control what Premium ($6.99/mo) includes and what Basic accounts can access</span>
+        </div>
+        <form className="usage-grant-form" onSubmit={handleSaveTierPrivileges} style={{ flexWrap: 'wrap', gap: '0.85rem' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Premium Monthly Tokens:</span>
+            <input
+              type="number"
+              min="0"
+              max="10000"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_monthly_tokens}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_monthly_tokens: e.target.value }))}
+            />
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Premium Drafts/Day:</span>
+            <input
+              type="number"
+              min="0"
+              max="10000"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_daily_draft_limit}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_draft_limit: e.target.value }))}
+            />
+          </label>
+          {!tierPrivileges.premium_unlimited_chat && (
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+              <span>Premium Chats/Day:</span>
+              <input
+                type="number"
+                min="0"
+                max="10000"
+                className="usage-grant-amount"
+                value={tierPrivileges.premium_daily_chat_limit}
+                onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_chat_limit: e.target.value }))}
+              />
+            </label>
+          )}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(tierPrivileges.premium_unlimited_chat)}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_unlimited_chat: e.target.checked }))}
+            />
+            <span>Premium Unlimited Text Chat</span>
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(tierPrivileges.premium_free_meal_planner)}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_free_meal_planner: e.target.checked }))}
+            />
+            <span>Premium Free Meal Planner AI</span>
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(tierPrivileges.premium_upgraded_audio)}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_upgraded_audio: e.target.checked }))}
+            />
+            <span>Premium Upgraded Emma Voice</span>
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(tierPrivileges.basic_can_create_stories)}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, basic_can_create_stories: e.target.checked }))}
+            />
+            <span>Basic Can Write Stories</span>
+          </label>
+          <button type="submit" className="usage-grant-submit-btn" disabled={savingTierPrivileges}>
+            {savingTierPrivileges ? 'Saving...' : 'Save Tier Privileges'}
+          </button>
+        </form>
+      </div>
+
+      <div className="usage-grant-card">
+        <div className="usage-grant-header">
+          <h4>🎁 Gift Free Premium Membership</h4>
+          <span>Grant an account free Premium access for 1 or more months (automatically reverts to Basic when it expires)</span>
+        </div>
+        <form className="usage-grant-form" onSubmit={handleGiftPremium} style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+          <input
+            type="text"
+            list="admin-usage-user-list"
+            className="usage-grant-input"
+            placeholder="Username or email (e.g. Crafty11)"
+            value={giftIdentifier}
+            onChange={(e) => setGiftIdentifier(e.target.value)}
+            required
+          />
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Months:</span>
+            <input
+              type="number"
+              min="1"
+              max="12"
+              step="1"
+              className="usage-grant-amount"
+              value={giftMonths}
+              onChange={(e) => setGiftMonths(e.target.value)}
+              required
+            />
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={giftIncludeTokens}
+              onChange={(e) => setGiftIncludeTokens(e.target.checked)}
+            />
+            <span>Include {tierPrivileges.premium_monthly_tokens || 20} tokens/mo</span>
+          </label>
+          <button type="submit" className="usage-grant-submit-btn" disabled={giftBusy}>
+            {giftBusy ? 'Gifting...' : 'Gift Premium'}
+          </button>
+        </form>
+      </div>
+
       <div ref={grantBoxRef} className="usage-grant-card">
         <div className="usage-grant-header">
           <h4>🪙 Dispense / Refund Tokens</h4>
@@ -550,7 +776,9 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               </tr>
             </thead>
             <tbody>
-              {filteredSortedUsers.map((u) => {
+              {filteredSortedUsers
+                .slice((userPage - 1) * USERS_PER_PAGE, userPage * USERS_PER_PAGE)
+                .map((u) => {
                 const isHigh24h = u.requests_24h >= 50;
                 return (
                   <tr key={u.id} className={u.is_suspended ? 'usage-row-suspended' : (isHigh24h ? 'usage-row-flagged' : '')}>
@@ -648,8 +876,166 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               })}
             </tbody>
           </table>
+          {filteredSortedUsers.length > USERS_PER_PAGE && (() => {
+            const totalPages = Math.max(1, Math.ceil(filteredSortedUsers.length / USERS_PER_PAGE));
+            const safePage = Math.min(userPage, totalPages);
+            const startIdx = (safePage - 1) * USERS_PER_PAGE + 1;
+            const endIdx = Math.min(filteredSortedUsers.length, safePage * USERS_PER_PAGE);
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                  padding: '0.75rem 0.25rem 0.25rem',
+                  fontSize: '0.85rem',
+                }}
+              >
+                <span style={{ opacity: 0.8 }}>
+                  Showing {startIdx}–{endIdx} of {filteredSortedUsers.length} accounts
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="usage-preset-btn"
+                    disabled={safePage <= 1}
+                    onClick={() => setUserPage(Math.max(1, safePage - 1))}
+                  >
+                    &larr; Prev
+                  </button>
+                  <span style={{ fontWeight: 700 }}>
+                    Page {safePage} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="usage-preset-btn"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setUserPage(Math.min(totalPages, safePage + 1))}
+                  >
+                    Next &rarr;
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
+
+      <div className="usage-grant-card" style={{ marginTop: '1.5rem' }}>
+        <div className="usage-grant-header">
+          <h4>
+            🛡️ Security Alerts &amp; Account Holds
+            {securityAlerts.filter((a) => a.status === 'open').length > 0 && (
+              <span className="usage-badge suspended" style={{ marginLeft: '0.5rem' }}>
+                {securityAlerts.filter((a) => a.status === 'open').length} Open
+              </span>
+            )}
+          </h4>
+          <span>
+            High-confidence SQLi/XSS payloads logged here. Accounts are auto-held on critical payloads or 3+ hits in 24h.
+          </span>
+        </div>
+
+        {securityAlerts.length === 0 ? (
+          <p style={{ margin: '0.5rem 0 0', fontSize: '0.9rem', opacity: 0.75 }}>
+            No suspicious input alerts recorded.
+          </p>
+        ) : (
+          <div className="usage-table-wrap" style={{ marginTop: '0.75rem' }}>
+            <table className="usage-table">
+              <thead>
+                <tr>
+                  <th>User / IP</th>
+                  <th>Rule &amp; Severity</th>
+                  <th>Endpoint &amp; Payload Snippet</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {securityAlerts.map((a) => (
+                  <tr key={a.id} className={Number(a.is_suspended) === 1 ? 'usage-row-suspended' : ''}>
+                    <td>
+                      <strong>{a.username ? `@${a.username}` : 'Guest / Unauth'}</strong>
+                      {a.user_email && <div className="usage-user-email">{a.user_email}</div>}
+                      <div className="usage-sub-meta">IP: {a.ip_address || 'Unknown'}</div>
+                      <div className="usage-sub-meta">{formatRelativeDate(a.created_at)}</div>
+                    </td>
+                    <td>
+                      <strong>{a.matched_rule}</strong>
+                      <div className="usage-sub-meta">
+                        Severity: <span style={{ textTransform: 'uppercase', fontWeight: 700 }}>{a.severity}</span>
+                        {Number(a.auto_held) === 1 && ' · Auto-Held'}
+                      </div>
+                    </td>
+                    <td style={{ maxWidth: '320px' }}>
+                      <div className="usage-sub-meta">
+                        <code>{a.method} {a.endpoint}</code>
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '0.8rem',
+                          wordBreak: 'break-word',
+                          marginTop: '0.25rem',
+                          opacity: 0.9,
+                        }}
+                      >
+                        <code>{a.payload_snippet}</code>
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`usage-badge ${a.status === 'open' ? 'flag' : ''}`}>
+                        {a.status}
+                      </span>
+                      {Number(a.is_suspended) === 1 && (
+                        <div className="usage-badge suspended" style={{ marginTop: '0.25rem' }}>
+                          On Hold
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                        {a.user_id && Number(a.is_suspended) === 1 && (
+                          <button
+                            type="button"
+                            className="usage-preset-btn"
+                            disabled={securityAlertBusyId === a.id}
+                            onClick={() => handleSecurityAction(a.id, 'reactivate')}
+                          >
+                            Reactivate
+                          </button>
+                        )}
+                        {a.user_id && Number(a.is_suspended) === 0 && (
+                          <button
+                            type="button"
+                            className="usage-delete-user-btn"
+                            disabled={securityAlertBusyId === a.id}
+                            onClick={() => handleSecurityAction(a.id, 'hold')}
+                          >
+                            Put on Hold
+                          </button>
+                        )}
+                        {a.status === 'open' && (
+                          <button
+                            type="button"
+                            className="usage-preset-btn"
+                            disabled={securityAlertBusyId === a.id}
+                            onClick={() => handleSecurityAction(a.id, 'dismiss')}
+                          >
+                            Dismiss
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
