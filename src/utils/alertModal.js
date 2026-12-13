@@ -40,14 +40,31 @@ export function showAlert(message, options = {}) {
             : 'Notice'),
       variant,
       okLabel: normalized.okLabel || 'OK',
+      cancelLabel: normalized.cancelLabel || null,
+      isConfirm: Boolean(normalized.isConfirm),
       resolve,
     };
 
     if (listeners.size === 0) {
-      resolve();
+      resolve(normalized.isConfirm ? false : undefined);
       return;
     }
 
     listeners.forEach((fn) => fn(payload));
+  });
+}
+
+/**
+ * Displays a styled, theme-aware confirmation modal instead of browser window.confirm().
+ * Resolves true if user clicks the primary button, false otherwise.
+ */
+export function showConfirm(message, options = {}) {
+  const normalized =
+    typeof options === 'string' ? { title: options } : options || {};
+  return showAlert(message, {
+    ...normalized,
+    isConfirm: true,
+    okLabel: normalized.okLabel || 'Confirm',
+    cancelLabel: normalized.cancelLabel || 'Cancel',
   });
 }

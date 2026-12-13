@@ -37,12 +37,13 @@ const LiveChat = ({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [sessionTokensSpent, setSessionTokensSpent] = useState(0);
   const [autoPublishedCatalogText, setAutoPublishedCatalogText] = useState('');
-  const { user, spendToken, promptPurchaseTokens } = useAuth();
+  const { user, spendToken, confirmTokenUsage, promptPurchaseTokens } = useAuth();
   const isFreeMealPlannerLive = Boolean(
     mealPlanContext &&
       (user?.is_admin ||
         (user?.account_tier === 'premium' && user?.tier_privileges?.premium_free_meal_planner !== false))
   );
+  const liveOveragePaidRef = useRef(false);
   const { startRecording, stopRecording, audioError } = useAudioStream();
 
   const wsRef = useRef(null);
@@ -131,7 +132,49 @@ const LiveChat = ({
     }, 1000);
 
     const billingInterval = isFreeMealPlannerLive
-      ? null
+      ? setInterval(async () => {
+          if (user?.is_admin) return;
+          if (!liveOveragePaidRef.current) {
+            try {
+              const minRes = await api.aiLogLiveMinute();
+              if (minRes?.success && Number(minRes.remainingMinutes ?? 1) <= 0) {
+                stopRecordingRef.current();
+                if (
+                  wsRef.current &&
+                  (wsRef.current.readyState === WebSocket.OPEN ||
+                    wsRef.current.readyState === WebSocket.CONNECTING)
+                ) {
+                  wsRef.current.close();
+                }
+                playerRef.current?.stop();
+                setIsLive(false);
+                setStatus('Daily free Live Audio allowance reached (15 min/day). Restart to continue with tokens.');
+              }
+            } catch {
+              // Non-fatal heartbeat failure
+            }
+          } else {
+            const res = await spendTokenRef.current(LIVE_AUDIO_TOKENS_PER_MIN, {
+              actionLabel: 'Live Audio Minute with Emma',
+              skipConfirm: true,
+            });
+            if (res?.success) {
+              setSessionTokensSpent((prev) => Number((prev + LIVE_AUDIO_TOKENS_PER_MIN).toFixed(2)));
+            } else {
+              stopRecordingRef.current();
+              if (
+                wsRef.current &&
+                (wsRef.current.readyState === WebSocket.OPEN ||
+                  wsRef.current.readyState === WebSocket.CONNECTING)
+              ) {
+                wsRef.current.close();
+              }
+              playerRef.current?.stop();
+              setIsLive(false);
+              setStatus('Session paused — out of tokens! Top up to keep chatting.');
+            }
+          }
+        }, 60000)
       : setInterval(async () => {
           const res = await spendTokenRef.current(LIVE_AUDIO_TOKENS_PER_MIN, {
             actionLabel: 'Live Audio Minute with Emma',
@@ -160,10 +203,11 @@ const LiveChat = ({
       clearInterval(timerInterval);
       if (billingInterval) clearInterval(billingInterval);
     };
-  }, [isLive, isFreeMealPlannerLive]);
+  }, [isLive, isFreeMealPlannerLive, user?.is_admin]);
 
   // 2. ONE BEAUTIFUL, UNIFIED FUNCTION
   const startLiveSession = async () => {
+    liveOveragePaidRef.current = false;
     if (!isFreeMealPlannerLive) {
       // THE BOUNCER: check for at least 1 minute (0.10 tokens)
       if (Number(user?.generation_tokens ?? 0) < LIVE_AUDIO_TOKENS_PER_MIN) {
@@ -209,7 +253,46 @@ const LiveChat = ({
         });
       }
 
-      const tokenRes = await api.aiGetLiveToken();
+      let tokenRes;
+      try {
+        tokenRes = await api.aiGetLiveToken(
+          isFreeMealPlannerLive
+            ? { purpose: 'meal_planner_live', confirm_token_fallback: liveOveragePaidRef.current }
+            : {}
+        );
+      } catch (tokErr) {
+        if (tokErr?.status === 429 && tokErr?.data?.code === 'DAILY_LIMIT_REACHED') {
+          const confirmed = await confirmTokenUsage(
+            LIVE_AUDIO_TOKENS_PER_MIN,
+            tokErr.data.message || 'Daily 15-min free Meal Planner Live Audio limit reached (0.10 Tokens/min)'
+          );
+          if (!confirmed) {
+            setStatus('Disconnected');
+            return;
+          }
+          const overageTokenRes = await spendToken(LIVE_AUDIO_TOKENS_PER_MIN, {
+            actionLabel: 'Meal Planner Live Audio (0.10 Tokens/min)',
+            skipConfirm: true,
+          });
+          if (!overageTokenRes?.success) {
+            setStatus('Disconnected');
+            return;
+          }
+          liveOveragePaidRef.current = true;
+          setSessionTokensSpent(LIVE_AUDIO_TOKENS_PER_MIN);
+          tokenRes = await api.aiGetLiveToken({
+            purpose: 'meal_planner_live',
+            confirm_token_fallback: true,
+          });
+        } else {
+          throw tokErr;
+        }
+      }
+
+      if (isFreeMealPlannerLive && !liveOveragePaidRef.current && !user?.is_admin) {
+        api.aiLogLiveMinute().catch(() => {});
+      }
+
       if (!tokenRes?.token) {
         throw new Error(tokenRes?.message || 'Could not obtain a live audio session token.');
       }

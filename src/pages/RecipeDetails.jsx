@@ -8,7 +8,7 @@ import {
 } from '../services/geminiApi';
 import { getMicroCalculationInstructions, parseMicrosFromDeepDive, stripDuplicateMicroLines, cleanRecipeYields } from '../utils/promptBuilder';
 import { useEmmaVoice } from '../hooks/useEmmaVoice';
-import { showAlert } from '../utils/alertModal';
+import { showAlert, showConfirm } from '../utils/alertModal';
 import { useAuth } from '../context/AuthContext';
 import SEOHead from '../components/SEOHead';
 import { SITE_URL, DEFAULT_OG_IMAGE, cleanSeoText, toIsoDuration } from '../utils/seoUtils';
@@ -1744,13 +1744,17 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
             <button
               type="button"
               className="recipe-details-story-btn recipe-desktop-only-action no-print"
-              onClick={() => {
+              onClick={async () => {
                 if (!user) {
                   navigateToLogin(navigate);
                   return;
                 }
                 if (!canCreateStories) {
-                  if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+                  const goPremium = await showConfirm(
+                    'Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?',
+                    { title: 'Premium Feature', variant: 'premium', okLabel: 'View Premium', cancelLabel: 'Not Now' }
+                  );
+                  if (goPremium) {
                     navigate('/buy-tokens');
                   }
                   return;
@@ -1897,14 +1901,18 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                     type="button"
                     role="menuitem"
                     className="recipe-more-option"
-                    onClick={() => {
+                    onClick={async () => {
                       setShowMoreActionsMenu(false);
                       if (!user) {
                         navigateToLogin(navigate);
                         return;
                       }
                       if (!canCreateStories) {
-                        if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+                        const goPremium = await showConfirm(
+                          'Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?',
+                          { title: 'Premium Feature', variant: 'premium', okLabel: 'View Premium', cancelLabel: 'Not Now' }
+                        );
+                        if (goPremium) {
                           navigate('/buy-tokens');
                         }
                         return;
@@ -2494,13 +2502,17 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
         recipeId={recipe.id}
         recipeTitle={recipe.title}
         refreshTrigger={storyRefreshKey}
-        onWriteStory={() => {
+        onWriteStory={async () => {
           if (!user) {
             navigateToLogin(navigate);
             return;
           }
           if (!canCreateStories) {
-            if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+            const goPremium = await showConfirm(
+              'Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?',
+              { title: 'Premium Feature', variant: 'premium', okLabel: 'View Premium', cancelLabel: 'Not Now' }
+            );
+            if (goPremium) {
               navigate('/buy-tokens');
             }
             return;

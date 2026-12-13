@@ -19,6 +19,7 @@ import {
   disablePushNotifications,
 } from '../utils/devicePermissions';
 import { getStoredTheme, applyTheme } from '../utils/themeUtils';
+import { showAlert } from '../utils/alertModal';
 import './Profile.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -112,6 +113,7 @@ export default function Profile() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileFeedback, setProfileFeedback] = useState({ type: '', text: '' });
   const [profileLinkCopied, setProfileLinkCopied] = useState(false);
+  const [membershipPortalBusy, setMembershipPortalBusy] = useState(false);
   const followersSectionRef = useRef(null);
   const storiesSectionRef = useRef(null);
   const [storiesPage, setStoriesPage] = useState(1);
@@ -716,6 +718,46 @@ export default function Profile() {
             >
               {profileLinkCopied ? '✓ Profile Link Copied!' : '🔗 Share Profile'}
             </button>
+
+            {profile.is_own_profile && !currentUser?.is_admin && (
+              profile.account_tier === 'premium' ? (
+                <button
+                  type="button"
+                  disabled={membershipPortalBusy}
+                  onClick={async () => {
+                    setMembershipPortalBusy(true);
+                    try {
+                      const res = await api.createPortalSession();
+                      if (res?.success && res.portalUrl) {
+                        window.location.assign(res.portalUrl);
+                        return;
+                      }
+                      navigate('/buy-tokens');
+                    } catch (err) {
+                      const msg = String(err?.message || '');
+                      if (/no active stripe/i.test(msg)) {
+                        navigate('/buy-tokens');
+                      } else {
+                        showAlert(msg || 'Could not open membership billing portal.');
+                      }
+                    } finally {
+                      setMembershipPortalBusy(false);
+                    }
+                  }}
+                  className="profile-share-btn"
+                >
+                  {membershipPortalBusy ? 'Opening Billing...' : 'Manage / Cancel Membership'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate('/buy-tokens')}
+                  className="profile-share-btn"
+                >
+                  Upgrade to Premium
+                </button>
+              )
+            )}
 
             {!profile.is_own_profile && (
               <button

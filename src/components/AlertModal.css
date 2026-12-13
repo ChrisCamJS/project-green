@@ -24,7 +24,8 @@
   gap: 0.9rem;
 }
 
-.vault-alert-card.success {
+.vault-alert-card.success,
+.vault-alert-card.premium {
   border-color: #2f855a;
 }
 
@@ -83,7 +84,24 @@
 .vault-alert-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 0.65rem;
   padding-top: 0.25rem;
+}
+
+.vault-alert-cancel-btn {
+  padding: 0.58rem 1.15rem;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.vault-alert-cancel-btn:hover {
+  background: #e2e8f0;
 }
 
 .vault-alert-ok-btn {
@@ -118,8 +136,19 @@ html[data-theme='dark'] .vault-alert-card {
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
 }
 
-html[data-theme='dark'] .vault-alert-card.success {
+html[data-theme='dark'] .vault-alert-card.success,
+html[data-theme='dark'] .vault-alert-card.premium {
   border-color: #16a34a;
+}
+
+html[data-theme='dark'] .vault-alert-cancel-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .vault-alert-cancel-btn:hover {
+  background: #334155;
 }
 
 html[data-theme='dark'] .vault-alert-card.error {

@@ -8,7 +8,7 @@ import StoryEditorModal from '../components/StoryEditorModal';
 import CreateVariantModal from '../components/CreateVariantModal';
 import RecipeFilterToolbar from '../components/RecipeFilterToolbar';
 import { filterRecipesList } from '../utils/recipeFilterUtils';
-import { showAlert } from '../utils/alertModal';
+import { showAlert, showConfirm } from '../utils/alertModal';
 import { resolveRecipeImageUrl } from '../utils/mealPlanUtils';
 import './Favorites.css';
 
@@ -149,7 +149,7 @@ export default function Favorites() {
     }
   };
 
-  const handleSelectRecipeFromPicker = (recipeItem) => {
+  const handleSelectRecipeFromPicker = async (recipeItem) => {
     if (!recipeItem?.id) return;
     setShowRecipePicker(false);
 
@@ -166,7 +166,11 @@ export default function Favorites() {
 
     const canStory = Boolean(user?.is_admin || user?.account_tier === 'premium' || user?.tier_privileges?.basic_can_create_stories);
     if (!canStory) {
-      if (window.confirm('Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?')) {
+      const goPremium = await showConfirm(
+        'Writing cooking stories is a Premium Membership feature ($6.99/mo). Would you like to view Premium Membership?',
+        { title: 'Premium Feature', variant: 'premium', okLabel: 'View Premium', cancelLabel: 'Not Now' }
+      );
+      if (goPremium) {
         navigate('/buy-tokens');
       }
       return;

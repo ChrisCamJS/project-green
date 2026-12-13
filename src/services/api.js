@@ -560,9 +560,17 @@ export const api = {
         });
     },
 
-    aiGetLiveToken: () => {
+    aiGetLiveToken: (payload = {}) => {
         return fetchWrapper('/ai/live-token', {
             method: 'POST',
+            body: JSON.stringify(payload || {}),
+        });
+    },
+
+    aiLogLiveMinute: () => {
+        return fetchWrapper('/ai/live-minute', {
+            method: 'POST',
+            body: JSON.stringify({}),
         });
     },
 

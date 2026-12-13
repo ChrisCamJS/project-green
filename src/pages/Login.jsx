@@ -182,7 +182,7 @@ const Login = () => {
                         Unlock Vault
                     </button>
                     <p className={styles.toggleText} style={{ marginTop: '14px', marginBottom: '6px' }}>
-                        Got a beta invite code? <span onClick={() => navigate('/register', { state: location.state })}>Register here</span>.
+                        New to The Veggie Vault? <span onClick={() => navigate('/register', { state: location.state })}>Create an account</span>.
                     </p>
                     <p className={styles.toggleText} style={{ marginTop: '4px', marginBottom: 0 }}>
                         Forgot your password? <span onClick={() => navigate('/forgot-password', { state: location.state })}>Reset it here</span>.

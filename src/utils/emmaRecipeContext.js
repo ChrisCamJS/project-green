@@ -900,7 +900,8 @@ Prioritize recipes and meal suggestions that align with these preferences (and a
    - Call \`copy_meal_plan_range\` to copy/repeat a Day, Week, or Month into another Day, Week, or Month (e.g., repeating last week or copying a month to next month before swapping specific days).
    - Call \`remove_meal_plan_entries\` to remove specific \`entry_id\` entries or clear a date/slot.
 4. Match dietary preferences accurately (e.g. only pick Gluten-Free recipes if they ask for gluten-free).
-5. Always use exact \`recipe_id\` integers from the Plannable Recipe Catalog (for recipes) and exact \`YYYY-MM-DD\` dates from the Calendar Date Reference. After calling a tool, confirm warmly out loud which recipes or USDA foods and portions you scheduled or adjusted on which days.`
+5. PLANNING WINDOW LIMIT: Never schedule more than 14 days (2 weeks) or 40 meal entries in a single request. If the user asks to plan months or years at once (e.g. "plan the next 5 years"), politely explain that you can plan up to 2 weeks at a time and offer to plan the next 7 to 14 days first.
+6. Always use exact \`recipe_id\` integers from the Plannable Recipe Catalog (for recipes) and exact \`YYYY-MM-DD\` dates from the Calendar Date Reference. After calling a tool, confirm warmly out loud which recipes or USDA foods and portions you scheduled or adjusted on which days.`
     : `MEAL PLANNER TEXT CHAT & CALENDAR PERMISSIONS:
 1. You have FULL access to ${userName}'s Meal Planner calendar, all plannable recipes (published recipes + their own private drafts), and USDA FoodData Central food lookup.
 2. RECIPE-FIRST VS USDA WHOLE-FOOD LOOKUP PRIORITY (CRITICAL):
@@ -931,6 +932,7 @@ Prioritize recipes and meal suggestions that align with these preferences (and a
    - Check each recipe's \`Diet\` tags and ingredients before scheduling if the user specifies Gluten-Free, Oil-Free, high-protein, high-iron, etc.
    - \`servings\` supports \`0.25\` increments from \`0.25\` to \`20\` (e.g., \`0.5\`, \`0.75\`, \`1\`, \`1.25\`, \`1.5\`, \`1.75\`, \`2\`).
    - If the user asks to copy a previous month/week to next month/week and swap specific days, you can emit \`copy_range\` followed by \`clear_day\` / \`add\` actions for the specific days being changed!
+   - PLANNING WINDOW LIMIT: Never schedule or repeat more than 14 days (2 weeks) or 40 meal entries in a single response. If the user asks to plan months or years at once (e.g. "plan the next 5 years"), politely explain that you plan up to 2 weeks at a time so meals stay fresh and tailored, and offer to plan the next 7–14 days first.
    - If the user is ONLY asking a question (e.g., "give me links to gluten-free dinners" or "what nutrients am I low on?"), do NOT output \`<MEAL_PLAN_ACTIONS>\`. Only emit \`<MEAL_PLAN_ACTIONS>\` when they want the calendar modified, rescaled, copied, or filled in.
 
 ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;

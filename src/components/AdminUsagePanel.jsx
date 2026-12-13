@@ -59,6 +59,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
     premium_daily_chat_limit: 20,
     premium_daily_draft_limit: 30,
     premium_free_meal_planner: true,
+    premium_daily_live_meal_minutes: 15,
     premium_upgraded_audio: true,
     basic_can_create_stories: false,
     basic_can_create_variants: false,
@@ -307,6 +308,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
         premium_monthly_tokens: Number(tierPrivileges.premium_monthly_tokens) || 0,
         premium_daily_chat_limit: Number(tierPrivileges.premium_daily_chat_limit) || 0,
         premium_daily_draft_limit: Number(tierPrivileges.premium_daily_draft_limit) || 0,
+        premium_daily_live_meal_minutes: Number(tierPrivileges.premium_daily_live_meal_minutes) || 0,
       });
       if (res?.success && res.privileges) {
         setTierPrivileges((prev) => ({ ...prev, ...res.privileges }));
@@ -575,6 +577,17 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               />
             </label>
           )}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Meal Live Mins/Day:</span>
+            <input
+              type="number"
+              min="0"
+              max="1440"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_daily_live_meal_minutes ?? 15}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_live_meal_minutes: e.target.value }))}
+            />
+          </label>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
             <input
               type="checkbox"
@@ -582,6 +595,17 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_unlimited_chat: e.target.checked }))}
             />
             <span>Premium Unlimited Text Chat</span>
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Meal Live Mins/Day:</span>
+            <input
+              type="number"
+              min="0"
+              max="1440"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_daily_live_meal_minutes ?? 15}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_live_meal_minutes: e.target.value }))}
+            />
           </label>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
             <input
@@ -591,6 +615,17 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
             />
             <span>Premium Free Meal Planner AI</span>
           </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Meal Live Mins/Day:</span>
+            <input
+              type="number"
+              min="0"
+              max="1440"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_daily_live_meal_minutes ?? 15}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_live_meal_minutes: e.target.value }))}
+            />
+          </label>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
             <input
               type="checkbox"
@@ -598,6 +633,17 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_upgraded_audio: e.target.checked }))}
             />
             <span>Premium Upgraded Emma Voice</span>
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Meal Live Mins/Day:</span>
+            <input
+              type="number"
+              min="0"
+              max="1440"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_daily_live_meal_minutes ?? 15}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_live_meal_minutes: e.target.value }))}
+            />
           </label>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
             <input
@@ -639,6 +685,17 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               value={giftMonths}
               onChange={(e) => setGiftMonths(e.target.value)}
               required
+            />
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Meal Live Mins/Day:</span>
+            <input
+              type="number"
+              min="0"
+              max="1440"
+              className="usage-grant-amount"
+              value={tierPrivileges.premium_daily_live_meal_minutes ?? 15}
+              onChange={(e) => setTierPrivileges((p) => ({ ...p, premium_daily_live_meal_minutes: e.target.value }))}
             />
           </label>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>

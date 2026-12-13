@@ -14,9 +14,15 @@ export default function AlertModal() {
 
   const current = queue[0] || null;
 
+  const handleConfirm = () => {
+    if (!current) return;
+    current.resolve?.(current.isConfirm ? true : undefined);
+    setQueue((prev) => prev.slice(1));
+  };
+
   const handleClose = () => {
     if (!current) return;
-    current.resolve?.();
+    current.resolve?.(current.isConfirm ? false : undefined);
     setQueue((prev) => prev.slice(1));
   };
 
@@ -37,11 +43,13 @@ export default function AlertModal() {
   if (!current) return null;
 
   const icon =
-    current.variant === 'success'
-      ? '✅'
-      : current.variant === 'error'
-        ? '⚠️'
-        : 'ℹ️';
+    current.variant === 'premium'
+      ? '👑'
+      : current.variant === 'success'
+        ? '✅'
+        : current.variant === 'error'
+          ? '⚠️'
+          : 'ℹ️';
 
   return (
     <div
@@ -70,11 +78,20 @@ export default function AlertModal() {
         </div>
         <p className="vault-alert-message">{current.message}</p>
         <div className="vault-alert-actions">
+          {current.isConfirm && (
+            <button
+              type="button"
+              className="vault-alert-cancel-btn"
+              onClick={handleClose}
+            >
+              {current.cancelLabel || 'Cancel'}
+            </button>
+          )}
           <button
             ref={okBtnRef}
             type="button"
             className="vault-alert-ok-btn"
-            onClick={handleClose}
+            onClick={handleConfirm}
           >
             {current.okLabel}
           </button>

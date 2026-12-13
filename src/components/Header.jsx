@@ -285,20 +285,6 @@ const Header = () => {
                     )}
                     {user ? (
                         <>
-                            {isPremium && (
-                                <Link
-                                    to="/buy-tokens"
-                                    onClick={closeAllMenus}
-                                    className="token-badge"
-                                    title="Emma Generation Tokens — Click to Buy More Tokens"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="token-icon">
-                                        <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM12 15.5C13.933 15.5 15.5 13.933 15.5 12C15.5 10.067 13.933 8.5 12 8.5C10.067 8.5 8.5 10.067 8.5 12C8.5 13.933 10.067 15.5 12 15.5Z"></path>
-                                    </svg>
-                                    <span>{tokenBalance}</span>
-                                </Link>
-                            )}
-
                             <div className="desktop-notif-wrap">
                                 <NotificationBell onNavigate={closeAllMenus} />
                             </div>
@@ -332,8 +318,14 @@ const Header = () => {
                                 {isAccountMenuOpen && (
                                     <div className="account-dropdown" role="menu">
                                         <div className="account-dropdown-header">
-                                            <span className="account-dropdown-signed">Signed in as</span>
+                                            <span className="account-dropdown-signed">
+                                                Signed in as ({isAdmin ? 'Admin' : isPremium ? 'Premium' : 'Basic'})
+                                            </span>
                                             <strong className="account-dropdown-user">@{displayName}</strong>
+                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.82rem', opacity: 0.88, marginTop: '0.2rem' }}>
+                                                <TokenIcon style={{ width: '14px', height: '14px', color: '#f59e0b' }} />
+                                                <span>{tokenBalance} tokens</span>
+                                            </span>
                                         </div>
 
                                         <Link
@@ -453,20 +445,6 @@ const Header = () => {
                         <div className="mobile-notif">
                             <NotificationBell onNavigate={closeAllMenus} />
                         </div>
-                    )}
-
-                    {isPremium && (
-                        <Link
-                            to="/buy-tokens"
-                            onClick={closeAllMenus}
-                            className="token-badge mobile-token"
-                            title="Emma Generation Tokens — Click to Buy More Tokens"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="token-icon">
-                                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM12 15.5C13.933 15.5 15.5 13.933 15.5 12C15.5 10.067 13.933 8.5 12 8.5C10.067 8.5 8.5 10.067 8.5 12C8.5 13.933 10.067 15.5 12 15.5Z"></path>
-                            </svg>
-                            <span>{tokenBalance}</span>
-                        </Link>
                     )}
 
                     <button
@@ -590,8 +568,13 @@ const Header = () => {
                                     to="/buy-tokens"
                                     onClick={closeAllMenus}
                                     className={isActivePath('/buy-tokens') ? 'active' : ''}
+                                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                                 >
                                     <span>{isPremium || isAdmin ? '👑 Membership & Tokens' : '👑 Go Premium'}</span>
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.82rem', opacity: 0.9 }}>
+                                        <TokenIcon style={{ width: '14px', height: '14px', color: '#f59e0b' }} />
+                                        <span>{tokenBalance}</span>
+                                    </span>
                                 </Link>
                             </li>
                             {isAdmin && (

@@ -1067,7 +1067,14 @@ export default function MealPlanner() {
       const errors = [];
       let appliedCount = 0;
 
-      for (const act of actions) {
+      // Guardrail: cap single-turn batch to 40 actions so multi-year/runaway plans cannot flood the calendar
+      const MAX_ACTIONS_PER_TURN = 40;
+      const boundedActions = actions.slice(0, MAX_ACTIONS_PER_TURN);
+      if (actions.length > MAX_ACTIONS_PER_TURN) {
+        errors.push(`Capped at ${MAX_ACTIONS_PER_TURN} meal actions per turn (up to ~2 weeks at a time).`);
+      }
+
+      for (const act of boundedActions) {
         const actionType = String(act?.action || '').toLowerCase().trim();
 
         if (actionType === 'add_usda') {
@@ -1956,18 +1963,13 @@ export default function MealPlanner() {
       {/* Controls Bar */}
       <div className="mp-controls-bar">
         <div className="mp-controls-top-row">
+          <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(-1)}>
+            &larr; Prev
+          </button>
           <h2 className="mp-range-label">{visibleRange.label}</h2>
-          <div className="mp-date-nav">
-            <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(-1)}>
-              &larr; Prev
-            </button>
-            <button type="button" className="mp-today-btn" onClick={() => setAnchorDate(todayYmd)}>
-              Today
-            </button>
-            <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(1)}>
-              Next &rarr;
-            </button>
-          </div>
+          <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(1)}>
+            Next &rarr;
+          </button>
         </div>
 
         <div className="mp-controls-bottom-row">
@@ -1995,14 +1997,19 @@ export default function MealPlanner() {
             </button>
           </div>
 
-          <button
-            type="button"
-            className={`mp-drag-mode-btn ${dragMode === 'copy' ? 'copy-active' : ''}`}
-            onClick={() => setDragMode((prev) => (prev === 'move' ? 'copy' : 'move'))}
-            title="Toggle whether dragging a meal moves it or copies/duplicates it (hold Alt while dropping to always copy)"
-          >
-            {dragMode === 'copy' ? '📄 Drag: Duplicate' : '🔀 Drag: Move'}
-          </button>
+          <div className="mp-bottom-actions">
+            <button type="button" className="mp-today-btn" onClick={() => setAnchorDate(todayYmd)}>
+              Today
+            </button>
+            <button
+              type="button"
+              className={`mp-drag-mode-btn ${dragMode === 'copy' ? 'copy-active' : ''}`}
+              onClick={() => setDragMode((prev) => (prev === 'move' ? 'copy' : 'move'))}
+              title="Toggle whether dragging a meal moves it or copies/duplicates it (hold Alt while dropping to always copy)"
+            >
+              {dragMode === 'copy' ? '📄 Duplicate' : '🔀 Move'}
+            </button>
+          </div>
         </div>
       </div>
 
