@@ -6,7 +6,11 @@
  * structured <RECIPE_IDEAS> block allowing one-click launch in Flavor Forge.
  */
 export const RECIPE_IDEAS_PROMPT_PROTOCOL = `RECIPE IDEA FORGE PROTOCOL:
-Whenever you suggest or brainstorm one or more NEW, custom, or adapted recipe ideas / meal suggestions for the user to create (for example, when they ask "give me recipe ideas", "what can I make with X?", "suggest some breakfasts/dinners", or ask for new flavor variations), write your normal engaging Markdown response AND append ONE XML block at the very end of your message listing up to 5 recipe ideas:
+Whenever you suggest or brainstorm NEW, custom, or adapted recipe ideas / meal suggestions for the user to create — INCLUDING:
+- When they ask "give me recipe ideas", "what can I make with X?", or "suggest some breakfasts/dinners",
+- When they ask for ingredient advice or cooking tips for making a specific dish (e.g. "what ingredients should I use for enchiladas?") where offering 1–2 relevant recipe ideas at the bottom helps them get started, OR
+- When they paste a recipe or ask to create a dish while in Chat mode by mistake,
+write your normal engaging Markdown response AND append ONE XML block at the very end of your message listing 1–2 (or up to 5 if they asked for a list) recipe ideas:
 <RECIPE_IDEAS>
 [
   {

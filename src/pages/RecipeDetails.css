@@ -775,13 +775,14 @@ button.recipe-instruction-number:hover {
 }
 
 .workshop-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem;
   align-items: stretch;
 }
 
 .workshop-btn {
+  width: 100%;
   padding: 0.62rem 1.05rem;
   border-radius: 10px;
   border: none;
@@ -845,6 +846,7 @@ button.recipe-instruction-number:hover {
 }
 
 .workshop-btn.masterpiece-all-btn {
+  grid-column: 1 / -1;
   background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
   color: #ffffff;
 }

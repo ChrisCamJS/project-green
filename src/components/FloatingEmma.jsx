@@ -563,26 +563,56 @@ export default function FloatingEmma() {
         }}
       >
         <div className="floating-emma-input-row">
-          <textarea
-            ref={inputRef}
-            rows={1}
-            className="floating-emma-textarea"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-            placeholder="Ask Emma how to find recipes or use the site..."
-            disabled={isLoading}
-          />
-          <VoiceDictationButton
-            value={inputText}
-            onChange={setInputText}
-            disabled={isLoading}
-          />
+          <div className="floating-emma-input-wrap">
+            <textarea
+              ref={inputRef}
+              rows={1}
+              className="floating-emma-textarea"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              placeholder="Ask Emma how to find recipes or use the site..."
+              disabled={isLoading}
+            />
+            <div className="floating-emma-inline-tools">
+              <VoiceDictationButton
+                value={inputText}
+                onChange={setInputText}
+                disabled={isLoading}
+              />
+              <button
+                type="submit"
+                className="floating-emma-send-btn"
+                disabled={isLoading || !inputText.trim()}
+                aria-label={isLoading ? 'Sending...' : 'Send message'}
+                title={isLoading ? 'Sending...' : 'Send message'}
+              >
+                {isLoading ? (
+                  <span style={{ fontSize: '0.8rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                ) : (
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
           <button
             type="button"
             className={`floating-emma-live-toggle ${showLiveAudio ? 'active' : ''}`}
@@ -593,13 +623,6 @@ export default function FloatingEmma() {
             title="Toggle Live Audio in this chat (0.10 Tokens/min)"
           >
             {showLiveAudio ? '🛑 Stop' : '🎙️ Live'}
-          </button>
-          <button
-            type="submit"
-            className="floating-emma-send-btn"
-            disabled={isLoading || !inputText.trim()}
-          >
-            {isLoading ? '...' : 'Send'}
           </button>
         </div>
         <div className="floating-emma-footer-links">

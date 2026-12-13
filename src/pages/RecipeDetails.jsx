@@ -239,7 +239,7 @@ const RecipeDetails = () => {
         return { item, score };
       })
       .sort((a, b) => b.score - a.score)
-      .slice(0, 3)
+      .slice(0, 4)
       .map((entry) => entry.item);
   }, [recipe, publishedCatalog]);
 
@@ -1927,8 +1927,8 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   title="Auto-generate both an AI Dish Photo and full Masterpiece Nutritional Analysis (1 Token)"
                 >
                   {(isGeneratingAiImage && isUpgradingNutrition)
-                    ? '✨ Upgrading to Masterpiece...'
-                    : '✨ Upgrade to Masterpiece (1 Token)'}
+                    ? 'Upgrading to Masterpiece...'
+                    : 'Upgrade to Masterpiece (1 Token)'}
                 </button>
               )}
 
@@ -1939,12 +1939,12 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                 className="workshop-btn ai-image-btn"
               >
                 {isGeneratingAiImage
-                  ? '🎨 Painting AI Dish...'
-                  : (aiImagePaid ? '🔄 Retry AI Image (Free — 0 Tokens)' : '🎨 Generate AI Image (0.5 Tokens)')}
+                  ? 'Painting AI Dish...'
+                  : (aiImagePaid ? 'Retry AI Image (Free — 0 Tokens)' : 'Generate AI Image (0.5 Tokens)')}
               </button>
 
               <label className={`workshop-btn upload-photo-btn ${(isPublishing || isGeneratingAiImage) ? 'disabled' : ''}`}>
-                {isPublishing ? '📤 Uploading...' : '📸 Upload Own Photo (Free)'}
+                {isPublishing ? 'Uploading...' : 'Upload Own Photo (Free)'}
                 <input
                   type="file"
                   accept="image/*"
@@ -1961,7 +1961,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   disabled={isUpgradingNutrition || isGeneratingAiImage || isPublishing}
                   className="workshop-btn nutrition-btn"
                 >
-                  {isUpgradingNutrition ? '🧮 Crunching Micros...' : '🔬 Generate Masterpiece Nutrition (0.5 Tokens)'}
+                  {isUpgradingNutrition ? 'Crunching Micros...' : 'Generate Masterpiece Nutrition (0.5 Tokens)'}
                 </button>
               )}
 
@@ -1973,7 +1973,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   className="workshop-btn publish-btn"
                   title={!canPublishMasterpiece ? 'Add a photo and generate Masterpiece nutrition first' : 'Publish to the public Masterpiece feed'}
                 >
-                  {isPublishing ? '🚀 Publishing...' : '🚀 Publish Masterpiece to Feed'}
+                  {isPublishing ? 'Publishing...' : 'Publish Masterpiece to Feed'}
                 </button>
               )}
             </div>

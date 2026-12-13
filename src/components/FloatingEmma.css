@@ -353,11 +353,18 @@
   gap: 0.45rem;
 }
 
-.floating-emma-textarea {
+.floating-emma-input-wrap {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+
+.floating-emma-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 80px;
   box-sizing: border-box;
-  padding: 0.58rem 2.5rem 0.58rem 0.75rem;
+  padding: 0.62rem 5.1rem 0.62rem 0.75rem;
   border-radius: 10px;
   border: 1.5px solid #cbd5e0;
   font-family: inherit;
@@ -366,6 +373,29 @@
   resize: none;
   overflow-y: hidden;
   background: #ffffff;
+  display: block;
+}
+
+.floating-emma-inline-tools {
+  position: absolute;
+  right: 0.42rem;
+  bottom: 0.42rem;
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.floating-emma-inline-tools .voice-dictation-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.floating-emma-inline-tools .voice-dictation-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
 .floating-emma-textarea:focus {
@@ -393,15 +423,25 @@
 }
 
 .floating-emma-send-btn {
-  padding: 0.58rem 0.95rem;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
   border: none;
   background: #6b46c1;
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.86rem;
   cursor: pointer;
-  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.floating-emma-send-btn:hover:not(:disabled) {
+  background: #553c9a;
+  transform: translateY(-1px);
 }
 
 .floating-emma-send-btn:disabled {

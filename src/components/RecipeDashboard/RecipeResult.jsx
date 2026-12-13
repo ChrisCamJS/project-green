@@ -1007,12 +1007,12 @@ const RecipeResult = ({
               className="workshop-btn ai-image-btn"
             >
               {isGeneratingAiImage
-                ? '🎨 Painting AI Dish...'
-                : (draftAiImagePaid ? '🔄 Retry AI Image (Free — 0 Tokens)' : '🎨 Generate AI Image (0.5 Tokens)')}
+                ? 'Painting AI Dish...'
+                : (draftAiImagePaid ? 'Retry AI Image (Free — 0 Tokens)' : 'Generate AI Image (0.5 Tokens)')}
             </button>
 
             <label className={`workshop-btn upload-photo-btn ${isUploadingImage ? 'disabled' : ''}`}>
-              {isUploadingImage ? '📤 Uploading Photo...' : '📸 Upload Own Photo (Free)'}
+              {isUploadingImage ? 'Uploading Photo...' : 'Upload Own Photo (Free)'}
               <input
                 type="file"
                 accept="image/*"
@@ -1029,8 +1029,8 @@ const RecipeResult = ({
               className="workshop-btn nutrition-btn"
             >
               {isCalculatingMicros
-                ? '🧮 Crunching Micros...'
-                : (advancedMicros ? '✅ Nutrition Unlocked' : '🔬 Generate Masterpiece Nutrition (0.5 Tokens)')}
+                ? 'Crunching Micros...'
+                : (advancedMicros ? 'Nutrition Unlocked' : 'Generate Masterpiece Nutrition (0.5 Tokens)')}
             </button>
 
             {!isPublishedMasterpiece && (
@@ -1041,7 +1041,7 @@ const RecipeResult = ({
                 className="workshop-btn publish-btn"
                 title={!canPublishMasterpiece ? 'Add a photo and generate Masterpiece nutrition first' : 'Publish to the public Masterpiece feed'}
               >
-                {isPublishingDraft ? '🚀 Publishing...' : '🚀 Publish as Masterpiece'}
+                {isPublishingDraft ? 'Publishing...' : 'Publish as Masterpiece'}
               </button>
             )}
 

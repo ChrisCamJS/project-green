@@ -124,6 +124,29 @@
     color: #c05621;
 }
 
+html[data-theme='dark'] .diet-pill {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+html[data-theme='dark'] .diet-pill:hover:not(:disabled) {
+    background-color: #283548;
+    border-color: #475569;
+}
+
+html[data-theme='dark'] .diet-pill.active {
+    background-color: rgba(20, 83, 45, 0.35);
+    border-color: #22c55e;
+    color: #86efac;
+}
+
+html[data-theme='dark'] .diet-pill.warning {
+    background-color: rgba(154, 52, 18, 0.28);
+    border-color: #f97316;
+    color: #fdba74;
+}
+
 @media (max-width: 640px) {
   .dietary-toggles-container {
     flex-wrap: nowrap;
@@ -1198,6 +1221,32 @@
     color: #e53e3e;
 }
 
+html[data-theme='dark'] .mic-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+}
+
+html[data-theme='dark'] .mic-icon {
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mic-btn:hover:not(:disabled) {
+    background: #334155;
+}
+
+html[data-theme='dark'] .mic-btn:hover .mic-icon {
+    color: #86efac;
+}
+
+html[data-theme='dark'] .mic-btn.listening {
+    background: #dc2626;
+    border-color: #ef4444;
+}
+
+html[data-theme='dark'] .mic-btn.listening .mic-icon {
+    color: #ffffff;
+}
+
 @keyframes pulseMic {
     0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.7); }
     70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(229, 62, 62, 0); }
@@ -1801,6 +1850,25 @@
 .textarea-action-icons .mobile-attach-paperclip-btn.disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-gdrive-btn,
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-gdrive-btn:hover:not(.disabled),
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn:hover:not(.disabled) {
+  background-color: #334155;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .textarea-action-icons .mobile-attach-paperclip-btn.has-ref {
+  background-color: rgba(20, 83, 45, 0.45);
+  border-color: #22c55e;
+  color: #86efac;
 }
 
 .mobile-attached-bar {
