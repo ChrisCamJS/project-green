@@ -57,17 +57,53 @@ const EmmasRecipeEngine = () => {
     const [chatDateFilter, setChatDateFilter] = useState('all');
     const [publishedRecipes, setPublishedRecipes] = useState([]);
 
+    const activeSessionStorageKey = `veggieVault_activeForgeSession_${user?.id || 'guest'}`;
+    const hasRestoredSessionRef = useRef(false);
+
     useEffect(() => {
         let active = true;
         loadRecentChats(user?.id).then((chats) => {
-            if (active) {
-                setRecentChats(chats);
+            if (!active) return;
+            setRecentChats(chats);
+
+            if (!hasRestoredSessionRef.current && !initialPrefill) {
+                hasRestoredSessionRef.current = true;
+                try {
+                    const savedSessionId = window.sessionStorage.getItem(activeSessionStorageKey);
+                    if (savedSessionId) {
+                        const matched = (chats || []).find(
+                            (c) => String(c.id) === String(savedSessionId)
+                        );
+                        if (matched) {
+                            setCurrentSessionId(matched.id);
+                            setEngineMode(matched.engineMode || 'chat');
+                            setDietaryPrefs(
+                                matched.dietaryPrefs || { oilFree: true, glutenFree: false, sugarFree: true }
+                            );
+                            setChatHistory(matched.chatHistory || []);
+                            setShowRecentChats(false);
+                        } else {
+                            window.sessionStorage.removeItem(activeSessionStorageKey);
+                        }
+                    }
+                } catch {
+                    // ignore storage errors
+                }
             }
         });
         return () => {
             active = false;
         };
-    }, [user?.id]);
+    }, [user?.id, activeSessionStorageKey, initialPrefill]);
+
+    useEffect(() => {
+        if (!currentSessionId) return;
+        try {
+            window.sessionStorage.setItem(activeSessionStorageKey, String(currentSessionId));
+        } catch {
+            // ignore storage errors
+        }
+    }, [currentSessionId, activeSessionStorageKey]);
 
     useEffect(() => {
         let active = true;
@@ -598,6 +634,11 @@ const EmmasRecipeEngine = () => {
     };
 
     const handleResetEngine = useCallback(() => {
+        try {
+            window.sessionStorage.removeItem(activeSessionStorageKey);
+        } catch {
+            // ignore storage errors
+        }
         setCurrentSessionId(null);
         setChatHistory([]);
         setRecipeImage(null);
@@ -618,7 +659,7 @@ const EmmasRecipeEngine = () => {
         window.requestAnimationFrame(() => {
             window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
         });
-    }, []);
+    }, [activeSessionStorageKey]);
 
     const handleLaunchIdeaInForge = useCallback(
         ({ mode, prompt }) => {
@@ -696,6 +737,11 @@ const EmmasRecipeEngine = () => {
             const updated = await clearAllChatSessions(user?.id);
             setRecentChats(updated);
             setShowRecentChats(false);
+            try {
+                window.sessionStorage.removeItem(activeSessionStorageKey);
+            } catch {
+                // ignore storage errors
+            }
         }
     };
 
