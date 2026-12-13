@@ -8,8 +8,15 @@ export const MAX_SAVED_CHATS = 50;
  * Derive a human-readable title from a chat session's messages.
  */
 export function deriveChatTitle(chatHistory = [], engineMode = 'chat') {
+    const fallbackTitle =
+        engineMode === 'meal_planner'
+            ? 'Meal Planner Chat'
+            : engineMode === 'chat'
+                ? 'Chat with Emma'
+                : 'Emma Recipe Session';
+
     if (!Array.isArray(chatHistory) || chatHistory.length === 0) {
-        return engineMode === 'chat' ? 'Chat with Emma' : 'Emma Recipe Session';
+        return fallbackTitle;
     }
 
     for (const msg of chatHistory) {
@@ -24,11 +31,11 @@ export function deriveChatTitle(chatHistory = [], engineMode = 'chat') {
     }
 
     const firstUserMsg = chatHistory.find((msg) => msg.role === 'user');
-    const rawText = (firstUserMsg?.displayParts?.userText || firstUserMsg?.parts?.[0]?.text || '').trim();
+    const rawText = (firstUserMsg?.displayParts?.userText || firstUserMsg?.displayText || firstUserMsg?.parts?.[0]?.text || '').trim();
     const cleaned = rawText.replace(/^I want a recipe for:\s*/i, '').replace(/\s+/g, ' ').trim();
 
     if (!cleaned) {
-        return engineMode === 'chat' ? 'Chat with Emma' : 'Emma Recipe Session';
+        return fallbackTitle;
     }
 
     return cleaned.length > 55 ? `${cleaned.slice(0, 52).trim()}...` : cleaned;

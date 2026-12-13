@@ -28,6 +28,7 @@ const LiveChat = ({
   onToolCall = null,
   onTranscriptTurn = null,
   autoStart = false,
+  preConfirmed = false,
   compact = false,
 }) => {
   // 1. ALL HOOKS MUST LIVE AT THE VERY TOP!
@@ -168,7 +169,7 @@ const LiveChat = ({
     // THE TOLLBOOTH: always confirm and deduct first minute (0.10 tokens) before going live
     const tokenResult = await spendToken(LIVE_AUDIO_TOKENS_PER_MIN, {
       actionLabel: 'Live Audio with Emma (0.10 Tokens/min)',
-      skipConfirm: false,
+      skipConfirm: Boolean(preConfirmed && !consumedPreConfirmRef.current),
     });
 
     if (tokenResult?.cancelled) {

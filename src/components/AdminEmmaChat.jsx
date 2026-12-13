@@ -3,6 +3,7 @@ import { api } from '../services/api';
 import { sendChatMessage } from '../services/geminiApi';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibility';
 import EmmaMarkdown from './EmmaMarkdown';
 import VoiceDictationButton from './VoiceDictationButton';
 import {
@@ -27,6 +28,7 @@ const AdminEmmaChat = ({ onRecipesUpdated }) => {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [busy, setBusy] = useState(false);
+    const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
     const messagesEndRef = useRef(null);
 
     const loadCatalog = useCallback(async () => {
@@ -145,19 +147,31 @@ const AdminEmmaChat = ({ onRecipesUpdated }) => {
                 </div>
             </div>
 
-            <div className="admin-emma-chips">
-                {QUICK_PROMPTS.map((qp) => (
-                    <button
-                        key={qp}
-                        type="button"
-                        className="admin-emma-chip"
-                        onClick={() => sendPrompt(qp)}
-                        disabled={busy || loadingCatalog}
-                    >
-                        {qp}
-                    </button>
-                ))}
+            <div className="admin-emma-suggestions-bar">
+                <button
+                    type="button"
+                    className="admin-emma-suggestions-toggle"
+                    onClick={toggleSuggestions}
+                    aria-expanded={showSuggestions}
+                >
+                    {showSuggestions ? 'Hide suggestions' : 'Show suggestions'}
+                </button>
             </div>
+            {showSuggestions && (
+                <div className="admin-emma-chips">
+                    {QUICK_PROMPTS.map((qp) => (
+                        <button
+                            key={qp}
+                            type="button"
+                            className="admin-emma-chip"
+                            onClick={() => sendPrompt(qp)}
+                            disabled={busy || loadingCatalog}
+                        >
+                            {qp}
+                        </button>
+                    ))}
+                </div>
+            )}
 
             <div className="admin-emma-messages">
                 {messages.length === 0 ? (

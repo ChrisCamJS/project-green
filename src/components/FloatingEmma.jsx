@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibility';
 import { api } from '../services/api';
 import { sendChatMessage } from '../services/geminiApi';
 import { getSystemInstructions } from '../utils/promptBuilder';
@@ -58,6 +59,7 @@ export default function FloatingEmma() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showLiveAudio, setShowLiveAudio] = useState(false);
+  const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
 
   const [publishedCatalog, setPublishedCatalog] = useState([]);
   const [currentRecipe, setCurrentRecipe] = useState(null);
@@ -467,19 +469,31 @@ export default function FloatingEmma() {
                     : 'Ask me to find recipes, explain any feature, or tap '}
             <strong>🎙️ Live</strong> below to talk out loud. Need to forge a brand-new
             recipe or Masterpiece? Head to <Link to="/engine">Flavor Forge</Link>!
-            <div className="floating-emma-quick-prompts">
-              {quickPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  className="floating-emma-quick-chip"
-                  onClick={() => handleSend(prompt)}
-                  disabled={isLoading}
-                >
-                  {prompt}
-                </button>
-              ))}
+            <div className="floating-emma-suggestions-bar">
+              <button
+                type="button"
+                className="floating-emma-suggestions-toggle"
+                onClick={toggleSuggestions}
+                aria-expanded={showSuggestions}
+              >
+                {showSuggestions ? 'Hide suggestions' : 'Show suggestions'}
+              </button>
             </div>
+            {showSuggestions && (
+              <div className="floating-emma-quick-prompts">
+                {quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className="floating-emma-quick-chip"
+                    onClick={() => handleSend(prompt)}
+                    disabled={isLoading}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           chatHistory.map((msg, idx) => {

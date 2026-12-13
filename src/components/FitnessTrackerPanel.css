@@ -326,3 +326,15 @@ html[data-theme='dark'] .mp-fitness-import-preview {
 html[data-theme='dark'] .mp-fitness-import-head {
     color: #93c5fd;
 }
+
+html[data-theme='dark'] .mp-fitness-badge.burned {
+    background: rgba(154, 52, 18, 0.32);
+    color: #fdba74;
+    border-color: #c2410c;
+}
+
+html[data-theme='dark'] .mp-fitness-badge.net {
+    background: rgba(30, 58, 138, 0.35);
+    color: #93c5fd;
+    border-color: #2563eb;
+}

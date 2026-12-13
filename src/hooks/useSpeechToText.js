@@ -21,13 +21,19 @@ export const useSpeechToText = () => {
             // If true, it would leave the mic open indefinitely
             recognitionRef.current.continuous = false; 
             
-            // Set to false so we only get the final, string of text
-            recognitionRef.current.interimResults = false; 
+            // Stream interim words in real time as the user speaks
+            recognitionRef.current.interimResults = true;
 
-            // This event fires the moment the browser successfully translates your speech
+            // Assemble all recognized segments (interim + final) for live streaming into inputs
             recognitionRef.current.onresult = (event) => {
-                const currentTranscript = event.results[0][0].transcript;
-                setTranscript(currentTranscript);
+                let combined = '';
+                for (let i = 0; i < event.results.length; i += 1) {
+                    const part = event.results[i]?.[0]?.transcript || '';
+                    if (part) {
+                        combined += part;
+                    }
+                }
+                setTranscript(combined.trimStart());
             };
 
             // This event fires when the microphone shuts off

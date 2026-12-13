@@ -53,6 +53,29 @@
     cursor: not-allowed;
 }
 
+.admin-emma-suggestions-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: -0.2rem;
+}
+
+.admin-emma-suggestions-toggle {
+    background: transparent;
+    border: none;
+    padding: 0.05rem 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted, #64748b);
+    opacity: 0.72;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.admin-emma-suggestions-toggle:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
 .admin-emma-chips {
     display: flex;
     flex-wrap: wrap;

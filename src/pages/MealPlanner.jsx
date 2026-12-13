@@ -4,6 +4,8 @@ import { api } from '../services/api';
 import { sendChatMessage } from '../services/geminiApi';
 import { useAuth } from '../context/AuthContext';
 import { useEmmaVoice } from '../hooks/useEmmaVoice';
+import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibility';
+import { loadRecentChats, saveChatSession } from '../utils/chatStorage';
 import SEOHead from '../components/SEOHead';
 import EmmaMarkdown from '../components/EmmaMarkdown';
 import RecipeIdeaActions from '../components/RecipeIdeaActions';
@@ -12,7 +14,11 @@ import { showAlert } from '../utils/alertModal';
 import { extractRecipeIdeas } from '../utils/recipeIdeas';
 import FitnessTrackerPanel from '../components/FitnessTrackerPanel';
 import LiveChat from '../components/LiveChat';
-import MealPlanAddonsBuilder, { UsdaFoodSearchPicker } from '../components/MealPlanAddonsBuilder';
+import MealPlanAddonsBuilder, {
+  UsdaFoodSearchPicker,
+  computeUsdaPortionSnapshot,
+  pickBestUsdaFoodMatch,
+} from '../components/MealPlanAddonsBuilder';
 import {
   MEAL_SLOTS,
   getMealSlotMeta,
@@ -154,6 +160,21 @@ export default function MealPlanner() {
   const [error, setError] = useState(null);
   const [calendarToast, setCalendarToast] = useState(null);
 
+  const navigateToCalendarView = useCallback(
+    (nextView, nextDate = anchorDate) => {
+      const validView = ['month', 'week', 'day'].includes(nextView) ? nextView : 'month';
+      const validDate = nextDate && /^\d{4}-\d{2}-\d{2}$/.test(nextDate) ? nextDate : anchorDate;
+      setViewMode(validView);
+      setAnchorDate(validDate);
+      if (validView === 'month') {
+        setSearchParams({}, { replace: false });
+      } else {
+        setSearchParams({ view: validView, date: validDate }, { replace: false });
+      }
+    },
+    [anchorDate, setSearchParams]
+  );
+
   useEffect(() => {
     const paramDate = searchParams.get('date');
     const paramView = searchParams.get('view');
@@ -162,11 +183,10 @@ export default function MealPlanner() {
     }
     if (paramView && ['month', 'week', 'day'].includes(paramView)) {
       setViewMode(paramView);
+    } else if (!paramView) {
+      setViewMode('month');
     }
-    if (paramDate || paramView) {
-      setSearchParams({}, { replace: true });
-    }
-  }, [searchParams, setSearchParams]);
+  }, [searchParams]);
 
   const showToastBanner = useCallback((msg, type = 'success') => {
     setCalendarToast({ msg, type, id: Date.now() });
@@ -239,8 +259,12 @@ export default function MealPlanner() {
 
   // Emma Meal Planning Concierge state (Text Chat + Live Audio Mode)
   const [conciergeOpen, setConciergeOpen] = useState(true);
+  const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
   const [conciergeMode, setConciergeMode] = useState('chat'); // 'chat' | 'live'
   const [emmaChatHistory, setEmmaChatHistory] = useState([]);
+  const [mealChatSessionId, setMealChatSessionId] = useState(null);
+  const activeMealSessionStorageKey = `veggieVault_activeMealPlannerSession_${user?.id || 'guest'}`;
+  const hasRestoredMealSessionRef = useRef(false);
   const [emmaInput, setEmmaInput] = useState('');
   const emmaInputRef = useRef(null);
 
@@ -250,6 +274,63 @@ export default function MealPlanner() {
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
   }, [emmaInput]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const requestedSessionId = searchParams.get('chatSession');
+    if (hasRestoredMealSessionRef.current && !requestedSessionId) return;
+
+    let active = true;
+    loadRecentChats(user.id).then((chats) => {
+      if (!active) return;
+      const targetId =
+        requestedSessionId ||
+        (() => {
+          try {
+            return window.sessionStorage.getItem(activeMealSessionStorageKey);
+          } catch {
+            return null;
+          }
+        })();
+
+      hasRestoredMealSessionRef.current = true;
+      if (!targetId) return;
+
+      const matched = (chats || []).find(
+        (c) => String(c.id) === String(targetId) && (c.engineMode === 'meal_planner' || requestedSessionId)
+      );
+      if (matched) {
+        setMealChatSessionId(matched.id);
+        setEmmaChatHistory(Array.isArray(matched.chatHistory) ? matched.chatHistory : []);
+        setConciergeOpen(true);
+        setConciergeMode('chat');
+        try {
+          window.sessionStorage.setItem(activeMealSessionStorageKey, String(matched.id));
+        } catch {
+          // Ignore storage failures
+        }
+      } else if (!requestedSessionId) {
+        try {
+          window.sessionStorage.removeItem(activeMealSessionStorageKey);
+        } catch {
+          // Ignore storage failures
+        }
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, activeMealSessionStorageKey, searchParams]);
+
+  useEffect(() => {
+    if (!mealChatSessionId) return;
+    try {
+      window.sessionStorage.setItem(activeMealSessionStorageKey, String(mealChatSessionId));
+    } catch {
+      // Ignore storage failures
+    }
+  }, [mealChatSessionId, activeMealSessionStorageKey]);
   const [emmaBusy, setEmmaBusy] = useState(false);
   const [emmaError, setEmmaError] = useState(null);
   const [livePreConfirmed, setLivePreConfirmed] = useState(false);
@@ -970,6 +1051,52 @@ export default function MealPlanner() {
       for (const act of actions) {
         const actionType = String(act?.action || '').toLowerCase().trim();
 
+        if (actionType === 'add_usda') {
+          const foodQuery = String(act?.food_query || act?.query || act?.food_name || '').trim();
+          const planDate = String(act?.plan_date || '').trim();
+          const mealSlot = normalizeSlot(act?.meal_slot);
+          const amount = Math.max(0.1, Number(act?.amount) || 1);
+          const unit = String(act?.unit || 'serving').trim().slice(0, 40) || 'serving';
+          const gramsOverride = Number(act?.grams) > 0 ? Number(act.grams) : null;
+          const notes = String(act?.notes || '').trim().slice(0, 200);
+          const category = String(act?.category || 'food').trim() || 'food';
+
+          if (!foodQuery || !isValidYmd(planDate)) {
+            errors.push(`Skipped invalid USDA food request (query=${foodQuery}, date=${planDate})`);
+            continue;
+          }
+
+          try {
+            const searchRes = await api.searchUsdaCondiments(foodQuery);
+            const foods = Array.isArray(searchRes?.foods) ? searchRes.foods : [];
+            const bestFood = pickBestUsdaFoodMatch(foods, foodQuery);
+
+            if (!bestFood) {
+              errors.push(`No USDA match found for "${foodQuery}"`);
+              continue;
+            }
+
+            const customItem = computeUsdaPortionSnapshot(bestFood, amount, unit, category, gramsOverride);
+            const res = await api.addMealPlanEntry({
+              entry_type: 'usda',
+              custom_item: customItem,
+              plan_date: planDate,
+              meal_slot: mealSlot,
+              servings: 1,
+              notes,
+            });
+            if (res?.success) {
+              appliedCount += 1;
+              summaries.push(
+                `Added ${amount} ${unit} ${customItem.title} (${customItem.calories} kcal) to ${mealSlot} on ${planDate}`
+              );
+            }
+          } catch (err) {
+            errors.push(err?.message || `Failed to add USDA food "${foodQuery}"`);
+          }
+          continue;
+        }
+
         if (actionType === 'add') {
           const matchedRecipe = resolveRecipe(act);
           const planDate = String(act?.plan_date || '').trim();
@@ -1141,6 +1268,21 @@ export default function MealPlanner() {
       if (name === 'schedule_meal_plan_entries') {
         const requested = Array.isArray(args.entries) ? args.entries : [];
         const actions = requested.map((e) => ({ action: 'add', ...e }));
+        const result = await executeMealPlanActions(actions);
+        if (result.summaries.length > 0) {
+          setLiveActionLog((prev) => [...result.summaries, ...prev].slice(0, 12));
+        }
+        return {
+          success: result.appliedCount > 0,
+          scheduledCount: result.appliedCount,
+          details: result.summaries,
+          errors: result.errors,
+        };
+      }
+
+      if (name === 'schedule_usda_foods') {
+        const requested = Array.isArray(args.entries) ? args.entries : [];
+        const actions = requested.map((e) => ({ action: 'add_usda', ...e }));
         const result = await executeMealPlanActions(actions);
         if (result.summaries.length > 0) {
           setLiveActionLog((prev) => [...result.summaries, ...prev].slice(0, 12));
@@ -1331,7 +1473,7 @@ export default function MealPlanner() {
         setMealChatTokensSpent((prev) => Number((prev + MEAL_PLAN_CHAT_COST).toFixed(2)));
       }
 
-      setEmmaChatHistory([
+      const finalHistory = [
         ...nextHistory,
         {
           role: 'model',
@@ -1345,7 +1487,19 @@ export default function MealPlanner() {
           appliedActions: executionResult.summaries,
           actionErrors: executionResult.errors,
         },
-      ]);
+      ];
+      setEmmaChatHistory(finalHistory);
+
+      const activeSessionId =
+        mealChatSessionId || `mp_chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      if (!mealChatSessionId) {
+        setMealChatSessionId(activeSessionId);
+      }
+      saveChatSession(user?.id, {
+        id: activeSessionId,
+        engineMode: 'meal_planner',
+        chatHistory: finalHistory,
+      });
     } catch (err) {
       const errorMsg = err?.message || 'Emma hit a snag connecting to the kitchen. Try again, love.';
       setEmmaError(errorMsg);
@@ -1365,6 +1519,18 @@ export default function MealPlanner() {
   const handleConciergeSubmit = (e) => {
     e.preventDefault();
     sendConciergeMessage(emmaInput);
+  };
+
+  const handleResetMealChat = () => {
+    setEmmaChatHistory([]);
+    setMealChatSessionId(null);
+    setEmmaError(null);
+    setMealChatTokensSpent(0);
+    try {
+      window.sessionStorage.removeItem(activeMealSessionStorageKey);
+    } catch {
+      // Ignore storage failures
+    }
   };
 
   return (
@@ -1441,55 +1607,49 @@ export default function MealPlanner() {
                 </p>
               </div>
             </div>
-
-            <div className="mp-emma-mode-tabs" role="group" aria-label="Emma concierge mode">
-              <button
-                type="button"
-                className={`mp-emma-mode-btn ${conciergeMode === 'chat' ? 'active' : ''}`}
-                onClick={() => handleConciergeModeSwitch('chat')}
-              >
-                💬 Text Chat
-              </button>
-              <button
-                type="button"
-                className={`mp-emma-mode-btn live ${conciergeMode === 'live' ? 'active' : ''}`}
-                onClick={() => handleConciergeModeSwitch('live')}
-                title="Talk live with Emma and let her populate your calendar in real time (0.10 Tokens/min)"
-              >
-                🎙️ Live Audio Mode (0.10 Tokens/min)
-              </button>
-            </div>
           </div>
 
           {conciergeMode === 'chat' ? (
             <>
-              <div className="mp-emma-quick-chips">
-                {QUICK_CONCIERGE_PROMPTS.map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    type="button"
-                    className="mp-emma-chip-btn"
-                    onClick={() => sendConciergeMessage(suggestion)}
-                    disabled={emmaBusy}
-                  >
-                    ✨ {suggestion}
-                  </button>
-                ))}
-                {hasCustomWellnessTargets && (
-                  <button
-                    type="button"
-                    className="mp-emma-chip-btn"
-                    onClick={() =>
-                      sendConciergeMessage(
-                        "Adjust today's meal servings to match my daily calorie target"
-                      )
-                    }
-                    disabled={emmaBusy}
-                  >
-                    ⚖️ Scale servings to match daily calories
-                  </button>
-                )}
+              <div className="mp-emma-suggestions-bar">
+                <button
+                  type="button"
+                  className="mp-emma-suggestions-toggle"
+                  onClick={toggleSuggestions}
+                  aria-expanded={showSuggestions}
+                >
+                  {showSuggestions ? 'Hide suggestions' : 'Show suggestions'}
+                </button>
               </div>
+              {showSuggestions && (
+                <div className="mp-emma-quick-chips">
+                  {QUICK_CONCIERGE_PROMPTS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      className="mp-emma-chip-btn"
+                      onClick={() => sendConciergeMessage(suggestion)}
+                      disabled={emmaBusy}
+                    >
+                      ✨ {suggestion}
+                    </button>
+                  ))}
+                  {hasCustomWellnessTargets && (
+                    <button
+                      type="button"
+                      className="mp-emma-chip-btn"
+                      onClick={() =>
+                        sendConciergeMessage(
+                          "Adjust today's meal servings to match my daily calorie target"
+                        )
+                      }
+                      disabled={emmaBusy}
+                    >
+                      ⚖️ Scale servings to match daily calories
+                    </button>
+                  )}
+                </div>
+              )}
 
               {emmaChatHistory.length > 0 && (
                 <div className="mp-emma-chat-window" ref={chatScrollRef}>
@@ -1566,36 +1726,78 @@ export default function MealPlanner() {
               )}
 
               <form className="mp-emma-chat-form" onSubmit={handleConciergeSubmit}>
-                <textarea
-                  ref={emmaInputRef}
-                  rows={1}
-                  value={emmaInput}
-                  onChange={(e) => setEmmaInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      if (!emmaBusy && emmaInput.trim()) {
-                        handleConciergeSubmit(e);
-                      }
-                    }
-                  }}
-                  placeholder="E.g., Fill in Mon–Fri dinners with Gluten-Free meals, or show me iron-rich recipe links..."
-                  className="mp-emma-chat-input"
-                  disabled={emmaBusy}
-                />
-                <div className="mp-emma-chat-actions">
-                  <VoiceDictationButton
+                <div className="mp-emma-input-wrap">
+                  <textarea
+                    ref={emmaInputRef}
+                    rows={1}
                     value={emmaInput}
-                    onChange={setEmmaInput}
+                    onChange={(e) => setEmmaInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        if (!emmaBusy && emmaInput.trim()) {
+                          handleConciergeSubmit(e);
+                        }
+                      }
+                    }}
+                    placeholder="E.g., Fill in Mon–Fri dinners with Gluten-Free meals, or show me iron-rich recipe links..."
+                    className="mp-emma-chat-input"
                     disabled={emmaBusy}
                   />
+                  <div className="mp-emma-inline-tools">
+                    <VoiceDictationButton
+                      value={emmaInput}
+                      onChange={setEmmaInput}
+                      disabled={emmaBusy}
+                    />
+                    <button
+                      type="submit"
+                      className="mp-emma-send-btn"
+                      disabled={emmaBusy || !emmaInput.trim()}
+                      aria-label={emmaBusy ? 'Planning...' : 'Ask Emma'}
+                      title={emmaBusy ? 'Planning...' : 'Send message to Emma'}
+                    >
+                      {emmaBusy ? (
+                        <span style={{ fontSize: '0.82rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                      ) : (
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <line x1="22" y1="2" x2="11" y2="13" />
+                          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <div className="mp-emma-chat-actions">
                   <button
-                    type="submit"
-                    className="mp-emma-send-btn"
-                    disabled={emmaBusy || !emmaInput.trim()}
+                    type="button"
+                    className={`mp-emma-live-btn ${conciergeMode === 'live' ? 'active' : ''}`}
+                    onClick={() => handleConciergeModeSwitch(conciergeMode === 'live' ? 'chat' : 'live')}
+                    title="Talk live with Emma and let her populate your calendar in real time (0.10 Tokens/min)"
                   >
-                    {emmaBusy ? 'Planning...' : 'Ask Emma'}
+                    🎙️ Go Live (0.10/min)
                   </button>
+                  {emmaChatHistory.length > 0 && (
+                    <button
+                      type="button"
+                      className="mp-secondary-btn"
+                      onClick={handleResetMealChat}
+                      disabled={emmaBusy}
+                      title="Start a fresh Meal Planner conversation (previous chats stay saved in your history)"
+                    >
+                      New Chat
+                    </button>
+                  )}
                 </div>
               </form>
               <div className="mp-emma-usage-note" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: '#64748b', marginTop: '0.45rem', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -1608,11 +1810,24 @@ export default function MealPlanner() {
               </div>
             </>
           ) : (
-            <div className="mp-emma-live-container">
-              <p className="mp-emma-live-hint">
-                Speak naturally — ask Emma to suggest recipes from The Veggie Vault or tell her to fill in specific days and meal slots on your calendar while you talk!
-              </p>
+            <div className="mp-emma-live-panel">
+              <div className="mp-emma-live-panel-header">
+                <div>
+                  <strong>🎙️ Live Audio Session Active</strong>
+                  <span>
+                    Speak naturally — ask Emma to suggest recipes, log USDA foods, or fill in days on your calendar while you talk.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="mp-emma-close-live-btn"
+                  onClick={() => handleConciergeModeSwitch('chat')}
+                >
+                  Close Panel
+                </button>
+              </div>
               <LiveChat
+                compact={true}
                 mealPlanContext={mealPlannerLiveContext}
                 tools={MEAL_PLANNER_LIVE_TOOLS}
                 onToolCall={handleLiveToolCall}
@@ -1636,43 +1851,46 @@ export default function MealPlanner() {
 
       {/* Controls Bar */}
       <div className="mp-controls-bar">
-        <div className="mp-view-switcher" role="group" aria-label="Calendar view">
-          <button
-            type="button"
-            className={`mp-view-btn ${viewMode === 'month' ? 'active' : ''}`}
-            onClick={() => setViewMode('month')}
-          >
-            📅 Month
-          </button>
-          <button
-            type="button"
-            className={`mp-view-btn ${viewMode === 'week' ? 'active' : ''}`}
-            onClick={() => setViewMode('week')}
-          >
-            🗓️ Week
-          </button>
-          <button
-            type="button"
-            className={`mp-view-btn ${viewMode === 'day' ? 'active' : ''}`}
-            onClick={() => setViewMode('day')}
-          >
-            🍽️ Day
-          </button>
+        <div className="mp-controls-top-row">
+          <h2 className="mp-range-label">{visibleRange.label}</h2>
+          <div className="mp-date-nav">
+            <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(-1)}>
+              &larr; Prev
+            </button>
+            <button type="button" className="mp-today-btn" onClick={() => setAnchorDate(todayYmd)}>
+              Today
+            </button>
+            <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(1)}>
+              Next &rarr;
+            </button>
+          </div>
         </div>
 
-        <div className="mp-date-nav">
-          <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(-1)}>
-            &larr; Prev
-          </button>
-          <button type="button" className="mp-today-btn" onClick={() => setAnchorDate(todayYmd)}>
-            Today
-          </button>
-          <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(1)}>
-            Next &rarr;
-          </button>
-        </div>
+        <div className="mp-controls-bottom-row">
+          <div className="mp-view-switcher" role="group" aria-label="Calendar view">
+            <button
+              type="button"
+              className={`mp-view-btn ${viewMode === 'month' ? 'active' : ''}`}
+              onClick={() => navigateToCalendarView('month')}
+            >
+              📅 Month
+            </button>
+            <button
+              type="button"
+              className={`mp-view-btn ${viewMode === 'week' ? 'active' : ''}`}
+              onClick={() => navigateToCalendarView('week')}
+            >
+              🗓️ Week
+            </button>
+            <button
+              type="button"
+              className={`mp-view-btn ${viewMode === 'day' ? 'active' : ''}`}
+              onClick={() => navigateToCalendarView('day')}
+            >
+              🍽️ Day
+            </button>
+          </div>
 
-        <div className="mp-controls-right">
           <button
             type="button"
             className={`mp-drag-mode-btn ${dragMode === 'copy' ? 'copy-active' : ''}`}
@@ -1681,7 +1899,6 @@ export default function MealPlanner() {
           >
             {dragMode === 'copy' ? '📄 Drag: Duplicate' : '🔀 Drag: Move'}
           </button>
-          <h2 className="mp-range-label">{visibleRange.label}</h2>
         </div>
       </div>
 
@@ -1739,10 +1956,7 @@ export default function MealPlanner() {
                           <button
                             type="button"
                             className="mp-month-day-num"
-                            onClick={() => {
-                              setAnchorDate(ymd);
-                              setViewMode('day');
-                            }}
+                            onClick={() => navigateToCalendarView('day', ymd)}
                             title="Open Day View & Daily Nutrients"
                           >
                             {dt.getDate()}
@@ -1753,7 +1967,7 @@ export default function MealPlanner() {
                             </span>
                           )}
                         </div>
-                        <div className="mp-month-cell-btns">
+                        <div className={`mp-month-cell-btns ${dayMeals.length > 0 ? 'has-drag' : ''}`}>
                           {dayMeals.length > 0 && (
                             <span
                               draggable
@@ -1833,10 +2047,7 @@ export default function MealPlanner() {
                           <button
                             type="button"
                             className="mp-month-more-btn"
-                            onClick={() => {
-                              setAnchorDate(ymd);
-                              setViewMode('day');
-                            }}
+                            onClick={() => navigateToCalendarView('day', ymd)}
                           >
                             +{hiddenCount} more {hiddenCount === 1 ? 'meal' : 'meals'}
                           </button>
@@ -1880,10 +2091,7 @@ export default function MealPlanner() {
                       <button
                         type="button"
                         className="mp-week-day-btn"
-                        onClick={() => {
-                          setAnchorDate(ymd);
-                          setViewMode('day');
-                        }}
+                        onClick={() => navigateToCalendarView('day', ymd)}
                       >
                         <span className="mp-week-dow">
                           {dt.toLocaleDateString(undefined, { weekday: 'short' })}
@@ -1939,10 +2147,7 @@ export default function MealPlanner() {
                         <button
                           type="button"
                           className="mp-week-nutrients-link"
-                          onClick={() => {
-                            setAnchorDate(ymd);
-                            setViewMode('day');
-                          }}
+                          onClick={() => navigateToCalendarView('day', ymd)}
                         >
                           View Daily Nutrients &rarr;
                         </button>
@@ -2285,19 +2490,19 @@ export default function MealPlanner() {
                                   )}
 
                                   <div className="mp-day-meal-meta">
-                                    <span>🧑‍🍳 {isUsda ? meal.authorName : `By ${meal.authorName}`}</span>
-                                    {!isUsda && <span>⏱️ Prep {meal.prepTime}m • Cook {meal.cookTime}m</span>}
+                                    <span>{isUsda ? meal.authorName : `By ${meal.authorName}`}</span>
+                                    {!isUsda && <span>Prep {meal.prepTime}m • Cook {meal.cookTime}m</span>}
                                     {(mealCalories > 0 || mealFiber > 0) ? (
                                       <span>
-                                        {mealCalories ? `🔥 ${mealCalories} kcal • 💪 ${mealProtein}g P • 🥖 ${mealCarbs}g C • 🥑 ${mealFat}g F • ` : ''}
-                                        🌾 {mealFiber}g Fiber
+                                        {mealCalories ? `${mealCalories} kcal • ${mealProtein}g P • ${mealCarbs}g C • ${mealFat}g F • ` : ''}
+                                        {mealFiber}g Fiber
                                       </span>
                                     ) : null}
                                   </div>
 
                                   {addons.length > 0 && (
                                     <div className="mp-day-addons-block">
-                                      <strong>🥣 Sauces, Sides &amp; Condiments Included:</strong>
+                                      <strong>Sauces, Sides &amp; Condiments Included:</strong>
                                       <div className="mp-card-addons-list">
                                         {addons.map((ad, idx) => {
                                           const adCal =
@@ -2310,7 +2515,7 @@ export default function MealPlanner() {
                                               : `${ad.servings} serving${Number(ad.servings) === 1 ? '' : 's'}`;
                                           return (
                                             <span key={ad.id || idx} className="mp-card-addon-pill">
-                                              {ad.type === 'usda' ? '🥫' : '🥣'} {ad.title} — {portion} (+{adCal} kcal)
+                                              {ad.title} — {portion} (+{adCal} kcal)
                                             </span>
                                           );
                                         })}
@@ -2318,7 +2523,7 @@ export default function MealPlanner() {
                                     </div>
                                   )}
 
-                                  {meal.notes && <p className="mp-day-meal-notes">📝 {meal.notes}</p>}
+                                  {meal.notes && <p className="mp-day-meal-notes">{meal.notes}</p>}
 
                                   <div className="mp-day-meal-actions">
                                     {!isUsda && (
@@ -2338,7 +2543,7 @@ export default function MealPlanner() {
                                       className="mp-action-btn accent"
                                       onClick={() => openEditModal(meal, true)}
                                     >
-                                      🥣 + Sauce / Side
+                                      + Sauce / Side
                                     </button>
                                     <button
                                       type="button"

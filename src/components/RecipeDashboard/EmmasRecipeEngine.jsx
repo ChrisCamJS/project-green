@@ -706,6 +706,10 @@ const EmmasRecipeEngine = () => {
     }, [location.state, navigate, promptPurchaseTokens, user?.generation_tokens, handleLaunchIdeaInForge]);
 
     const handleLoadSession = (session) => {
+        if (session?.engineMode === 'meal_planner') {
+            navigate(`/meal-planner?chatSession=${encodeURIComponent(session.id)}`);
+            return;
+        }
         setCurrentSessionId(session.id);
         setEngineMode(session.engineMode || 'chat');
         setDietaryPrefs(session.dietaryPrefs || { oilFree: true, glutenFree: false, sugarFree: true });
@@ -785,6 +789,7 @@ const EmmasRecipeEngine = () => {
     const getModeIcon = (mode) => {
         if (mode === 'full') return '📸';
         if (mode === 'draft') return '📝';
+        if (mode === 'meal_planner') return '📅';
         return '💬';
     };
 
@@ -820,7 +825,14 @@ const EmmasRecipeEngine = () => {
                 const titleMatch = String(session.title || 'Chat with Emma').toLowerCase().includes(q);
                 const msgMatch = Array.isArray(session.chatHistory)
                     ? session.chatHistory.some((msg) =>
-                        String(msg?.text || msg?.content || '').toLowerCase().includes(q)
+                        String(
+                            msg?.displayText ||
+                            msg?.displayParts?.userText ||
+                            msg?.parts?.[0]?.text ||
+                            msg?.text ||
+                            msg?.content ||
+                            ''
+                        ).toLowerCase().includes(q)
                     )
                     : false;
                 if (!titleMatch && !msgMatch) {
@@ -1088,6 +1100,7 @@ const EmmasRecipeEngine = () => {
                             <option value="chat">💬 Chat</option>
                             <option value="draft">📝 Recipe Draft</option>
                             <option value="full">📸 Masterpiece</option>
+                            <option value="meal_planner">📅 Meal Planner</option>
                         </select>
                         <select
                             className="recent-chats-filter-select"

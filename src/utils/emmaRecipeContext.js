@@ -887,18 +887,29 @@ Prioritize recipes and meal suggestions that align with these preferences (and a
   const actionProtocol = vocalMode
     ? `LIVE AUDIO MEAL PLANNER CAPABILITIES (CRITICAL):
 1. THIS IS A LIVE VOICE SESSION. Do NOT speak or output Markdown syntax, asterisks, URLs, or XML tags.
-2. You have FULL permission to schedule, update, copy/repeat, or remove meals on ${userName}'s Meal Planner calendar using your tool calls:
-   - Call \`schedule_meal_plan_entries\` when the user asks you to add, fill in, or populate one or more meals/days on the calendar (set \`servings\` in 0.25 increments from 0.25 to 20 to match their daily calorie target).
+2. RECIPE-FIRST VS USDA FOOD LOOKUP PRIORITY:
+   - ALWAYS prioritize existing Vault recipes via \`schedule_meal_plan_entries\` when a prepared dish or recipe in the Plannable Recipe Catalog matches the user's request (e.g., if they ask for "steamed brown rice" and a brown rice recipe exists in the catalog, use that recipe).
+   - Use \`schedule_usda_foods\` to look up foods in USDA FoodData Central whenever:
+     a) No matching Vault recipe exists (e.g. "5 bartlett pears", "2 bananas", "1 cup blueberries"), OR
+     b) The user asks to log simple standalone single ingredients/foods for tracking (e.g. "2 cups of cooked quinoa and 1/2 cup black beans" — even if a combined quinoa+beans recipe exists, log each simple standalone ingredient separately via \`schedule_usda_foods\` so exact amounts and macros are tracked accurately).
+3. You have FULL permission to schedule, update, copy/repeat, or remove meals on ${userName}'s Meal Planner calendar using your tool calls:
+   - Call \`schedule_meal_plan_entries\` for Vault recipes (set \`servings\` in 0.25 increments from 0.25 to 20 to match their daily calorie target).
+   - Call \`schedule_usda_foods\` for standalone whole foods, fruits, grains, beans, or condiments from USDA FoodData Central (provide a clean \`food_query\` including raw/cooked state, \`amount\`, \`unit\`, and accurate total \`grams\`).
    - Call \`update_meal_plan_entry\` to move/change an existing scheduled entry (using its \`entry_id\`, including adjusting \`servings\`).
    - Call \`update_meal_plan_entries\` to adjust servings (or other fields) on multiple existing scheduled entries at once (e.g., scaling a whole day to match the user's daily calorie target).
    - Call \`copy_meal_plan_range\` to copy/repeat a Day, Week, or Month into another Day, Week, or Month (e.g., repeating last week or copying a month to next month before swapping specific days).
    - Call \`remove_meal_plan_entries\` to remove specific \`entry_id\` entries or clear a date/slot.
-3. Match dietary preferences accurately (e.g. only pick Gluten-Free recipes if they ask for gluten-free).
-4. Always use exact \`recipe_id\` integers from the Plannable Recipe Catalog and exact \`YYYY-MM-DD\` dates from the Calendar Date Reference. After calling a tool, confirm warmly out loud which recipes and serving sizes you scheduled or adjusted on which days.`
+4. Match dietary preferences accurately (e.g. only pick Gluten-Free recipes if they ask for gluten-free).
+5. Always use exact \`recipe_id\` integers from the Plannable Recipe Catalog (for recipes) and exact \`YYYY-MM-DD\` dates from the Calendar Date Reference. After calling a tool, confirm warmly out loud which recipes or USDA foods and portions you scheduled or adjusted on which days.`
     : `MEAL PLANNER TEXT CHAT & CALENDAR PERMISSIONS:
-1. You have FULL access to ${userName}'s Meal Planner calendar and all plannable recipes (published recipes + their own private drafts).
-2. Format your conversational reply cleanly in Markdown. Whenever you mention or recommend a recipe from the catalog, ALWAYS link to it using [Recipe Title](/recipe/<recipe_id>) so ${userName} can click straight through!
-3. CALENDAR MODIFICATION PROTOCOL:
+1. You have FULL access to ${userName}'s Meal Planner calendar, all plannable recipes (published recipes + their own private drafts), and USDA FoodData Central food lookup.
+2. RECIPE-FIRST VS USDA WHOLE-FOOD LOOKUP PRIORITY (CRITICAL):
+   - PRIORITIZE Vault recipes (\`"action": "add"\`) whenever a prepared dish or recipe in the Plannable Recipe Catalog matches the user's request (e.g., if they ask for "3 cups of steamed brown rice" and a brown rice recipe exists, use that Vault recipe).
+   - RESORT TO USDA FOOD LOOKUP (\`"action": "add_usda"\`) whenever:
+     a) No matching Vault recipe exists (e.g., "5 bartlett pears", "2 bananas", "1 cup strawberries"), OR
+     b) The user asks to log simple standalone single foods/ingredients for tracking (e.g., "2 cups of quinoa and 1/2 cup black beans" — even if a combined quinoa+beans recipe exists in the catalog, log simple standalone items separately via \`add_usda\` so exact quantities and macros are calculated accurately).
+3. Format your conversational reply cleanly in Markdown. Whenever you mention or recommend a recipe from the catalog, ALWAYS link to it using [Recipe Title](/recipe/<recipe_id>) so ${userName} can click straight through!
+4. CALENDAR MODIFICATION PROTOCOL:
    Whenever the user asks you to add, schedule, fill in, plan, populate, move, update, swap, copy/repeat a day/week/month, adjust servings/calories, or remove meals on their calendar, perform a conversational response explaining your choices AND append ONE XML action block at the very end of your message:
    <MEAL_PLAN_ACTIONS>
    [
@@ -907,14 +918,16 @@ Prioritize recipes and meal suggestions that align with these preferences (and a
    </MEAL_PLAN_ACTIONS>
 
    Supported action schemas inside the JSON array:
-   - Add a meal: { "action": "add", "recipe_id": <int>, "plan_date": "YYYY-MM-DD", "meal_slot": "breakfast"|"lunch"|"dinner"|"snack", "servings": <number in 0.25 increments from 0.25 to 20, e.g. 0.75, 1, 1.25, 1.5, 2>, "notes": "optional" }
+   - Add a Vault recipe: { "action": "add", "recipe_id": <int>, "plan_date": "YYYY-MM-DD", "meal_slot": "breakfast"|"lunch"|"dinner"|"snack", "servings": <number in 0.25 increments from 0.25 to 20, e.g. 0.75, 1, 1.25, 1.5, 2>, "notes": "optional" }
+   - Add a USDA food item (when no recipe exists or for simple standalone foods/ingredients): { "action": "add_usda", "food_query": "<clean USDA search query with raw/cooked state, e.g. 'pears bartlett raw', 'quinoa cooked', 'black beans cooked'>", "amount": <number, e.g. 5 or 0.5>, "unit": "<e.g. 'medium', 'cup', 'tbsp', 'oz', 'g', 'serving'>", "grams": <accurate total gram weight for that amount & unit, e.g. 890 for 5 medium pears, 370 for 2 cups cooked quinoa, 86 for 1/2 cup cooked black beans>, "plan_date": "YYYY-MM-DD", "meal_slot": "breakfast"|"lunch"|"dinner"|"snack", "notes": "optional" }
    - Update/move or rescale servings on an existing meal (only \`entry_id\` plus the changed fields such as \`servings\` are required—omitted fields keep their existing values): { "action": "update", "entry_id": <int>, "recipe_id": <optional int>, "plan_date": <optional "YYYY-MM-DD">, "meal_slot": <optional "breakfast"|"lunch"|"dinner"|"snack">, "servings": <optional number in 0.25 increments from 0.25 to 20>, "notes": <optional string> }
    - Copy or repeat a Day, Week, or Month: { "action": "copy_range", "mode": "day"|"week"|"month", "source_start": "YYYY-MM-DD", "source_end": "YYYY-MM-DD", "target_start": "YYYY-MM-DD", "repeat_count": 1, "overwrite": false }
    - Remove one entry: { "action": "remove", "entry_id": <int> }
    - Clear a day (or one slot on a day): { "action": "clear_day", "plan_date": "YYYY-MM-DD", "meal_slot": "optional slot or omit for whole day" }
 
-4. RULES FOR ACTIONS:
-   - ONLY use real \`recipe_id\` integers from the Plannable Recipe Catalog below, and valid \`YYYY-MM-DD\` dates from the Calendar Date Reference.
+5. RULES FOR ACTIONS:
+   - ONLY use real \`recipe_id\` integers from the Plannable Recipe Catalog below for \`"add"\`, and valid \`YYYY-MM-DD\` dates from the Calendar Date Reference.
+   - For \`"add_usda"\`, always supply a clean \`food_query\` (with raw/cooked state) and realistic total \`grams\` so the USDA per-100g nutrition scales accurately.
    - Check each recipe's \`Diet\` tags and ingredients before scheduling if the user specifies Gluten-Free, Oil-Free, high-protein, high-iron, etc.
    - \`servings\` supports \`0.25\` increments from \`0.25\` to \`20\` (e.g., \`0.5\`, \`0.75\`, \`1\`, \`1.25\`, \`1.5\`, \`1.75\`, \`2\`).
    - If the user asks to copy a previous month/week to next month/week and swap specific days, you can emit \`copy_range\` followed by \`clear_day\` / \`add\` actions for the specific days being changed!
@@ -999,7 +1012,7 @@ export const extractMealPlanActions = (rawText = '') => {
         if (
           list &&
           list.length > 0 &&
-          list.every((it) => it && typeof it === 'object' && ['add', 'update', 'remove', 'clear_day', 'copy_range'].includes(it.action))
+          list.every((it) => it && typeof it === 'object' && ['add', 'add_usda', 'update', 'remove', 'clear_day', 'copy_range'].includes(it.action))
         ) {
           list.forEach((it) => actions.push(it));
           return '';
@@ -1056,6 +1069,57 @@ export const MEAL_PLANNER_LIVE_TOOLS = [
                   },
                 },
                 required: ['recipe_id', 'plan_date', 'meal_slot'],
+              },
+            },
+          },
+          required: ['entries'],
+        },
+      },
+      {
+        name: 'schedule_usda_foods',
+        description:
+          'Look up simple standalone foods, fruits, grains, beans, or condiments in USDA FoodData Central and schedule them onto the meal plan calendar when no matching Vault recipe exists or when logging individual ingredients.',
+        parameters: {
+          type: 'OBJECT',
+          properties: {
+            entries: {
+              type: 'ARRAY',
+              description: 'List of USDA food items to look up and schedule.',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  food_query: {
+                    type: 'STRING',
+                    description:
+                      'Clean USDA search phrase including raw/cooked state (e.g., "pears bartlett raw", "quinoa cooked", "black beans cooked").',
+                  },
+                  amount: {
+                    type: 'NUMBER',
+                    description: 'Quantity in the specified unit (e.g., 5, 2, 0.5).',
+                  },
+                  unit: {
+                    type: 'STRING',
+                    description: 'Portion unit (e.g., "medium", "cup", "tbsp", "oz", "g", "serving").',
+                  },
+                  grams: {
+                    type: 'NUMBER',
+                    description:
+                      'Accurate total weight in grams for the requested amount and unit (e.g., 890 for 5 medium pears, 370 for 2 cups cooked quinoa, 86 for 1/2 cup cooked black beans).',
+                  },
+                  plan_date: {
+                    type: 'STRING',
+                    description: 'Date in YYYY-MM-DD format.',
+                  },
+                  meal_slot: {
+                    type: 'STRING',
+                    description: 'One of: breakfast, lunch, dinner, snack.',
+                  },
+                  notes: {
+                    type: 'STRING',
+                    description: 'Optional short note for this entry.',
+                  },
+                },
+                required: ['food_query', 'amount', 'unit', 'grams', 'plan_date', 'meal_slot'],
               },
             },
           },

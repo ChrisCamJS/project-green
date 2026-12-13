@@ -229,6 +229,29 @@
   line-height: 1.5;
 }
 
+.floating-emma-suggestions-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.45rem;
+}
+
+.floating-emma-suggestions-toggle {
+  background: transparent;
+  border: none;
+  padding: 0.05rem 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted, #718096);
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.floating-emma-suggestions-toggle:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 .floating-emma-quick-prompts {
   display: flex;
   flex-wrap: wrap;

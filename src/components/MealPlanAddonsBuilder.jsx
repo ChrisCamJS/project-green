@@ -9,32 +9,95 @@ const USDA_PORTION_UNITS = [
   { id: '1/2 cup', label: '1/2 cup (120g)', gramsPerUnit: 120 },
   { id: 'cup', label: 'cup (240g)', gramsPerUnit: 240 },
   { id: 'oz', label: 'oz (28.35g)', gramsPerUnit: 28.35 },
+  { id: 'lb', label: 'lb (453.6g)', gramsPerUnit: 453.59 },
   { id: 'packet', label: 'packet (10g)', gramsPerUnit: 10 },
   { id: 'serving', label: 'USDA serving', gramsPerUnit: null },
   { id: 'g', label: 'grams (g)', gramsPerUnit: 1 },
 ];
 
+const normalizeUnitKey = (unitId) => {
+  const raw = String(unitId || '').trim().toLowerCase();
+  if (!raw) return 'serving';
+  if (raw === 'g' || raw === 'gram' || raw === 'grams') return 'g';
+  if (raw === 'oz' || raw === 'ounce' || raw === 'ounces') return 'oz';
+  if (raw === 'lb' || raw === 'lbs' || raw === 'pound' || raw === 'pounds') return 'lb';
+  if (raw === 'cup' || raw === 'cups') return 'cup';
+  if (raw === 'tbsp' || raw === 'tbsps' || raw === 'tablespoon' || raw === 'tablespoons') return 'tbsp';
+  if (raw === 'tsp' || raw === 'tsps' || raw === 'teaspoon' || raw === 'teaspoons') return 'tsp';
+  if (raw === 'ml' || raw === 'milliliter' || raw === 'milliliters') return 'g';
+  return raw;
+};
+
 const computeUsdaGrams = (food, amount, unitId) => {
   const qty = Math.max(0.1, Number(amount) || 1);
-  if (unitId === 'serving') {
-    return Math.round(qty * (Number(food?.servingGrams) || 30) * 10) / 10;
+  const normUnit = normalizeUnitKey(unitId);
+  if (normUnit === 'serving') {
+    return Math.round(qty * (Number(food?.servingGrams) || 100) * 10) / 10;
   }
-  if (unitId === 'tbsp' && food?.defaultUnit === 'tbsp' && Number(food?.servingGrams) > 0 && Number(food?.defaultAmount) > 0) {
+  if (normUnit === 'tbsp' && food?.defaultUnit === 'tbsp' && Number(food?.servingGrams) > 0 && Number(food?.defaultAmount) > 0) {
     const perDefaultTbsp = Number(food.servingGrams) / Number(food.defaultAmount);
     return Math.round(qty * perDefaultTbsp * 10) / 10;
   }
-  if (unitId === 'tsp' && food?.defaultUnit === 'tsp' && Number(food?.servingGrams) > 0 && Number(food?.defaultAmount) > 0) {
+  if (normUnit === 'tsp' && food?.defaultUnit === 'tsp' && Number(food?.servingGrams) > 0 && Number(food?.defaultAmount) > 0) {
     const perDefaultTsp = Number(food.servingGrams) / Number(food.defaultAmount);
     return Math.round(qty * perDefaultTsp * 10) / 10;
   }
-  const spec = USDA_PORTION_UNITS.find((u) => u.id === unitId);
-  const perUnit = spec?.gramsPerUnit ?? 15;
+  const spec = USDA_PORTION_UNITS.find((u) => u.id === normUnit);
+  const perUnit = spec?.gramsPerUnit ?? (Number(food?.servingGrams) || 100);
   return Math.round(qty * perUnit * 10) / 10;
 };
 
-const computeUsdaPortionSnapshot = (food, amount, unitId, category = 'condiment') => {
+export const pickBestUsdaFoodMatch = (foods = [], query = '') => {
+  if (!Array.isArray(foods) || foods.length === 0) return null;
+  const tokens = String(query || '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 2);
+
+  let best = foods[0];
+  let bestScore = -Infinity;
+
+  foods.forEach((food, idx) => {
+    const desc = String(food?.description || '').toLowerCase();
+    const dataType = String(food?.data_type || '').toLowerCase();
+    let score = 0;
+
+    if (dataType.includes('foundation')) score += 25;
+    else if (dataType.includes('sr legacy')) score += 22;
+    else if (dataType.includes('survey')) score += 16;
+    else if (dataType.includes('curated')) score += 12;
+    else if (dataType.includes('branded')) score -= 10;
+
+    tokens.forEach((tok) => {
+      if (desc.includes(tok)) score += 15;
+    });
+
+    // Slight preference for shorter, cleaner descriptions and earlier API order
+    score -= Math.min(12, desc.length / 12);
+    score -= idx * 0.5;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = food;
+    }
+  });
+
+  return best;
+};
+
+export const computeUsdaPortionSnapshot = (
+  food,
+  amount,
+  unitId,
+  category = 'condiment',
+  gramsOverride = null
+) => {
   const qty = Math.max(0.1, Number(amount) || 1);
-  const grams = computeUsdaGrams(food, qty, unitId);
+  const parsedOverride = Number(gramsOverride);
+  const grams =
+    Number.isFinite(parsedOverride) && parsedOverride > 0
+      ? Math.round(parsedOverride * 10) / 10
+      : computeUsdaGrams(food, qty, unitId);
   const scale = grams / 100;
   const p = food?.per100g || {};
 

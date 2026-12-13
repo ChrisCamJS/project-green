@@ -355,11 +355,11 @@ export const AuthProvider = ({ children }) => {
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <span>Current Balance:</span>
-                                <strong style={{ color: '#c05621' }}>{currentBalance.toFixed(1)} tokens</strong>
+                                <strong style={{ color: '#c05621' }}>{Number(currentBalance.toFixed(2))} tokens</strong>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <span>Required for This Action:</span>
-                                <strong>{outOfTokensRequired.toFixed(1)} {outOfTokensUnit.toLowerCase()}</strong>
+                                <strong>{Number(outOfTokensRequired.toFixed(2))} {outOfTokensUnit.toLowerCase()}</strong>
                             </div>
                         </div>
 
