@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { buildSocialKit, downloadRecipeImage } from '../utils/socialStudioUtils';
+import ThemedSelect from './ThemedSelect';
 import './SocialStudio.css';
 
 const PLATFORMS = [
@@ -83,7 +84,7 @@ export default function SocialStudio({
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Filter recipes"
           />
-          <select
+          <ThemedSelect
             className="social-studio-select"
             value={selectedRecipeId || ''}
             onChange={(e) => onSelectRecipe(e.target.value)}
@@ -95,7 +96,7 @@ export default function SocialStudio({
                 #{r.id} — {r.title}
               </option>
             ))}
-          </select>
+          </ThemedSelect>
           <span className="social-studio-count">
             {filteredRecipes.length} {filteredRecipes.length === 1 ? 'recipe' : 'recipes'}
           </span>

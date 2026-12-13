@@ -1,9 +1,10 @@
-const CACHE_NAME = 'veggie-vault-shell-v1';
+const CACHE_NAME = 'veggie-vault-shell-v2';
 const SHELL_ASSETS = [
   '/manifest.json',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
+  '/pwa-badge-96x96.png',
   '/apple-touch-icon.png',
 ];
 
@@ -80,7 +81,7 @@ self.addEventListener('push', (event) => {
     body: 'You have a new update in the Vault.',
     url: '/',
     icon: '/pwa-192x192.png',
-    badge: '/pwa-192x192.png',
+    badge: '/pwa-badge-96x96.png',
   };
   if (event.data) {
     try {
@@ -98,7 +99,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: payload.icon || '/pwa-192x192.png',
-      badge: payload.badge || '/pwa-192x192.png',
+      badge: payload.badge || '/pwa-badge-96x96.png',
       data: { url: payload.url || '/' },
     })
   );

@@ -1163,3 +1163,49 @@ html[data-theme='dark'] .profile-empty-recipes p,
 html[data-theme='dark'] .profile-wellness-empty p {
   color: #94a3b8;
 }
+
+.profile-push-status {
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.profile-secondary-btn {
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-secondary-btn:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+html[data-theme='dark'] .profile-push-status {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .profile-secondary-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .profile-secondary-btn:hover:not(:disabled) {
+  background: #334155;
+}
+
+html[data-theme='dark'] .profile-alert.success {
+  background-color: rgba(20, 83, 45, 0.35);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .profile-alert.error {
+  background-color: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}

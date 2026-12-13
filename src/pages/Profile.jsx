@@ -1521,7 +1521,7 @@ export default function Profile() {
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <div style={{ fontSize: '0.9rem', color: '#334155' }}>
+                <div className="profile-push-status">
                   <strong>Status:</strong>{' '}
                   {pushStatus.subscribed
                     ? '✅ Enabled on this device'
@@ -1545,15 +1545,7 @@ export default function Profile() {
                       type="button"
                       onClick={handleSendTestPush}
                       disabled={pushBusy}
-                      style={{
-                        padding: '0.65rem 1rem',
-                        borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        background: '#ffffff',
-                        color: '#1e293b',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
+                      className="profile-secondary-btn"
                     >
                       📨 Send Test Notification
                     </button>

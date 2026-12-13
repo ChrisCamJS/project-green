@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
+import ThemedSelect from './ThemedSelect';
 import './AdminUsagePanel.css';
 
 const formatNumber = (val) => Number(val || 0).toLocaleString();
@@ -494,7 +495,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <select
+        <ThemedSelect
           className="usage-period-select"
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
@@ -505,8 +506,8 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           <option value="7d">Range: Last Week</option>
           <option value="30d">Range: Last 30 Days</option>
           <option value="90d">Range: Last 90 Days</option>
-        </select>
-        <select
+        </ThemedSelect>
+        <ThemedSelect
           className="usage-sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
@@ -519,7 +520,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           <option value="vault_tokens">Sort: Most Vault Tokens Spent</option>
           <option value="recipes">Sort: Most Recipes Created</option>
           <option value="storage">Sort: Most DB Storage</option>
-        </select>
+        </ThemedSelect>
       </div>
 
       {error && (

@@ -14,6 +14,8 @@ import { showAlert } from '../utils/alertModal';
 import { extractRecipeIdeas } from '../utils/recipeIdeas';
 import FitnessTrackerPanel from '../components/FitnessTrackerPanel';
 import LiveChat from '../components/LiveChat';
+import ThemedSelect from '../components/ThemedSelect';
+import ThemedDateInput from '../components/ThemedDateInput';
 import MealPlanAddonsBuilder, {
   UsdaFoodSearchPicker,
   computeUsdaPortionSnapshot,
@@ -2856,23 +2858,26 @@ export default function MealPlanner() {
               <div className="mp-schedule-grid">
                 <label>
                   <span>Date</span>
-                  <input
-                    type="date"
+                  <ThemedDateInput
                     value={pickerDate}
                     onChange={(e) => setPickerDate(e.target.value)}
-                    required
+                    aria-label="Meal date"
                   />
                 </label>
 
                 <label>
                   <span>Meal Slot</span>
-                  <select value={pickerSlot} onChange={(e) => setPickerSlot(e.target.value)}>
+                  <ThemedSelect
+                    value={pickerSlot}
+                    onChange={(e) => setPickerSlot(e.target.value)}
+                    aria-label="Meal Slot"
+                  >
                     {MEAL_SLOTS.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.icon} {s.label}
                       </option>
                     ))}
-                  </select>
+                  </ThemedSelect>
                 </label>
 
                 {pickerEntryMode === 'recipe' && (
@@ -2995,23 +3000,26 @@ export default function MealPlanner() {
               <div className="mp-schedule-grid">
                 <label>
                   <span>Date</span>
-                  <input
-                    type="date"
+                  <ThemedDateInput
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    required
+                    aria-label="Edit meal date"
                   />
                 </label>
 
                 <label>
                   <span>Meal Slot</span>
-                  <select value={editSlot} onChange={(e) => setEditSlot(e.target.value)}>
+                  <ThemedSelect
+                    value={editSlot}
+                    onChange={(e) => setEditSlot(e.target.value)}
+                    aria-label="Edit meal slot"
+                  >
                     {MEAL_SLOTS.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.icon} {s.label}
                       </option>
                     ))}
-                  </select>
+                  </ThemedSelect>
                 </label>
 
                 {editingEntry.entryType !== 'usda' && (
@@ -3238,20 +3246,18 @@ export default function MealPlanner() {
                 <div className="mp-schedule-grid">
                   <label>
                     <span>{copyMode === 'week' ? 'Source Week Starting' : 'Copy From Date'}</span>
-                    <input
-                      type="date"
+                    <ThemedDateInput
                       value={copySourceStart}
                       onChange={(e) => setCopySourceStart(e.target.value)}
-                      required
+                      aria-label="Source start date"
                     />
                   </label>
                   <label>
                     <span>{copyMode === 'week' ? 'Target Week Starting' : 'Target Start Date'}</span>
-                    <input
-                      type="date"
+                    <ThemedDateInput
                       value={copyTargetStart}
                       onChange={(e) => setCopyTargetStart(e.target.value)}
-                      required
+                      aria-label="Target start date"
                     />
                   </label>
                   <label>

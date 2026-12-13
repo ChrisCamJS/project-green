@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { api } from '../services/api';
+import ThemedSelect from './ThemedSelect';
 import './AdminBetaTrackerPanel.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
@@ -180,7 +181,7 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                                     <strong className="beta-tracker-title">#{item.id} — {item.title}</strong>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                                    <select
+                                    <ThemedSelect
                                         value={item.status}
                                         onChange={(e) => handleStatusChange(item, e.target.value)}
                                         className="beta-tracker-status-select"
@@ -189,7 +190,7 @@ export default function AdminBetaTrackerPanel({ addToast }) {
                                         {STATUS_OPTIONS.map((opt) => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                                         ))}
-                                    </select>
+                                    </ThemedSelect>
                                     <button
                                         type="button"
                                         onClick={() => handleDelete(item.id)}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../services/api';
 import { resolveRecipeImageUrl, getUsdaFoodEmoji } from '../utils/mealPlanUtils';
+import ThemedSelect from './ThemedSelect';
 
 const USDA_PORTION_UNITS = [
   { id: 'tbsp', label: 'tbsp (15g)', gramsPerUnit: 15 },
@@ -405,13 +406,13 @@ export function UsdaFoodSearchPicker({
             </label>
             <label>
               <span>Unit</span>
-              <select value={unit} onChange={(e) => setUnit(e.target.value)}>
+              <ThemedSelect value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Portion Unit">
                 {availableUnits.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.label}
                   </option>
                 ))}
-              </select>
+              </ThemedSelect>
             </label>
           </div>
 
@@ -634,21 +635,23 @@ export default function MealPlanAddonsBuilder({
               value={recipeQuery}
               onChange={(e) => setRecipeQuery(e.target.value)}
             />
-            <select
+            <ThemedSelect
               value={recipeCategory}
               onChange={(e) => setRecipeCategory(e.target.value)}
               className="mp-recipe-addon-cat"
+              aria-label="Sauce or side category"
             >
               <option value="sauce">🥣 Sauce / Dressing</option>
               <option value="side">🥗 Side Dish</option>
-            </select>
+            </ThemedSelect>
           </div>
 
           <div className="mp-recipe-addon-select-row">
-            <select
+            <ThemedSelect
               value={selectedAddonRecipeId}
               onChange={(e) => setSelectedAddonRecipeId(e.target.value)}
               className="mp-recipe-addon-dropdown"
+              aria-label="Choose a Vault Sauce or Side Recipe"
             >
               <option value="">-- Choose a Vault Sauce / Side Recipe --</option>
               {sortedAddonRecipes.map((r) => (
@@ -656,7 +659,7 @@ export default function MealPlanAddonsBuilder({
                   {r.title} {r.calories ? `(${r.calories} kcal/srv)` : ''}
                 </option>
               ))}
-            </select>
+            </ThemedSelect>
 
             <label className="mp-recipe-addon-servings">
               <span>Servings</span>

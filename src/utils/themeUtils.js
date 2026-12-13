@@ -1,11 +1,11 @@
 export const THEME_STORAGE_KEY = 'veggieVault_theme';
 
 export const getStoredTheme = () => {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 };
 
@@ -14,6 +14,10 @@ export const applyTheme = (theme) => {
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', normalized);
     document.documentElement.style.colorScheme = normalized;
+    const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (schemeMeta) {
+      schemeMeta.setAttribute('content', normalized);
+    }
   }
   if (typeof window !== 'undefined') {
     try {

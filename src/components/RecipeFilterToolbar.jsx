@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import SearchBar from './SearchBar';
 import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
+import ThemedSelect from './ThemedSelect';
 import './RecipeFilterToolbar.css';
 
 const DIETARY_OPTIONS = [
@@ -103,7 +104,7 @@ export default function RecipeFilterToolbar({
               </div>
 
               <div className="rft-section-title">Rating</div>
-              <select
+              <ThemedSelect
                 className="rft-rating-select"
                 value={minRating}
                 onChange={(e) => onRatingChange(Number(e.target.value) || 0)}
@@ -114,7 +115,7 @@ export default function RecipeFilterToolbar({
                 <option value={3}>⭐ 3+ Stars</option>
                 <option value={2}>⭐ 2+ Stars</option>
                 <option value={1}>⭐ 1+ Stars</option>
-              </select>
+              </ThemedSelect>
 
               {hasAnyActive && (
                 <button

@@ -1,0 +1,168 @@
+.vv-themed-date-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 0.78rem;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e0;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 0.94rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.vv-themed-date-dialog {
+  width: 100%;
+  max-width: 330px;
+  background-color: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 0.95rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+}
+
+.vv-themed-date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.vv-themed-date-header strong {
+  font-size: 0.96rem;
+}
+
+.vv-themed-date-nav {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vv-themed-date-weekdays,
+.vv-themed-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.vv-themed-date-weekdays {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 0.35rem;
+}
+
+.vv-themed-date-cell {
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #1e293b;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.vv-themed-date-cell:hover {
+  background-color: #f1f5f9;
+}
+
+.vv-themed-date-cell.today {
+  border: 1.5px solid #22c55e;
+}
+
+.vv-themed-date-cell.selected {
+  background-color: #2f855a;
+  color: #ffffff;
+}
+
+.vv-themed-date-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.vv-themed-date-today-btn,
+.vv-themed-date-close-btn {
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vv-themed-date-today-btn {
+  border-color: #22c55e;
+  color: #166534;
+  background-color: #ecfdf5;
+}
+
+html[data-theme='dark'] .vv-themed-date-trigger {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vv-themed-date-dialog {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .vv-themed-date-nav {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vv-themed-date-weekdays {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .vv-themed-date-cell {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .vv-themed-date-cell:hover {
+  background-color: #1e293b;
+}
+
+html[data-theme='dark'] .vv-themed-date-cell.selected {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .vv-themed-date-footer {
+  border-top-color: #1e293b;
+}
+
+html[data-theme='dark'] .vv-themed-date-close-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .vv-themed-date-today-btn {
+  background-color: rgba(20, 83, 45, 0.4);
+  border-color: #22c55e;
+  color: #86efac;
+}

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ThemedSelect from './ThemedSelect';
 import {
     QUICK_WORKOUT_PRESETS,
     parseWorkoutImportFile,
@@ -190,7 +191,7 @@ const FitnessTrackerPanel = ({
             </div>
 
             <form className="mp-fitness-form" onSubmit={handleAdd}>
-                <select
+                <ThemedSelect
                     value={activityType}
                     onChange={(e) => setActivityType(e.target.value)}
                     className="mp-fitness-select"
@@ -201,7 +202,7 @@ const FitnessTrackerPanel = ({
                             {opt.label}
                         </option>
                     ))}
-                </select>
+                </ThemedSelect>
 
                 {activityType === 'other' && (
                     <input
@@ -237,7 +238,7 @@ const FitnessTrackerPanel = ({
                     {saving ? 'Adding...' : '+ Log Workout'}
                 </button>
 
-                <select
+                <ThemedSelect
                     value=""
                     onChange={(e) => {
                         const idx = Number(e.target.value);
@@ -255,7 +256,7 @@ const FitnessTrackerPanel = ({
                             {preset.label}
                         </option>
                     ))}
-                </select>
+                </ThemedSelect>
 
                 <input
                     ref={fileInputRef}
