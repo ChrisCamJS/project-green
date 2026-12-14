@@ -167,7 +167,7 @@ const EmmasRecipeEngine = () => {
     });
 
     const [engineMode, setEngineMode] = useState(() =>
-        initialPrefill ? (initialPrefill.prefillMode === 'full' ? 'full' : 'draft') : 'chat'
+        initialPrefill ? (initialPrefill.prefillMode === 'full' ? 'full' : 'draft') : 'full'
     );
     const [prefillPrompt, setPrefillPrompt] = useState(() =>
         String(initialPrefill?.prefillPrompt || '')

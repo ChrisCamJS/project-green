@@ -2850,6 +2850,12 @@ html[data-theme='dark'] .mp-emma-header {
   border-bottom-color: #3b0764;
 }
 
+html[data-theme='dark'] .mp-emma-avatar {
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 100%);
+  border: 1px solid #7c3aed;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.35);
+}
+
 html[data-theme='dark'] .mp-emma-mode-tabs {
   background-color: #0b1120;
   border: 1px solid #334155;

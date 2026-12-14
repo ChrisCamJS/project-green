@@ -301,33 +301,6 @@ const BuyTokens = () => {
         </div>
       )}
 
-      <section className="buy-tokens-hero">
-        <div className="buy-tokens-hero-copy">
-          <h1>Upgrade or Top Up Tokens</h1>
-          <p className="buy-tokens-subtitle">
-            Go Premium for unlimited Emma chat, free Meal Planner AI, upgraded voice audio, and {premiumMonthlyTokens} monthly tokens — or buy token packs anytime ($5.00 minimum).
-          </p>
-          <div className="buy-tokens-rate-pill">
-            <strong>$1.00 USD = {tokensPerDollar} Tokens (5/$1 on $20+)</strong>
-            <span>($5.00 min • Tokens never expire)</span>
-          </div>
-        </div>
-
-        <div className="buy-tokens-balance-card">
-          <span className="balance-card-label">
-            Current Plan: <strong>{isAdminUser ? '👑 Admin (Full Premium)' : isPremiumMember ? '👑 Premium' : 'Basic'}</strong>
-          </span>
-          <strong className="balance-card-value">{Number(currentBalance.toFixed(2))}</strong>
-          <span className="balance-card-unit">Generation Tokens</span>
-          <ul className="balance-card-costs">
-            <li>📸 Full Masterpiece + Photo + Micros: <strong>1.0 Token</strong></li>
-            <li>🔬 Draft Photo or Deep Dive Upgrade: <strong>0.5 Tokens</strong></li>
-            <li>🎙️ Live Audio Session with Emma: <strong>0.10 Tokens / min</strong></li>
-            <li>📅 Meal Planner AI: <strong>{isPremiumMember ? 'FREE (Premium)' : '0.05 Tokens / msg'}</strong></li>
-          </ul>
-        </div>
-      </section>
-
       <section className="premium-membership-card" aria-label="Premium Membership">
         <div className="premium-membership-header">
           <div>
@@ -376,6 +349,33 @@ const BuyTokens = () => {
           <li>🎙️ <strong>Upgraded Emma Studio Voice</strong> for recipes &amp; conversation chats</li>
           <li>📖 <strong>Write &amp; Publish Cooking Stories</strong> + 👑 Vault VIP Achievement</li>
         </ul>
+      </section>
+
+      <section className="buy-tokens-hero">
+        <div className="buy-tokens-hero-copy">
+          <h1>Upgrade or Top Up Tokens</h1>
+          <p className="buy-tokens-subtitle">
+            Go Premium for unlimited Emma chat, free Meal Planner AI, upgraded voice audio, and {premiumMonthlyTokens} monthly tokens — or buy token packs anytime ($5.00 minimum).
+          </p>
+          <div className="buy-tokens-rate-pill">
+            <strong>$1.00 USD = {tokensPerDollar} Tokens (5/$1 on $20+)</strong>
+            <span>($5.00 min • Tokens never expire)</span>
+          </div>
+        </div>
+
+        <div className="buy-tokens-balance-card">
+          <span className="balance-card-label">
+            Current Plan: <strong>{isAdminUser ? '👑 Admin (Full Premium)' : isPremiumMember ? '👑 Premium' : 'Basic'}</strong>
+          </span>
+          <strong className="balance-card-value">{Number(currentBalance.toFixed(2))}</strong>
+          <span className="balance-card-unit">Generation Tokens</span>
+          <ul className="balance-card-costs">
+            <li>📸 Full Masterpiece + Photo + Micros: <strong>1.0 Token</strong></li>
+            <li>🔬 Draft Photo or Deep Dive Upgrade: <strong>0.5 Tokens</strong></li>
+            <li>🎙️ Live Audio Session with Emma: <strong>0.10 Tokens / min</strong></li>
+            <li>📅 Meal Planner AI: <strong>{isPremiumMember ? 'FREE (Premium)' : '0.05 Tokens / msg'}</strong></li>
+          </ul>
+        </div>
       </section>
 
       <form className="buy-tokens-grid" onSubmit={handleCheckout}>

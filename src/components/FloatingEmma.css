@@ -58,7 +58,7 @@
 
 .floating-emma-hidden-tab {
   position: fixed;
-  bottom: 20px;
+  bottom: 14px;
   right: 0;
   z-index: 1200;
   padding: 0.45rem 0.7rem;
@@ -514,6 +514,10 @@
     right: 12px;
     bottom: 12px;
     gap: 0.3rem;
+  }
+
+  .floating-emma-hidden-tab {
+    bottom: 12px;
   }
 
   .floating-emma-pill {

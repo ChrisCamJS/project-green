@@ -15,18 +15,20 @@ import AchievementUnlockModal from './AchievementUnlockModal';
 
 const Layout = ({children}) => {
     return (
-        <div className='app-container'>
+        <>
+            <div className='app-container'>
                 <Header />
                 <main className='main-content'>
                     {children}
                 </main>
                 <Footer />
-                <InstallAppBanner />
-                <MealPlanModal />
-                <AchievementUnlockModal />
-                <FloatingEmma />
-                <ScrollToTop />
-         </div>
+            </div>
+            <InstallAppBanner />
+            <MealPlanModal />
+            <AchievementUnlockModal />
+            <FloatingEmma />
+            <ScrollToTop />
+        </>
     );
 }
 
