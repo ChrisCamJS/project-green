@@ -301,45 +301,138 @@ $escapedDescription = htmlspecialchars($description, ENT_QUOTES, 'UTF-8');
 $escapedImage = htmlspecialchars($image, ENT_QUOTES, 'UTF-8');
 $escapedImageType = htmlspecialchars($imageMime, ENT_QUOTES, 'UTF-8');
 $escapedUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+
+// Build full readable HTML article for AI fetchers (Gemini, ChatGPT, Googlebot) & no-JS clients
+$articleParts = [];
+$articleParts[] = '<article id="ssr-recipe-content" itemscope itemtype="https://schema.org/Recipe">';
+$articleParts[] = '<h1 itemprop="name">' . $escapedTitle . '</h1>';
+
+if (is_array($recipe)) {
+    $metaBits = [];
+    if (!empty($recipe['author_name'])) {
+        $metaBits[] = 'By @' . htmlspecialchars((string)$recipe['author_name'], ENT_QUOTES, 'UTF-8');
+    }
+    if (!empty($recipe['prep_time_mins'])) {
+        $metaBits[] = 'Prep: ' . (int)$recipe['prep_time_mins'] . ' mins';
+    }
+    if (!empty($recipe['cook_time_mins'])) {
+        $metaBits[] = 'Cook: ' . (int)$recipe['cook_time_mins'] . ' mins';
+    }
+    if (!empty($recipe['yields'])) {
+        $metaBits[] = 'Yields: ' . htmlspecialchars((string)$recipe['yields'], ENT_QUOTES, 'UTF-8');
+    }
+    $dietBits = [];
+    if (!empty($recipe['is_oil_free'])) $dietBits[] = 'Oil-Free';
+    if (!empty($recipe['is_gluten_free'])) $dietBits[] = 'Gluten-Free';
+    if (!empty($recipe['is_sugar_free'])) $dietBits[] = 'Refined Sugar-Free';
+    if (!empty($dietBits)) {
+        $metaBits[] = implode(', ', $dietBits);
+    }
+    if (!empty($metaBits)) {
+        $articleParts[] = '<p>' . implode(' | ', $metaBits) . '</p>';
+    }
+
+    $fullDesc = trim((string)($recipe['description'] ?? ''));
+    if ($fullDesc !== '') {
+        $articleParts[] = '<p itemprop="description">' . htmlspecialchars(strip_tags($fullDesc), ENT_QUOTES, 'UTF-8') . '</p>';
+    }
+
+    if (!empty($recipe['ingredients']) && is_array($recipe['ingredients'])) {
+        $articleParts[] = '<h2>Ingredients</h2><ul>';
+        foreach ($recipe['ingredients'] as $ing) {
+            $ingName = is_array($ing) ? trim((string)($ing['ingredient_name'] ?? $ing['name'] ?? '')) : trim((string)$ing);
+            if ($ingName !== '') {
+                $articleParts[] = '<li itemprop="recipeIngredient">' . htmlspecialchars($ingName, ENT_QUOTES, 'UTF-8') . '</li>';
+            }
+        }
+        $articleParts[] = '</ul>';
+    }
+
+    if (!empty($recipe['instructions']) && is_array($recipe['instructions'])) {
+        $articleParts[] = '<h2>Instructions</h2><ol>';
+        foreach ($recipe['instructions'] as $step) {
+            $stepText = is_array($step) ? trim((string)($step['instruction_text'] ?? $step['text'] ?? '')) : trim((string)$step);
+            if ($stepText !== '') {
+                $articleParts[] = '<li itemprop="recipeInstructions">' . htmlspecialchars($stepText, ENT_QUOTES, 'UTF-8') . '</li>';
+            }
+        }
+        $articleParts[] = '</ol>';
+    }
+
+    if (!empty($recipe['macros']) && is_array($recipe['macros'])) {
+        $m = $recipe['macros'];
+        $macroBits = [];
+        if (isset($m['calories'])) $macroBits[] = 'Calories: ' . round((float)$m['calories']) . ' kcal';
+        if (isset($m['protein_g'])) $macroBits[] = 'Protein: ' . round((float)$m['protein_g'], 1) . 'g';
+        if (isset($m['carbs_g'])) $macroBits[] = 'Carbs: ' . round((float)$m['carbs_g'], 1) . 'g';
+        if (isset($m['fat_g'])) $macroBits[] = 'Fat: ' . round((float)$m['fat_g'], 1) . 'g';
+        if (isset($m['fiber_g'])) $macroBits[] = 'Fiber: ' . round((float)$m['fiber_g'], 1) . 'g';
+        if (!empty($macroBits)) {
+            $articleParts[] = '<h2>Nutrition (Per Serving)</h2><p>' . implode(' | ', $macroBits) . '</p>';
+        }
+    }
+} else {
+    $articleParts[] = '<p>' . $escapedDescription . '</p>';
+}
+$articleParts[] = '</article>';
+$recipeArticleHtml = implode("\n", $articleParts);
+
+$metaTagsBlock = <<<HTML
+    <title>{$escapedTitle} | The Veggie Vault</title>
+    <meta name="description" content="{$escapedDescription}" />
+    <link rel="canonical" href="{$escapedUrl}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="The Veggie Vault" />
+    <meta property="og:title" content="{$escapedTitle}" />
+    <meta property="og:description" content="{$escapedDescription}" />
+    <meta property="og:image" content="{$escapedImage}" />
+    <meta property="og:image:secure_url" content="{$escapedImage}" />
+    <meta property="og:image:type" content="{$escapedImageType}" />
+    <meta property="og:image:alt" content="{$escapedTitle}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="{$escapedUrl}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@VeggieVault" />
+    <meta name="twitter:title" content="{$escapedTitle}" />
+    <meta name="twitter:description" content="{$escapedDescription}" />
+    <meta name="twitter:image" content="{$escapedImage}" />
+    <meta name="twitter:image:alt" content="{$escapedTitle}" />
+HTML;
+if ($recipeSchema) {
+    $metaTagsBlock .= "\n    <script type=\"application/ld+json\">" . json_encode($recipeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>";
+}
+
+$spaIndexPath = __DIR__ . '/index.html';
+$isDirectBotHandler = strpos((string)($_SERVER['REQUEST_URI'] ?? ''), 'bot-handler.php') !== false;
+
+if (!$isDirectBotHandler && is_file($spaIndexPath)) {
+    $spaHtml = @file_get_contents($spaIndexPath);
+    if ($spaHtml !== false && strpos($spaHtml, '<div id="root"></div>') !== false) {
+        // Strip generic homepage title/canonical/description/og/twitter tags so recipe-specific tags are primary
+        $spaHtml = preg_replace('/<title>.*?<\/title>/is', '', $spaHtml);
+        $spaHtml = preg_replace('/<link\s+rel=["\']canonical["\'][^>]*>/i', '', (string)$spaHtml);
+        $spaHtml = preg_replace('/<meta\s+name=["\']description["\'][^>]*>/i', '', (string)$spaHtml);
+        $spaHtml = preg_replace('/<meta\s+property=["\']og:[^"\']+["\'][^>]*>/i', '', (string)$spaHtml);
+        $spaHtml = preg_replace('/<meta\s+name=["\']twitter:[^"\']+["\'][^>]*>/i', '', (string)$spaHtml);
+
+        $spaHtml = str_replace('</head>', $metaTagsBlock . "\n  </head>", (string)$spaHtml);
+        $spaHtml = str_replace('<div id="root"></div>', '<div id="root">' . $recipeArticleHtml . '</div>', $spaHtml);
+        echo $spaHtml;
+        exit;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <title><?= $escapedTitle ?> | The Veggie Vault</title>
-    <meta name="description" content="<?= $escapedDescription ?>" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="<?= $escapedUrl ?>" />
-
-    <!-- Open Graph for Facebook/WhatsApp/LinkedIn/Discord/Slack -->
-    <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="The Veggie Vault" />
-    <meta property="og:title" content="<?= $escapedTitle ?>" />
-    <meta property="og:description" content="<?= $escapedDescription ?>" />
-    <meta property="og:image" content="<?= $escapedImage ?>" />
-    <meta property="og:image:secure_url" content="<?= $escapedImage ?>" />
-    <meta property="og:image:type" content="<?= $escapedImageType ?>" />
-    <meta property="og:image:alt" content="<?= $escapedTitle ?>" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:url" content="<?= $escapedUrl ?>" />
-
-    <!-- Twitter / X Cards -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@VeggieVault" />
-    <meta name="twitter:title" content="<?= $escapedTitle ?>" />
-    <meta name="twitter:description" content="<?= $escapedDescription ?>" />
-    <meta name="twitter:image" content="<?= $escapedImage ?>" />
-    <meta name="twitter:image:alt" content="<?= $escapedTitle ?>" />
-
-    <?php if ($recipeSchema): ?>
-    <script type="application/ld+json"><?= json_encode($recipeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
-    <?php endif; ?>
+    <?= $metaTagsBlock ?>
 </head>
 <body>
     <main>
-        <h1><?= $escapedTitle ?></h1>
-        <p><?= $escapedDescription ?></p>
+        <?= $recipeArticleHtml ?>
         <p><a href="<?= $escapedUrl ?>">View full recipe on The Veggie Vault</a></p>
     </main>
     <script>
