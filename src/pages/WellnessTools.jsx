@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './WellnessTools.css';
 import SEOHead from '../components/SEOHead';
@@ -7,6 +7,8 @@ import { SITE_URL } from '../utils/seoUtils';
 import BMICalculator from '../components/BMICalculator.jsx';
 import TDEECalculator from '../components/TDEECalculator.jsx';
 import MacroNutrientPlanner from '../components/MacroNutrientPlanner.jsx';
+import UsdaFoodExplorerModal from '../components/UsdaFoodExplorerModal.jsx';
+import { showConfirm } from '../utils/alertModal';
 
 const WELLNESS_JSON_LD = {
   '@context': 'https://schema.org',
@@ -21,6 +23,33 @@ const WELLNESS_JSON_LD = {
 
 const WellnessTools = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [usdaExplorerOpen, setUsdaExplorerOpen] = useState(false);
+
+  const isPremiumOrAdmin = Boolean(
+    user &&
+      (user.is_admin === 1 ||
+        user.is_admin === '1' ||
+        user.is_admin === true ||
+        user.role === 'admin' ||
+        user.is_premium === 1 ||
+        user.is_premium === '1' ||
+        user.is_premium === true)
+  );
+
+  const handleOpenUsdaExplorer = async () => {
+    if (!isPremiumOrAdmin) {
+      const goUpgrade = await showConfirm(
+        'The USDA Food Explorer (all 16 micronutrients + Meal Planner sync) is a Premium feature. Would you like to view Premium Membership options?',
+        'Premium Feature'
+      );
+      if (goUpgrade) {
+        navigate('/buy-tokens');
+      }
+      return;
+    }
+    setUsdaExplorerOpen(true);
+  };
 
   // Shared state between calculators so entering height/weight in BMI immediately propagates to TDEE
   const [sharedHeightFt, setSharedHeightFt] = useState(() => (user?.height_ft ? String(user.height_ft) : ''));
@@ -53,6 +82,15 @@ const WellnessTools = () => {
           <p className="wellness-subtitle">
             Powered by The Chris &amp; Emma Show. Dial in your body composition, energy expenditure, and macronutrient goals with our suite of precision tools.
           </p>
+          <div className="wellness-explorer-cta-row">
+            <button
+              type="button"
+              className="wellness-usda-explorer-btn"
+              onClick={handleOpenUsdaExplorer}
+            >
+              🔬 Open USDA Food Explorer
+            </button>
+          </div>
         </header>
 
         {/* Sync Status Banner */}
@@ -165,6 +203,11 @@ const WellnessTools = () => {
           </div>
         </section>
       </div>
+
+      <UsdaFoodExplorerModal
+        isOpen={usdaExplorerOpen}
+        onClose={() => setUsdaExplorerOpen(false)}
+      />
     </div>
   );
 };

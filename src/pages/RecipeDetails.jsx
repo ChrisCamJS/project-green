@@ -7,6 +7,7 @@ import {
   DEFAULT_IMAGE_STYLE_OPTIONS,
 } from '../services/geminiApi';
 import { getMicroCalculationInstructions, parseMicrosFromDeepDive, stripDuplicateMicroLines, cleanRecipeYields } from '../utils/promptBuilder';
+import { tryAnswerNutritionFromUsda } from '../utils/emmaUsdaQa';
 import { useEmmaVoice } from '../hooks/useEmmaVoice';
 import { showAlert, showConfirm } from '../utils/alertModal';
 import { useAuth } from '../context/AuthContext';
@@ -599,6 +600,14 @@ const RecipeDetails = () => {
       setChatHistory(updatedHistory);
 
       try {
+          if (!/\b(this\s+(dish|recipe|meal)|this|it)\b/i.test(newUserMsg)) {
+            const usdaReply = await tryAnswerNutritionFromUsda(newUserMsg, user);
+            if (usdaReply) {
+              setChatHistory([...updatedHistory, { role: 'model', parts: [{ text: usdaReply }] }]);
+              return;
+            }
+          }
+
           // We feed Emma the exact context of THIS recipe AND the published Vault catalog so she can link related dishes!
           const ingredientsList = recipe.ingredients?.map(i => i.ingredient_name).join(', ') || 'Unknown ingredients';
           const catalogToUse =

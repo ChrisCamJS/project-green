@@ -394,10 +394,13 @@ export const api = {
         });
     },
 
-    searchUsdaCondiments: (query = '') => {
-        return fetchWrapper(`/meal-plans/usda-search?q=${encodeURIComponent(query)}`, {
-            method: 'GET',
-        });
+    searchUsdaCondiments: (query = '', { explorer = false } = {}) => {
+        return fetchWrapper(
+            `/meal-plans/usda-search?q=${encodeURIComponent(query)}${explorer ? '&explorer=1' : ''}`,
+            {
+                method: 'GET',
+            }
+        );
     },
 
     copyMealPlanRange: (payload) => {

@@ -7,6 +7,7 @@ import ThemedSelect from '../ThemedSelect';
 import RecipeIdeaActions from '../RecipeIdeaActions';
 import VoiceDictationButton from '../VoiceDictationButton';
 import { getSystemInstructions, cleanRecipeTitle } from '../../utils/promptBuilder';
+import { tryAnswerNutritionFromUsda } from '../../utils/emmaUsdaQa';
 import { extractRecipeIdeas } from '../../utils/recipeIdeas';
 import {
     fetchPublishedRecipesCatalog,
@@ -349,16 +350,21 @@ const EmmasRecipeEngine = () => {
                 : isDraftMode
                     ? 'recipe_draft'
                     : null;
-            const modelReplyText = await sendChatMessage(
-                isFreeChatMode ? apiHistory.slice(-12) : apiHistory,
-                systemInstructions,
-                {
-                    ...(chatPurpose ? { purpose: chatPurpose } : {}),
-                    confirmTokenUsage,
-                    promptPurchaseTokens,
-                    syncTokenBalance,
-                }
-            );
+            const usdaReply = isFreeChatMode
+                ? await tryAnswerNutritionFromUsda(newUserMessageText, user)
+                : null;
+            const modelReplyText =
+                usdaReply ||
+                (await sendChatMessage(
+                    isFreeChatMode ? apiHistory.slice(-12) : apiHistory,
+                    systemInstructions,
+                    {
+                        ...(chatPurpose ? { purpose: chatPurpose } : {}),
+                        confirmTokenUsage,
+                        promptPurchaseTokens,
+                        syncTokenBalance,
+                    }
+                ));
 
             const hasFormattedRecipe =
                 !isChatActive &&

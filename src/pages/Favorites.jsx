@@ -22,6 +22,7 @@ const resolveAssetUrl = (path) => {
 
 export default function Favorites() {
   const { user } = useAuth();
+  const isAdmin = Boolean(user && (Number(user.is_admin) === 1 || user.is_admin === true));
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState([]);
   const [followingList, setFollowingList] = useState([]);
@@ -717,6 +718,20 @@ export default function Favorites() {
                   My Saved Recipes ({favorites.length})
                 </button>
               </div>
+              {isAdmin && pickerMode === 'story' && (
+                <button
+                  type="button"
+                  className="vault-standalone-story-btn"
+                  onClick={() => {
+                    setShowRecipePicker(false);
+                    setEditingStory(null);
+                    setEditorRecipe(null);
+                    setIsStoryEditorOpen(true);
+                  }}
+                >
+                  ✍️ Write Standalone Story (Any Topic) — with Emma AI
+                </button>
+              )}
             </div>
 
             <div className="vault-picker-list">
@@ -778,6 +793,7 @@ export default function Favorites() {
         }}
         recipe={editorRecipe}
         initialStory={editingStory}
+        allowStandalone={isAdmin}
         onSaved={handleStorySaved}
       />
 

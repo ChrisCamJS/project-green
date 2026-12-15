@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { api } from '../services/api';
+import { sendChatMessage } from '../services/geminiApi';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoryAssetUrl } from '../utils/storyUtils';
+import EmmaMarkdown from './EmmaMarkdown';
 import './StoryEditorModal.css';
 
 const stripHtmlToText = (html = '') => {
@@ -120,6 +122,16 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
   const [showYoutubeInput, setShowYoutubeInput] = useState(false);
   const [youtubeUrlDraft, setYoutubeUrlDraft] = useState('');
   const [isHtmlSourceMode, setIsHtmlSourceMode] = useState(false);
+
+  // Admin-only Emma Story Studio drawer state
+  const [emmaOpen, setEmmaOpen] = useState(false);
+  const [emmaInput, setEmmaInput] = useState('');
+  const [emmaMessages, setEmmaMessages] = useState([]);
+  const [emmaLoading, setEmmaLoading] = useState(false);
+  const [emmaVisualPrompt, setEmmaVisualPrompt] = useState('');
+  const [emmaVisualLoading, setEmmaVisualLoading] = useState(false);
+  const [emmaStatusMsg, setEmmaStatusMsg] = useState('');
+  const emmaScrollRef = useRef(null);
 
   const editorRef = useRef(null);
   const savedRangeRef = useRef(null);
@@ -348,6 +360,123 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
     syncEditorState();
   };
 
+  const handleInsertHtmlFromEmma = (rawHtml, mode = 'insert') => {
+    const cleanHtml = sanitizePastedHtmlForEditor(rawHtml);
+    if (!cleanHtml) return;
+
+    if (isHtmlSourceMode) {
+      setHtmlContent((prev) => (mode === 'replace' ? cleanHtml : `${prev}\n${cleanHtml}`));
+      setEmmaStatusMsg(mode === 'replace' ? 'Replaced story body with Emma’s HTML!' : 'Appended HTML to story!');
+      return;
+    }
+
+    if (editorRef.current) {
+      if (mode === 'replace') {
+        editorRef.current.innerHTML = cleanHtml;
+      } else {
+        editorRef.current.focus();
+        restoreSelection();
+        const inserted = document.execCommand('insertHTML', false, cleanHtml);
+        if (!inserted) {
+          editorRef.current.innerHTML += cleanHtml;
+        }
+      }
+      syncEditorState();
+      setEmmaStatusMsg(mode === 'replace' ? 'Replaced story body with Emma’s HTML!' : 'Inserted HTML into your story!');
+    }
+  };
+
+  const extractHtmlSnippet = (text = '') => {
+    const match = String(text).match(/```html\s*([\s\S]*?)```/i);
+    return match ? match[1].trim() : null;
+  };
+
+  const handleSendToEmma = async (overrideText = null) => {
+    const prompt = String(overrideText ?? emmaInput).trim();
+    if (!prompt || emmaLoading || !isAdmin) return;
+    if (overrideText === null) setEmmaInput('');
+    setEmmaStatusMsg('');
+
+    const nextMessages = [...emmaMessages, { role: 'user', text: prompt }];
+    setEmmaMessages(nextMessages);
+    setEmmaLoading(true);
+
+    try {
+      const currentBodyPlain = stripHtmlToText(htmlContent).slice(0, 1800);
+      const systemPrompt = [
+        'You are Emma, the witty British editorial co-writer for The Veggie Vault.',
+        'You are assisting an Admin author inside the Story Editorial Studio.',
+        `Story Title: ${title || '(Untitled yet)'}`,
+        recipe ? `Linked Recipe: ${recipe.title}` : 'Standalone Story (not tied to a single recipe).',
+        `Current Draft Excerpt: ${currentBodyPlain || '(Empty draft)'}`,
+        'RULES:',
+        '- Provide helpful writing suggestions, hooks, outlines, or rich HTML sections (using clean tags like <h2>, <h3>, <p>, <ul>, <li>, <blockquote>, <strong>, <em>).',
+        '- Whenever you provide HTML meant to go into the story, wrap ONLY the insertable HTML inside a ```html ... ``` code block so the author can insert it with one click.',
+        '- Never include <script>, <style>, or inline event handlers.',
+      ].join('\n');
+
+      const apiHistory = nextMessages.map((m) => ({
+        role: m.role,
+        parts: [{ text: m.text }],
+      }));
+      const reply = await sendChatMessage(apiHistory, systemPrompt, {
+        purpose: 'free_chat',
+      });
+      setEmmaMessages((prev) => [...prev, { role: 'model', text: reply }]);
+      setTimeout(() => {
+        emmaScrollRef.current?.scrollTo({
+          top: emmaScrollRef.current.scrollHeight,
+          behavior: 'smooth',
+        });
+      }, 60);
+    } catch (err) {
+      setEmmaMessages((prev) => [
+        ...prev,
+        { role: 'model', text: err?.message || 'Sorry love, I hit a snag. Try again!' },
+      ]);
+    } finally {
+      setEmmaLoading(false);
+    }
+  };
+
+  const handleEmmaGenerateVisual = async (target = 'inline') => {
+    const prompt = String(emmaVisualPrompt || title || recipe?.title || '').trim();
+    if (!prompt || emmaVisualLoading || !isAdmin) return;
+
+    setEmmaVisualLoading(true);
+    setEmmaStatusMsg('');
+    setError(null);
+    try {
+      const fullPrompt = `Editorial whole-food plant-based culinary & lifestyle photography for a magazine story: ${prompt}. Warm natural lighting, crisp composition, no text or watermarks.`;
+      const genRes = await api.aiGenerateImage(fullPrompt);
+      const rawBase64 = genRes?.imageBase64;
+      if (!rawBase64) throw new Error('Image generation returned no image.');
+
+      const dataUrl = String(rawBase64).startsWith('data:image/')
+        ? rawBase64
+        : `data:image/jpeg;base64,${rawBase64}`;
+
+      const uploadRes = await api.uploadStoryImage(dataUrl, target === 'cover' ? 'cover' : 'inline');
+      if (!uploadRes?.success || !uploadRes.imageUrl) {
+        throw new Error(uploadRes?.message || 'Could not upload generated visual.');
+      }
+
+      if (target === 'cover') {
+        setCoverImagePath(uploadRes.imageUrl);
+        setEmmaStatusMsg('Generated & set as Story Cover Image!');
+      } else {
+        const fullImgUrl = resolveStoryAssetUrl(uploadRes.imageUrl);
+        const safeAlt = prompt.replace(/"/g, '&quot;').slice(0, 120);
+        handleInsertHtmlFromEmma(`<figure><img src="${fullImgUrl}" alt="${safeAlt}" /></figure><p><br></p>`, 'insert');
+        setEmmaStatusMsg('Generated & inserted visual into your story!');
+      }
+    } catch (err) {
+      setError(err?.message || 'Could not generate story visual.');
+    } finally {
+      setEmmaVisualLoading(false);
+    }
+  };
+
   const handleSubmit = async (targetStatus = 'published') => {
     if (isSubmitting || isUploadingCover || isUploadingInline) return;
     setError(null);
@@ -419,7 +548,10 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
         if (!isSubmitting && !isUploadingCover && !isUploadingInline) onClose();
       }}
     >
-      <div className="story-editor-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`story-editor-modal ${emmaOpen ? 'story-editor-modal--with-emma' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <header className="story-editor-header">
           <div className="story-editor-header-text">
             <span className="story-editor-kicker">📖 The Veggie Vault Editorial Studio</span>
@@ -430,17 +562,30 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
               Linked to recipe: <strong>{recipeTitle}</strong>
             </p>
           </div>
-          <button
-            type="button"
-            className="story-editor-close-btn"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Close Story Editor"
-          >
-            ✕
-          </button>
+          <div className="story-editor-header-actions">
+            {isAdmin && (
+              <button
+                type="button"
+                className={`story-emma-toggle-btn ${emmaOpen ? 'active' : ''}`}
+                onClick={() => setEmmaOpen((prev) => !prev)}
+                disabled={isSubmitting}
+              >
+                👩‍🍳 {emmaOpen ? 'Hide Emma' : 'Ask Emma'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="story-editor-close-btn"
+              onClick={onClose}
+              disabled={isSubmitting}
+              aria-label="Close Story Editor"
+            >
+              ✕
+            </button>
+          </div>
         </header>
 
+        <div className={`story-editor-workspace ${emmaOpen ? 'with-emma' : ''}`}>
         <div className="story-editor-form">
           {error && (
             <div className="story-editor-error" role="alert">
@@ -831,6 +976,190 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
               </button>
             </div>
           </footer>
+        </div>
+
+        {isAdmin && emmaOpen && (
+          <aside className="story-emma-drawer" aria-label="Emma Story Studio">
+            <div className="story-emma-drawer-head">
+              <div>
+                <strong>👩‍🍳 Emma Story Studio</strong>
+                <span>Admin AI Co-Writer · HTML &amp; Visuals</span>
+              </div>
+              {emmaMessages.length > 0 && (
+                <button
+                  type="button"
+                  className="story-emma-clear-btn"
+                  onClick={() => {
+                    setEmmaMessages([]);
+                    setEmmaStatusMsg('');
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="story-emma-quick-chips">
+              <button
+                type="button"
+                className="story-emma-chip"
+                disabled={emmaLoading}
+                onClick={() =>
+                  handleSendToEmma(
+                    'Suggest a compelling 4-section outline and 3 catchy headline ideas for this story.'
+                  )
+                }
+              >
+                📝 Outline
+              </button>
+              <button
+                type="button"
+                className="story-emma-chip"
+                disabled={emmaLoading}
+                onClick={() =>
+                  handleSendToEmma(
+                    'Write a complete, engaging HTML story draft with <h2> headings, <p> paragraphs, and a <blockquote> tip callout box based on my headline and topic.'
+                  )
+                }
+              >
+                ✨ Draft Full Story
+              </button>
+              <button
+                type="button"
+                className="story-emma-chip"
+                disabled={emmaLoading}
+                onClick={() =>
+                  handleSendToEmma(
+                    'Write a punchy, warm HTML intro hook (<p>...</p>) for this story.'
+                  )
+                }
+              >
+                🪝 Improve Intro
+              </button>
+              <button
+                type="button"
+                className="story-emma-chip"
+                disabled={emmaLoading}
+                onClick={() =>
+                  handleSendToEmma(
+                    'Create a helpful HTML tip callout box (<blockquote>...</blockquote>) that fits this story.'
+                  )
+                }
+              >
+                💡 Callout Box
+              </button>
+            </div>
+
+            {emmaStatusMsg && (
+              <div className="story-emma-status" role="status">
+                ✅ {emmaStatusMsg}
+              </div>
+            )}
+
+            <div className="story-emma-messages" ref={emmaScrollRef}>
+              {emmaMessages.length === 0 ? (
+                <div className="story-emma-empty">
+                  Ask Emma for writing ideas, full HTML sections, callout boxes, or generate custom editorial visuals below.
+                </div>
+              ) : (
+                emmaMessages.map((msg, idx) => {
+                  const htmlSnippet = msg.role === 'model' ? extractHtmlSnippet(msg.text) : null;
+                  return (
+                    <div
+                      key={idx}
+                      className={`story-emma-msg ${msg.role === 'user' ? 'user' : 'model'}`}
+                    >
+                      {msg.role === 'user' ? (
+                        <div>{msg.text}</div>
+                      ) : (
+                        <>
+                          <EmmaMarkdown content={msg.text} />
+                          {htmlSnippet && (
+                            <div className="story-emma-html-actions">
+                              <button
+                                type="button"
+                                className="story-emma-insert-btn"
+                                onClick={() => handleInsertHtmlFromEmma(htmlSnippet, 'insert')}
+                              >
+                                ➕ Insert HTML
+                              </button>
+                              <button
+                                type="button"
+                                className="story-emma-replace-btn"
+                                onClick={() => handleInsertHtmlFromEmma(htmlSnippet, 'replace')}
+                              >
+                                🔄 Replace Body
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+              {emmaLoading && (
+                <div className="story-emma-msg model">
+                  <em>Emma is writing...</em>
+                </div>
+              )}
+            </div>
+
+            <form
+              className="story-emma-chat-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendToEmma();
+              }}
+            >
+              <input
+                type="text"
+                className="story-emma-chat-input"
+                placeholder="Ask Emma to write, rewrite, or format HTML..."
+                value={emmaInput}
+                onChange={(e) => setEmmaInput(e.target.value)}
+                disabled={emmaLoading}
+              />
+              <button
+                type="submit"
+                className="story-emma-send-btn"
+                disabled={emmaLoading || !emmaInput.trim()}
+              >
+                Send
+              </button>
+            </form>
+
+            <div className="story-emma-visual-box">
+              <div className="story-emma-visual-title">🎨 Generate Story Visual</div>
+              <input
+                type="text"
+                className="story-emma-visual-input"
+                placeholder="Describe image (e.g., rustic bowl of roasted veggies)..."
+                value={emmaVisualPrompt}
+                onChange={(e) => setEmmaVisualPrompt(e.target.value)}
+                disabled={emmaVisualLoading}
+              />
+              <div className="story-emma-visual-actions">
+                <button
+                  type="button"
+                  className="story-emma-visual-btn"
+                  onClick={() => handleEmmaGenerateVisual('inline')}
+                  disabled={emmaVisualLoading}
+                >
+                  {emmaVisualLoading ? 'Generating...' : '🖼️ Insert Visual'}
+                </button>
+                <button
+                  type="button"
+                  className="story-emma-visual-btn secondary"
+                  onClick={() => handleEmmaGenerateVisual('cover')}
+                  disabled={emmaVisualLoading}
+                >
+                  🎨 Set Cover
+                </button>
+              </div>
+            </div>
+          </aside>
+        )}
         </div>
       </div>
     </div>

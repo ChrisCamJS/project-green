@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { sendChatMessage } from '../services/geminiApi';
 import { useAuth } from '../context/AuthContext';
@@ -10,7 +10,9 @@ import SEOHead from '../components/SEOHead';
 import EmmaMarkdown from '../components/EmmaMarkdown';
 import RecipeIdeaActions from '../components/RecipeIdeaActions';
 import VoiceDictationButton from '../components/VoiceDictationButton';
-import { showAlert } from '../utils/alertModal';
+import { showAlert, showConfirm } from '../utils/alertModal';
+import UsdaFoodExplorerModal from '../components/UsdaFoodExplorerModal';
+import { tryAnswerNutritionFromUsda } from '../utils/emmaUsdaQa';
 import { extractRecipeIdeas } from '../utils/recipeIdeas';
 import FitnessTrackerPanel from '../components/FitnessTrackerPanel';
 import LiveChat from '../components/LiveChat';
@@ -139,7 +141,7 @@ const QUICK_CONCIERGE_PROMPTS = [
   'Which vitamins or minerals am I low on today?',
 ];
 
-const MEAL_PLAN_CHAT_COST = 0.05;
+const MEAL_PLAN_CHAT_COST = 0.1;
 
 export default function MealPlanner() {
   const todayYmd = formatDateYMD(new Date());
@@ -205,6 +207,33 @@ export default function MealPlanner() {
   const [dragMode, setDragMode] = useState('move'); // 'move' | 'copy'
   const [dragPayload, setDragPayload] = useState(null);
   const [dropTargetKey, setDropTargetKey] = useState(null);
+  const navigate = useNavigate();
+  const [usdaExplorerOpen, setUsdaExplorerOpen] = useState(false);
+
+  const isPremiumOrAdmin = Boolean(
+    user &&
+      (user.is_admin === 1 ||
+        user.is_admin === '1' ||
+        user.is_admin === true ||
+        user.role === 'admin' ||
+        user.is_premium === 1 ||
+        user.is_premium === '1' ||
+        user.is_premium === true)
+  );
+
+  const handleOpenUsdaExplorer = async () => {
+    if (!isPremiumOrAdmin) {
+      const goUpgrade = await showConfirm(
+        'USDA Food Explorer (all 16 micronutrients + instant meal plan sync) is a Premium feature. Would you like to view Premium Membership options?',
+        'Premium Feature'
+      );
+      if (goUpgrade) {
+        navigate('/buy-tokens');
+      }
+      return;
+    }
+    setUsdaExplorerOpen(true);
+  };
 
   // Per-recipe detailed nutrition cache (hydrates micros/fiber even before backend upgrade)
   const [recipeDetailsMap, setRecipeDetailsMap] = useState({});
@@ -1449,7 +1478,7 @@ export default function MealPlanner() {
       if (Number(user?.generation_tokens ?? 0) < MEAL_PLAN_CHAT_COST) {
         await promptPurchaseTokens(
           MEAL_PLAN_CHAT_COST,
-          'Chatting with Emma on Meal Planner (0.05 Tokens/message)'
+          'Chatting with Emma on Meal Planner (0.10 Tokens/message)'
         );
         return;
       }
@@ -1457,7 +1486,7 @@ export default function MealPlanner() {
       if (!mealChatConfirmedRef.current) {
         const confirmed = await confirmTokenUsage(
           MEAL_PLAN_CHAT_COST,
-          'Chatting with Emma on Meal Planner (0.05 Tokens/message)'
+          'Chatting with Emma on Meal Planner (0.10 Tokens/message)'
         );
         if (!confirmed) return;
         mealChatConfirmedRef.current = true;
@@ -1475,6 +1504,31 @@ export default function MealPlanner() {
     setEmmaChatHistory(nextHistory);
 
     try {
+      const usdaReply = await tryAnswerNutritionFromUsda(trimmed, user);
+      if (usdaReply) {
+        const finalHistory = [
+          ...nextHistory,
+          {
+            role: 'model',
+            parts: [{ text: usdaReply }],
+            displayText: usdaReply,
+          },
+        ];
+        setEmmaChatHistory(finalHistory);
+        const activeSessionId =
+          mealChatSessionId || `mp_chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        if (!mealChatSessionId) {
+          setMealChatSessionId(activeSessionId);
+        }
+        saveChatSession(user?.id, {
+          id: activeSessionId,
+          engineMode: 'meal_planner',
+          dietaryPrefs: null,
+          chatHistory: finalHistory,
+        });
+        return;
+      }
+
       const activeRecipes = await ensurePlannableRecipes();
       const systemInstructions = buildMealPlannerEmmaSystemPrompt({
         userName: currentUserName,
@@ -1670,18 +1724,18 @@ export default function MealPlanner() {
           </button>
           <button
             type="button"
-            className="mp-secondary-btn"
-            onClick={() => openCopyModal()}
-            title="Copy or repeat a Day, Week, or Month"
-          >
-            🔁 Copy / Repeat
-          </button>
-          <button
-            type="button"
             className={`mp-emma-toggle-btn ${conciergeOpen ? 'active' : ''}`}
             onClick={() => setConciergeOpen((prev) => !prev)}
           >
-            👩‍🍳 {conciergeOpen ? 'Hide Emma Concierge' : 'Ask Emma to Plan'}
+            👩‍🍳 {conciergeOpen ? 'Hide Emma' : 'Ask Emma to Plan'}
+          </button>
+          <button
+            type="button"
+            className="mp-usda-feature-btn"
+            onClick={handleOpenUsdaExplorer}
+            title="Look up any food in USDA FoodData Central (Premium)"
+          >
+            🔬 USDA Lookup
           </button>
           <button
             type="button"
@@ -1894,9 +1948,13 @@ export default function MealPlanner() {
                     type="button"
                     className={`mp-emma-live-btn ${conciergeMode === 'live' ? 'active' : ''}`}
                     onClick={() => handleConciergeModeSwitch(conciergeMode === 'live' ? 'chat' : 'live')}
-                    title="Talk live with Emma and let her populate your calendar in real time (0.10 Tokens/min)"
+                    title={
+                      isFreeMealPlanner
+                        ? 'Talk live with Emma and let her populate your calendar in real time (Free for Premium Members)'
+                        : 'Talk live with Emma and let her populate your calendar in real time (0.10 Tokens/min)'
+                    }
                   >
-                    🎙️ Go Live (0.10/min)
+                    {isFreeMealPlanner ? '🎙️ Go Live (Free)' : '🎙️ Go Live (0.10/min)'}
                   </button>
                   {emmaChatHistory.length > 0 && (
                     <button
@@ -1912,7 +1970,11 @@ export default function MealPlanner() {
                 </div>
               </form>
               <div className="mp-emma-usage-note" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: '#64748b', marginTop: '0.45rem', flexWrap: 'wrap', gap: '0.4rem' }}>
-                <span>Usage-based: <strong>0.05 Tokens</strong> per message (20 messages = 1 Token)</span>
+                {isFreeMealPlanner ? (
+                  <span>✨ <strong>Free for Premium Members</strong></span>
+                ) : (
+                  <span>Usage-based: <strong>0.10 Tokens</strong> per message (10 messages = 1 Token)</span>
+                )}
                 {mealChatTokensSpent > 0 && (
                   <span style={{ fontWeight: 700, color: '#047857' }}>
                     Session used: {mealChatTokensSpent.toFixed(2)} tokens
@@ -2008,6 +2070,14 @@ export default function MealPlanner() {
               title="Toggle whether dragging a meal moves it or copies/duplicates it (hold Alt while dropping to always copy)"
             >
               {dragMode === 'copy' ? '📄 Duplicate' : '🔀 Move'}
+            </button>
+            <button
+              type="button"
+              className="mp-today-btn"
+              onClick={() => openCopyModal()}
+              title="Copy or repeat a Day, Week, or Month"
+            >
+              🔁 Copy / Repeat
             </button>
           </div>
         </div>
@@ -3736,6 +3806,13 @@ export default function MealPlanner() {
           </div>
         </div>
       )}
+      <UsdaFoodExplorerModal
+        isOpen={usdaExplorerOpen}
+        onClose={() => setUsdaExplorerOpen(false)}
+        defaultDate={anchorDate}
+        onAddedToMealPlan={() => loadMealPlans()}
+        hideMealPlannerLink
+      />
     </div>
   );
 }

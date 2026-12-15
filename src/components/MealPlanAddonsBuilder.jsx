@@ -48,7 +48,7 @@ const WHOLE_FOOD_PORTION_FALLBACKS = [
   { test: /\b(black\s*beans?|chickpeas?|garbanzo|lentils?|kidney\s*beans?|pinto\s*beans?)\b/i, portions: [{ id: 'cup', label: 'cup cooked (172g)', gramsPerUnit: 172 }, { id: '1/2 cup', label: '1/2 cup cooked (86g)', gramsPerUnit: 86 }] },
 ];
 
-const getWholeFoodFallbackPortions = (description = '') => {
+export const getWholeFoodFallbackPortions = (description = '') => {
   const desc = String(description || '');
   for (const rule of WHOLE_FOOD_PORTION_FALLBACKS) {
     if (rule.test.test(desc)) {
@@ -58,7 +58,7 @@ const getWholeFoodFallbackPortions = (description = '') => {
   return [];
 };
 
-const getAvailablePortionUnits = (food) => {
+export const getAvailablePortionUnits = (food) => {
   const merged = [];
   const seen = new Set();
   const pushUnit = (u) => {
@@ -77,7 +77,7 @@ const getAvailablePortionUnits = (food) => {
   return merged;
 };
 
-const parseUsdaSearchQuery = (rawQuery = '') => {
+export const parseUsdaSearchQuery = (rawQuery = '') => {
   const trimmed = String(rawQuery || '').trim();
   if (!trimmed) return { searchQuery: '', parsedAmount: null, parsedUnit: null };
 

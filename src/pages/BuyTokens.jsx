@@ -373,7 +373,7 @@ const BuyTokens = () => {
             <li>📸 Full Masterpiece + Photo + Micros: <strong>1.0 Token</strong></li>
             <li>🔬 Draft Photo or Deep Dive Upgrade: <strong>0.5 Tokens</strong></li>
             <li>🎙️ Live Audio Session with Emma: <strong>0.10 Tokens / min</strong></li>
-            <li>📅 Meal Planner AI: <strong>{isPremiumMember ? 'FREE (Premium)' : '0.05 Tokens / msg'}</strong></li>
+            <li>📅 Meal Planner AI: <strong>{isPremiumMember ? 'FREE (Premium)' : '0.10 Tokens / msg'}</strong></li>
           </ul>
         </div>
       </section>

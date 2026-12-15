@@ -34,23 +34,64 @@
 }
 
 .mp-emma-toggle-btn {
-  background-color: #faf5ff;
-  color: #553c9a;
-  border: 1.5px solid #b794f4;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: #ffffff;
+  border: 1.5px solid #a78bfa;
   border-radius: 10px;
-  padding: 0.72rem 1.1rem;
-  font-weight: 700;
+  padding: 0.72rem 1.15rem;
+  font-weight: 800;
   font-size: 0.94rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.28);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .mp-emma-toggle-btn:hover,
 .mp-emma-toggle-btn.active {
-  background-color: #805ad5;
-  border-color: #805ad5;
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  border-color: #c4b5fd;
   color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(109, 40, 217, 0.38);
+}
+
+.mp-emma-toggle-btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
+}
+
+.mp-usda-feature-btn {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  color: #ffffff;
+  border: 1.5px solid #2dd4bf;
+  border-radius: 10px;
+  padding: 0.72rem 1.15rem;
+  font-weight: 800;
+  font-size: 0.94rem;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.26);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.mp-usda-feature-btn:hover {
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  border-color: #5eead4;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(13, 148, 136, 0.38);
+}
+
+.mp-usda-feature-btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.24);
 }
 
 /* EMMA CONCIERGE PANEL */
@@ -1759,7 +1800,8 @@
   }
 
   .mp-range-label {
-    font-size: 1.04rem;
+    font-size: clamp(0.74rem, 3.2vw, 0.9rem);
+    white-space: nowrap;
   }
 
   .mp-nav-btn,
@@ -1852,13 +1894,20 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  transition: all 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .mp-secondary-btn:hover {
   border-color: #2f855a;
   color: #22543d;
   background-color: #f0fff4;
+  transform: translateY(-1.5px);
+  box-shadow: 0 5px 12px rgba(47, 133, 90, 0.14);
+}
+
+.mp-secondary-btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
 }
 
 @media (max-width: 640px) {
@@ -1871,6 +1920,7 @@
 
   .mp-top-header-actions .mp-secondary-btn,
   .mp-top-header-actions .mp-emma-toggle-btn,
+  .mp-top-header-actions .mp-usda-feature-btn,
   .mp-top-header-actions .mp-primary-add-btn {
     width: 100%;
     display: inline-flex;
@@ -3530,16 +3580,32 @@ html[data-theme='dark'] .mp-drag-mode-btn.copy-active {
 }
 
 html[data-theme='dark'] .mp-emma-toggle-btn {
-  background-color: rgba(88, 28, 135, 0.28);
-  border-color: #7c3aed;
-  color: #ddd6fe;
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  border-color: #a78bfa;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.36);
 }
 
 html[data-theme='dark'] .mp-emma-toggle-btn:hover,
 html[data-theme='dark'] .mp-emma-toggle-btn.active {
-  background-color: #6d28d9;
-  border-color: #7c3aed;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  border-color: #c4b5fd;
   color: #ffffff;
+  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.45);
+}
+
+html[data-theme='dark'] .mp-usda-feature-btn {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  border-color: #2dd4bf;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.35);
+}
+
+html[data-theme='dark'] .mp-usda-feature-btn:hover {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  border-color: #5eead4;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(20, 184, 166, 0.45);
 }
 
 html[data-theme='dark'] .mp-emma-send-btn:disabled {

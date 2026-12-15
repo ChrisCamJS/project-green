@@ -379,3 +379,31 @@ html[data-theme='dark'] .calc-secondary-action-btn:hover {
     background: #334155;
     color: #ffffff;
 }
+
+
+.wellness-explorer-cta-row {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.wellness-usda-explorer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wellness-usda-explorer-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35);
+}

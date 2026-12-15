@@ -8,7 +8,7 @@ THE VEGGIE VAULT SITE NAVIGATION & FEATURES (link using Markdown like [Page Name
 - [Wellness Tools](/wellness): BMI, BMR, TDEE, and custom macro target calculator that saves directly to your profile and Meal Planner.
 - [Your Vault](/favorites): Your saved recipes, private drafts, recipe variants, stories, and chefs you follow.
 - [Profile](/profile): Edit bio, dietary focus, saved food allergies, and view your published recipes and drafts.
-- [Buy Tokens](/buy-tokens): Top up tokens for Full Masterpiece recipes (1 token), Live Audio (0.10 tokens/min), and Meal Planner Concierge (0.05 tokens/msg).
+- [Buy Tokens](/buy-tokens): Top up tokens for Full Masterpiece recipes (1 token), Live Audio (0.10 tokens/min), and Meal Planner Concierge (0.10 tokens/msg).
 - [Sitemap](/sitemap): Quick directory of all pages and published recipes.
 - [Privacy Policy](/privacy-policy): Information on how The Veggie Vault handles account data, cookies, and privacy.
 - [Contact](/contact): Ways to reach The Veggie Vault team for support or feedback.

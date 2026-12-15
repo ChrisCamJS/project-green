@@ -714,3 +714,314 @@ html[data-theme='dark'] .story-editor-draft-btn {
 html[data-theme='dark'] .story-editor-draft-btn:hover:not(:disabled) {
   background: #334155;
 }
+
+
+/* Admin Emma Story Studio Drawer */
+.story-editor-modal--with-emma {
+  max-width: 1220px;
+}
+
+.story-editor-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.story-emma-toggle-btn {
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(124, 58, 237, 0.85);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.story-emma-toggle-btn:hover,
+.story-emma-toggle-btn.active {
+  background: #6d28d9;
+  transform: translateY(-1px);
+}
+
+.story-editor-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.story-editor-workspace .story-editor-form {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.story-emma-drawer {
+  width: 380px;
+  flex-shrink: 0;
+  border-left: 1px solid #e2e8f0;
+  background: #faf5ff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.95rem;
+  overflow-y: auto;
+}
+
+.story-emma-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.story-emma-drawer-head strong {
+  display: block;
+  font-size: 0.95rem;
+  color: #4c1d95;
+}
+
+.story-emma-drawer-head span {
+  font-size: 0.74rem;
+  color: #6b21a8;
+}
+
+.story-emma-clear-btn {
+  border: 1px solid #d8b4fe;
+  background: #ffffff;
+  color: #6b21a8;
+  border-radius: 8px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.story-emma-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.story-emma-chip {
+  border: 1px solid #d8b4fe;
+  background: #ffffff;
+  color: #5b21b6;
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.story-emma-chip:hover:not(:disabled) {
+  background: #f3e8ff;
+}
+
+.story-emma-status {
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.story-emma-messages {
+  flex: 1;
+  min-height: 180px;
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-right: 0.2rem;
+}
+
+.story-emma-empty {
+  font-size: 0.82rem;
+  color: #64748b;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 0.8rem;
+  line-height: 1.45;
+}
+
+.story-emma-msg {
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.story-emma-msg.user {
+  align-self: flex-end;
+  background: #6d28d9;
+  color: #ffffff;
+  max-width: 88%;
+}
+
+.story-emma-msg.model {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid #e9d5ff;
+  color: #1e293b;
+  width: 100%;
+}
+
+.story-emma-html-actions {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.story-emma-insert-btn,
+.story-emma-replace-btn {
+  padding: 0.32rem 0.65rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.story-emma-insert-btn {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.story-emma-replace-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.story-emma-chat-form {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.story-emma-chat-input,
+.story-emma-visual-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.83rem;
+}
+
+.story-emma-send-btn {
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  border: none;
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.story-emma-send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.story-emma-visual-box {
+  border-top: 1px solid #e9d5ff;
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.story-emma-visual-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #5b21b6;
+}
+
+.story-emma-visual-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.story-emma-visual-btn {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: none;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.story-emma-visual-btn.secondary {
+  background: #2563eb;
+}
+
+.story-emma-visual-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Dark Mode for Emma Story Studio */
+html[data-theme='dark'] .story-emma-drawer {
+  background: #1a102b;
+  border-left-color: #3b2663;
+}
+
+html[data-theme='dark'] .story-emma-drawer-head strong,
+html[data-theme='dark'] .story-emma-visual-title {
+  color: #e9d5ff;
+}
+
+html[data-theme='dark'] .story-emma-drawer-head span {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .story-emma-chip,
+html[data-theme='dark'] .story-emma-clear-btn,
+html[data-theme='dark'] .story-emma-empty,
+html[data-theme='dark'] .story-emma-msg.model {
+  background: #1e293b;
+  border-color: #4c1d95;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .story-emma-chat-input,
+html[data-theme='dark'] .story-emma-visual-input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .story-emma-replace-btn {
+  background: #334155;
+  color: #f1f5f9;
+}
+
+@media (max-width: 900px) {
+  .story-editor-workspace.with-emma {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .story-editor-workspace.with-emma .story-editor-form {
+    overflow-y: visible;
+  }
+
+  .story-emma-drawer {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #e2e8f0;
+  }
+}

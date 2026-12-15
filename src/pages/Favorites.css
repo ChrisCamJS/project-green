@@ -953,3 +953,28 @@ html[data-theme='dark'] .vault-picker-select-label {
   color: #c4b5fd;
 }
 
+
+
+.vault-standalone-story-btn {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.72rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid #a78bfa;
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vault-standalone-story-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(109, 40, 217, 0.35);
+}

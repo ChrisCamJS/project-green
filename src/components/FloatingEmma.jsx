@@ -6,6 +6,7 @@ import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibil
 import { api } from '../services/api';
 import { sendChatMessage } from '../services/geminiApi';
 import { getSystemInstructions } from '../utils/promptBuilder';
+import { tryAnswerNutritionFromUsda } from '../utils/emmaUsdaQa';
 import {
   fetchPublishedRecipesCatalog,
   buildPublishedRecipesPromptSection,
@@ -295,6 +296,18 @@ export default function FloatingEmma() {
     const apiHistory = updatedHistory.slice(-10).map(({ role, parts }) => ({ role, parts }));
 
     try {
+      const usdaReply = await tryAnswerNutritionFromUsda(textToSend, user);
+      if (usdaReply) {
+        setChatHistory([
+          ...updatedHistory,
+          {
+            role: 'model',
+            parts: [{ text: usdaReply }],
+          },
+        ]);
+        return;
+      }
+
       const catalogToUse =
         publishedCatalog.length > 0 ? publishedCatalog : await fetchPublishedRecipesCatalog(false, user?.id);
       const catalogSection = buildPublishedRecipesPromptSection(catalogToUse, 25, {
