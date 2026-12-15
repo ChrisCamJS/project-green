@@ -350,3 +350,22 @@ html[data-theme='dark'] .mp-fitness-badge.net {
     color: #93c5fd;
     border-color: #2563eb;
 }
+
+
+html[data-theme='dark'] .mp-fitness-input,
+html[data-theme='dark'] .mp-fitness-mins-input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-fitness-import-row span,
+html[data-theme='dark'] .mp-fitness-import-sub {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-fitness-import-cancel {
+    background: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+}

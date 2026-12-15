@@ -520,13 +520,40 @@
 }
 
 .mp-controls-bar--seasonal {
-  background-image: linear-gradient(
-      rgba(255, 255, 255, 0.72),
-      rgba(255, 255, 255, 0.78)
-    ),
-    var(--mp-season-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.mp-season-bg-layer {
+  position: absolute;
+  inset: 0;
   background-size: cover;
   background-position: center;
+  opacity: 0;
+  transition: opacity 0.65s ease-in-out;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mp-season-bg-layer.is-active {
+  opacity: 1;
+}
+
+.mp-season-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.72),
+    rgba(255, 255, 255, 0.78)
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mp-controls-bar--seasonal .mp-controls-top-row,
+.mp-controls-bar--seasonal .mp-controls-bottom-row {
+  position: relative;
+  z-index: 2;
 }
 
 .mp-controls-top-row {
@@ -2979,12 +3006,11 @@ html[data-theme='dark'] .mp-shared-day-card {
   color: #e2e8f0;
 }
 
-html[data-theme='dark'] .mp-controls-bar--seasonal {
-  background-image: linear-gradient(
-      rgba(15, 23, 42, 0.68),
-      rgba(15, 23, 42, 0.76)
-    ),
-    var(--mp-season-bg);
+html[data-theme='dark'] .mp-season-scrim {
+  background: linear-gradient(
+    rgba(15, 23, 42, 0.68),
+    rgba(15, 23, 42, 0.76)
+  );
 }
 
 html[data-theme='dark'] .mp-emma-concierge-card {
@@ -4518,4 +4544,81 @@ html[data-theme='dark'] .mp-day-usda-title-btn:hover .mp-day-usda-view-hint {
     font-size: 0.72rem;
     white-space: nowrap;
   }
+}
+
+
+.mp-usda-prep-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  margin-bottom: 0.65rem;
+}
+
+.mp-usda-prep-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mp-usda-prep-info strong {
+  font-size: 0.78rem;
+  color: #92400e;
+}
+
+.mp-usda-prep-info span {
+  font-size: 0.72rem;
+  color: #b45309;
+}
+
+.mp-usda-prep-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.mp-usda-prep-btn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #fcd34d;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mp-usda-prep-btn.active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .mp-usda-prep-bar {
+  background: rgba(180, 83, 9, 0.16);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html[data-theme='dark'] .mp-usda-prep-info strong {
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .mp-usda-prep-info span {
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .mp-usda-prep-btn {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-usda-prep-btn.active {
+  background: #16a34a;
+  border-color: #22c55e;
+  color: #ffffff;
 }

@@ -113,3 +113,55 @@
   width: 1rem;
   height: 1rem;
 }
+
+
+/* Dark Mode */
+:global(html[data-theme='dark']) .toastItem {
+  background-color: #0f172a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+:global(html[data-theme='dark']) .success {
+  background: linear-gradient(to right, #064e3b, #0f172a);
+  border-color: #059669;
+}
+:global(html[data-theme='dark']) .success .icon,
+:global(html[data-theme='dark']) .success .message {
+  color: #a7f3d0;
+}
+
+:global(html[data-theme='dark']) .error {
+  background: linear-gradient(to right, #7f1d1d, #0f172a);
+  border-color: #dc2626;
+}
+:global(html[data-theme='dark']) .error .icon,
+:global(html[data-theme='dark']) .error .message {
+  color: #fecaca;
+}
+
+:global(html[data-theme='dark']) .info {
+  background: linear-gradient(to right, #1e3a8a, #0f172a);
+  border-color: #2563eb;
+}
+:global(html[data-theme='dark']) .info .icon,
+:global(html[data-theme='dark']) .info .message {
+  color: #bfdbfe;
+}
+
+:global(html[data-theme='dark']) .warning {
+  background: linear-gradient(to right, #78350f, #0f172a);
+  border-color: #d97706;
+}
+:global(html[data-theme='dark']) .warning .icon,
+:global(html[data-theme='dark']) .warning .message {
+  color: #fde68a;
+}
+
+:global(html[data-theme='dark']) .closeBtn {
+  color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .closeBtn:hover {
+  color: #f8fafc;
+  background-color: rgba(255, 255, 255, 0.08);
+}

@@ -77,11 +77,125 @@ export const getAvailablePortionUnits = (food) => {
   return merged;
 };
 
+const WORD_NUMBER_MAP = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+  dozen: 12,
+  couple: 2,
+};
+
+const normalizeLeadingNumberWords = (input = '') => {
+  let s = String(input || '').trim();
+  if (!s) return s;
+
+  // Common fractional phrases at start: "half a cup...", "a half cup...", "one and a half cups...", "a quarter cup..."
+  const fractionRules = [
+    [/^(?:a\s+)?half\s+(?:of\s+)?(?:a\s+|an\s+)?/i, '0.5 '],
+    [/^(?:a\s+)?quarter\s+(?:of\s+)?(?:a\s+|an\s+)?/i, '0.25 '],
+    [/^three[\s-]+quarters?\s+(?:of\s+)?(?:a\s+|an\s+)?/i, '0.75 '],
+    [/^(?:a\s+)?third\s+(?:of\s+)?(?:a\s+|an\s+)?/i, '0.33 '],
+    [/^two[\s-]+thirds?\s+(?:of\s+)?(?:a\s+|an\s+)?/i, '0.67 '],
+    [/^(?:a\s+)?couple\s+(?:of\s+)?/i, '2 '],
+  ];
+  for (const [re, rep] of fractionRules) {
+    if (re.test(s)) {
+      return s.replace(re, rep);
+    }
+  }
+
+  // "two and a half cups..." -> "2.5 cups..."
+  const mixedWordFrac = s.match(
+    /^([a-z]+(?:-[a-z]+)?)\s+and\s+(?:a\s+)?(half|quarter|third)\b\s*(.*)$/i
+  );
+  if (mixedWordFrac) {
+    const baseWord = mixedWordFrac[1].toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(WORD_NUMBER_MAP, baseWord)) {
+      const fracVal =
+        mixedWordFrac[2].toLowerCase() === 'half'
+          ? 0.5
+          : mixedWordFrac[2].toLowerCase() === 'quarter'
+            ? 0.25
+            : 0.33;
+      return `${WORD_NUMBER_MAP[baseWord] + fracVal} ${mixedWordFrac[3]}`.trim();
+    }
+  }
+
+  // Compound tens or hundreds at start: "twenty-five", "twenty five", "two hundred"
+  const hundredMatch = s.match(/^([a-z]+)\s+hundred(?:\s+(?:and\s+)?([a-z]+(?:[\s-][a-z]+)?))?\s+(.+)$/i);
+  if (hundredMatch) {
+    const hBase = WORD_NUMBER_MAP[hundredMatch[1].toLowerCase()];
+    if (hBase && hBase >= 1 && hBase <= 9) {
+      let total = hBase * 100;
+      if (hundredMatch[2]) {
+        const parts = hundredMatch[2].toLowerCase().split(/[\s-]+/);
+        const extra = parts.reduce((acc, p) => acc + (WORD_NUMBER_MAP[p] || 0), 0);
+        if (extra > 0) {
+          total += extra;
+          return `${total} ${hundredMatch[3]}`.trim();
+        }
+        return `${total} ${hundredMatch[2]} ${hundredMatch[3]}`.trim();
+      }
+      return `${total} ${hundredMatch[3]}`.trim();
+    }
+  }
+
+  const compoundMatch = s.match(
+    /^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+(one|two|three|four|five|six|seven|eight|nine)\b\s+(.+)$/i
+  );
+  if (compoundMatch) {
+    const val =
+      WORD_NUMBER_MAP[compoundMatch[1].toLowerCase()] +
+      WORD_NUMBER_MAP[compoundMatch[2].toLowerCase()];
+    return `${val} ${compoundMatch[3]}`.trim();
+  }
+
+  // Single leading number word ("two cups of...", "twelve almonds")
+  const singleWordMatch = s.match(/^([a-z]+)\s+(.+)$/i);
+  if (singleWordMatch) {
+    const w = singleWordMatch[1].toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(WORD_NUMBER_MAP, w)) {
+      return `${WORD_NUMBER_MAP[w]} ${singleWordMatch[2]}`.trim();
+    }
+    if (w === 'a' || w === 'an') {
+      return `1 ${singleWordMatch[2]}`.trim();
+    }
+  }
+
+  return s;
+};
+
 export const parseUsdaSearchQuery = (rawQuery = '') => {
   const trimmed = String(rawQuery || '').trim();
   if (!trimmed) return { searchQuery: '', parsedAmount: null, parsedUnit: null };
 
-  const match = trimmed.match(
+  const normalizedInput = normalizeLeadingNumberWords(trimmed);
+  const match = normalizedInput.match(
     /^(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d+(?:\.\d+)?))\s*(?:(cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|small|medium|large|whole|pieces?)\b\s*)?(?:of\s+)?(.+)$/i
   );
   if (!match) {
@@ -162,12 +276,59 @@ const UNREQUESTED_MODIFIERS = [
   'freeze-dried',
 ];
 
+const DRY_STAPLE_REGEX =
+  /\b(rice|quinoa|oats?|oatmeal|pasta|spaghetti|macaroni|penne|noodles?|lentils?|chickpeas?|beans?|farro|barley|couscous|bulgur|millet|buckwheat|polenta|grits|amaranth|teff)\b/i;
+
+export const isDryGrainOrLegumeFood = (food) => {
+  if (!food) return false;
+  const desc = String(food.description || '').toLowerCase();
+  if (!DRY_STAPLE_REGEX.test(desc)) return false;
+  if (/\b(cooked|boiled|steamed|canned|prepared)\b/i.test(desc)) return false;
+  const kcalPer100g = Number(food.calories ?? food.per100g?.calories ?? 0);
+  return /\b(uncooked|dry|raw)\b/i.test(desc) || kcalPer100g >= 240;
+};
+
+export const getCookedHydrationFactor = (food) => {
+  const desc = String(food?.description || '').toLowerCase();
+  if (/\b(pasta|spaghetti|macaroni|penne|noodles?|oats?|oatmeal)\b/i.test(desc)) {
+    return 2.3;
+  }
+  return 2.75;
+};
+
+export const applyCookedHydrationToFood = (food) => {
+  if (!food || !isDryGrainOrLegumeFood(food)) return food;
+  const factor = getCookedHydrationFactor(food);
+  const p = food.per100g || {};
+  const scaleVal = (v) => Math.round(((Number(v) || 0) / factor) * 100) / 100;
+  return {
+    ...food,
+    calories: Math.round((Number(food.calories ?? p.calories ?? 0) / factor) * 10) / 10,
+    per100g: {
+      ...p,
+      calories: Math.round((Number(p.calories || 0) / factor) * 10) / 10,
+      protein_g: scaleVal(p.protein_g),
+      carbs_g: scaleVal(p.carbs_g),
+      fat_g: scaleVal(p.fat_g),
+      fiber_g: scaleVal(p.fiber_g),
+      microsList: Array.isArray(p.microsList)
+        ? p.microsList.map((m) => ({
+            ...m,
+            amount: scaleVal(m.amount),
+          }))
+        : [],
+    },
+  };
+};
+
 export const pickBestUsdaFoodMatch = (foods = [], query = '') => {
   if (!Array.isArray(foods) || foods.length === 0) return null;
   const qLower = String(query || '').toLowerCase();
   const tokens = qLower
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 2);
+  const isDryQuery = DRY_STAPLE_REGEX.test(qLower);
+  const wantsDry = /\b(dry|raw|uncooked)\b/i.test(qLower);
 
   let best = foods[0];
   let bestScore = -Infinity;
@@ -186,6 +347,11 @@ export const pickBestUsdaFoodMatch = (foods = [], query = '') => {
     tokens.forEach((tok) => {
       if (desc.includes(tok)) score += 15;
     });
+
+    if (isDryQuery && !wantsDry) {
+      if (/\b(cooked|boiled|steamed)\b/i.test(desc)) score += 28;
+      else if (/\b(uncooked|dry|raw)\b/i.test(desc)) score -= 28;
+    }
 
     UNREQUESTED_MODIFIERS.forEach((mod) => {
       if (desc.includes(mod) && !qLower.includes(mod)) {
@@ -277,6 +443,7 @@ export function UsdaFoodSearchPicker({
   const [selectedFood, setSelectedFood] = useState(null);
   const [amount, setAmount] = useState(1);
   const [unit, setUnit] = useState('tbsp');
+  const [prepState, setPrepState] = useState('cooked'); // 'cooked' | 'dry'
 
   const parsedQuery = useMemo(() => parseUsdaSearchQuery(query), [query]);
 
@@ -307,6 +474,7 @@ export function UsdaFoodSearchPicker({
 
   const handleChooseFood = (food) => {
     setSelectedFood(food);
+    setPrepState(/\b(dry|raw|uncooked)\b/i.test(query) ? 'dry' : 'cooked');
     const unitsForFood = getAvailablePortionUnits(food);
     const fallbackPortions = getWholeFoodFallbackPortions(food.description);
 
@@ -342,10 +510,27 @@ export function UsdaFoodSearchPicker({
     }
   };
 
-  const livePreview = useMemo(() => {
+  const isDryStapleSelected = useMemo(
+    () => isDryGrainOrLegumeFood(selectedFood),
+    [selectedFood]
+  );
+
+  const effectiveFood = useMemo(() => {
     if (!selectedFood) return null;
-    return computeUsdaPortionSnapshot(selectedFood, amount, unit, defaultCategory);
-  }, [selectedFood, amount, unit, defaultCategory]);
+    if (isDryStapleSelected && prepState === 'cooked') {
+      return applyCookedHydrationToFood(selectedFood);
+    }
+    return selectedFood;
+  }, [selectedFood, isDryStapleSelected, prepState]);
+
+  const livePreview = useMemo(() => {
+    if (!effectiveFood) return null;
+    const snap = computeUsdaPortionSnapshot(effectiveFood, amount, unit, defaultCategory);
+    if (isDryStapleSelected && prepState === 'cooked' && snap?.title && !/\bcooked\b/i.test(snap.title)) {
+      return { ...snap, title: `${snap.title} (Cooked)` };
+    }
+    return snap;
+  }, [effectiveFood, amount, unit, defaultCategory, isDryStapleSelected, prepState]);
 
   return (
     <div className="mp-usda-search-box">
@@ -415,6 +600,35 @@ export function UsdaFoodSearchPicker({
               </ThemedSelect>
             </label>
           </div>
+
+          {isDryStapleSelected && (
+            <div className="mp-usda-prep-bar">
+              <div className="mp-usda-prep-info">
+                <strong>Prep State</strong>
+                <span>
+                  {prepState === 'cooked'
+                    ? `Cooked (${getCookedHydrationFactor(selectedFood)}× hydration)`
+                    : 'Dry / Uncooked'}
+                </span>
+              </div>
+              <div className="mp-usda-prep-toggle" role="group" aria-label="Preparation state">
+                <button
+                  type="button"
+                  className={`mp-usda-prep-btn ${prepState === 'cooked' ? 'active' : ''}`}
+                  onClick={() => setPrepState('cooked')}
+                >
+                  🍲 Cooked
+                </button>
+                <button
+                  type="button"
+                  className={`mp-usda-prep-btn ${prepState === 'dry' ? 'active' : ''}`}
+                  onClick={() => setPrepState('dry')}
+                >
+                  🌾 Dry
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="mp-usda-preview-summary">
             <span>

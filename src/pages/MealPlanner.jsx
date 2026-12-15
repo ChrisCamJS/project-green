@@ -2014,12 +2014,16 @@ export default function MealPlanner() {
       )}
 
       {/* Controls Bar */}
-      <div
-        className="mp-controls-bar mp-controls-bar--seasonal"
-        style={{
-          '--mp-season-bg': `url('/images/calendar-images/${getCalendarSeason(anchorDate)}.jpg')`,
-        }}
-      >
+      <div className="mp-controls-bar mp-controls-bar--seasonal">
+        {['spring', 'summer', 'fall', 'winter'].map((seasonKey) => (
+          <div
+            key={seasonKey}
+            className={`mp-season-bg-layer ${getCalendarSeason(anchorDate) === seasonKey ? 'is-active' : ''}`}
+            style={{ backgroundImage: `url('/images/calendar-images/${seasonKey}.jpg')` }}
+            aria-hidden="true"
+          />
+        ))}
+        <div className="mp-season-scrim" aria-hidden="true" />
         <div className="mp-controls-top-row">
           <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(-1)}>
             &larr; Prev

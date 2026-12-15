@@ -4,8 +4,11 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ThemedSelect from './ThemedSelect';
 import {
+  applyCookedHydrationToFood,
   computeUsdaPortionSnapshot,
   getAvailablePortionUnits,
+  getCookedHydrationFactor,
+  isDryGrainOrLegumeFood,
   parseUsdaSearchQuery,
   pickBestUsdaFoodMatch,
 } from './MealPlanAddonsBuilder';
@@ -83,6 +86,7 @@ export default function UsdaFoodExplorerModal({
   const [unitId, setUnitId] = useState('serving');
   const [showAllMicros, setShowAllMicros] = useState(false);
   const [microsViewMode, setMicrosViewMode] = useState('grid'); // 'grid' | 'table'
+  const [prepState, setPrepState] = useState('cooked'); // 'cooked' | 'dry'
 
   const [planDate, setPlanDate] = useState(defaultDate || getLocalTodayIso());
   const [mealSlot, setMealSlot] = useState(defaultSlot || 'snack');
@@ -146,6 +150,8 @@ export default function UsdaFoodExplorerModal({
     try {
       const parsed = parseUsdaSearchQuery(trimmed);
       const searchTerm = parsed.searchQuery || trimmed;
+      const wantsDry = /\b(dry|raw|uncooked)\b/i.test(trimmed);
+      setPrepState(wantsDry ? 'dry' : 'cooked');
       const res = await api.searchUsdaCondiments(searchTerm, { explorer: true });
 
       if (!res?.success) {
@@ -188,11 +194,28 @@ export default function UsdaFoodExplorerModal({
     return getAvailablePortionUnits(selectedFood);
   }, [selectedFood]);
 
-  const snapshot = useMemo(() => {
+  const isDryStapleSelected = useMemo(
+    () => isDryGrainOrLegumeFood(selectedFood),
+    [selectedFood]
+  );
+
+  const effectiveFood = useMemo(() => {
     if (!selectedFood) return null;
+    if (isDryStapleSelected && prepState === 'cooked') {
+      return applyCookedHydrationToFood(selectedFood);
+    }
+    return selectedFood;
+  }, [selectedFood, isDryStapleSelected, prepState]);
+
+  const snapshot = useMemo(() => {
+    if (!effectiveFood) return null;
     const safeAmount = Math.max(0.05, Number(amount) || 1);
-    return computeUsdaPortionSnapshot(selectedFood, safeAmount, unitId, 'side');
-  }, [selectedFood, amount, unitId]);
+    const snap = computeUsdaPortionSnapshot(effectiveFood, safeAmount, unitId, 'side');
+    if (isDryStapleSelected && prepState === 'cooked' && snap?.title && !/\bcooked\b/i.test(snap.title)) {
+      return { ...snap, title: `${snap.title} (Cooked)` };
+    }
+    return snap;
+  }, [effectiveFood, amount, unitId, isDryStapleSelected, prepState]);
 
   const microsMap = useMemo(() => {
     const map = new Map();
@@ -408,6 +431,35 @@ export default function UsdaFoodExplorerModal({
                     </ThemedSelect>
                   </div>
                 </div>
+
+                {isDryStapleSelected && (
+                  <div className="usda-explorer-prep-bar">
+                    <div className="usda-explorer-prep-info">
+                      <strong>Preparation State</strong>
+                      <span>
+                        {prepState === 'cooked'
+                          ? `Adjusted for cooked water absorption (${getCookedHydrationFactor(selectedFood)}× weight)`
+                          : 'Showing raw / dry uncooked USDA density'}
+                      </span>
+                    </div>
+                    <div className="usda-explorer-prep-toggle" role="group" aria-label="Preparation state">
+                      <button
+                        type="button"
+                        className={`usda-explorer-prep-btn ${prepState === 'cooked' ? 'active' : ''}`}
+                        onClick={() => setPrepState('cooked')}
+                      >
+                        🍲 Cooked
+                      </button>
+                      <button
+                        type="button"
+                        className={`usda-explorer-prep-btn ${prepState === 'dry' ? 'active' : ''}`}
+                        onClick={() => setPrepState('dry')}
+                      >
+                        🌾 Dry / Uncooked
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Macros */}
                 <div className="usda-explorer-macros-grid">
