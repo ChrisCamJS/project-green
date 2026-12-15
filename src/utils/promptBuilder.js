@@ -174,8 +174,8 @@ export const getMicroCalculationInstructions = () => {
        - **Pairing & Serving Advice:** Suggest 1–2 thoughtful plant-based pairings to balance flavor, satiety, or nutrient absorption (such as vitamin-C-rich citrus with leafy greens, or unsweetened soy/oat milk or berries with baked treats).
        IMPORTANT: Do NOT repeat calorie counts, macro numbers, or micronutrient figures inside your written paragraphs — the app displays the exact numeric nutrition table separately above your commentary.
     2. CRITICAL PRIVACY RULE: Because this analysis is saved to the public recipe database for everyone to read, NEVER include any user's name or username anywhere in your response. Do not address a specific person by name.
-    3. At the very end of your response (below a blank line), include the machine-readable list of 13 key nutrients per serving for the nutrition table parser.
-    4. MANDATORY INCLUSIONS in that bottom list: Always include **Dietary Fiber** (g, 28g DV), **Sodium** (mg, 2300mg DV), and **Saturated Fat** (g, 20g DV — output \`0g (0% DV)\` if negligible or zero) first, followed by 10 additional key micronutrients (Potassium, Iron, Calcium, Magnesium, Vitamin C, Vitamin A, Folate, Vitamin K, Zinc, Vitamin B6).
+    3. At the very end of your response (below a blank line), include the machine-readable list of 16 key nutrients per serving for the nutrition table parser.
+    4. MANDATORY INCLUSIONS in that bottom list: Always include **Dietary Fiber** (g, 28g DV), **Sodium** (mg, 2300mg DV), and **Saturated Fat** (g, 20g DV — output \`0g (0% DV)\` if negligible or zero) first, followed by 13 additional key micronutrients (Potassium, Iron, Calcium, Magnesium, Zinc, Vitamin C, Vitamin A, Folate, Vitamin K, Vitamin B6, Vitamin E, Vitamin B12, Selenium).
     5. Format EACH item in that bottom list exactly as:
     * NutrientName: [Amount][Unit] ([DV]% DV)
 

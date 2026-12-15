@@ -93,14 +93,16 @@ const sanitizePastedHtmlForEditor = (rawHtml = '') => {
   return hydrateEditorHtmlImages(doc.body.innerHTML);
 };
 
-const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
+const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClose, onSaved }) => {
   const { user } = useAuth();
   const isAdmin = Boolean(user && (Number(user.is_admin) === 1 || user.is_admin === true));
   const isEditing = Boolean(initialStory?.id);
   const defaultBodyHtml = hydrateEditorHtmlImages(
     initialStory?.contentHtml ||
       initialStory?.content_html ||
-      '<p>Share the story behind making this recipe—who you cooked it for, any personal touches, or how it turned out at your table...</p>'
+      (recipe
+        ? '<p>Share the story behind making this recipe—who you cooked it for, any personal touches, or how it turned out at your table...</p>'
+        : '<p>Write your story or article for The Veggie Vault community...</p>')
   );
 
   const [title, setTitle] = useState(() => initialStory?.title || '');
@@ -364,8 +366,8 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
       return;
     }
 
-    const recipeId = initialStory?.recipeId || initialStory?.recipe_id || recipe?.id;
-    if (!recipeId) {
+    const recipeId = initialStory?.recipeId || initialStory?.recipe_id || recipe?.id || null;
+    if (!recipeId && !allowStandalone && !isAdmin) {
       setError('Missing linked recipe ID.');
       return;
     }
@@ -374,7 +376,7 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
     try {
       const payload = {
         id: initialStory?.id,
-        recipe_id: Number(recipeId),
+        recipe_id: recipeId ? Number(recipeId) : null,
         title: trimmedTitle,
         excerpt: excerpt.trim() || generateExcerptFromHtml(currentHtml),
         cover_image: coverImagePath || null,
@@ -401,7 +403,7 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
   };
 
   const { words, minutes } = computeWordCountAndReadTime(htmlContent);
-  const recipeTitle = recipe?.title || initialStory?.recipeTitle || 'this recipe';
+  const recipeTitle = recipe?.title || initialStory?.recipeTitle || (allowStandalone || isAdmin ? 'Standalone Vault Story' : 'this recipe');
   const recipeFallbackCover = recipe?.imageUrl || recipe?.image_url || initialStory?.recipeImageUrl;
   const activeCoverPreview = coverImagePath
     ? resolveStoryAssetUrl(coverImagePath)
@@ -835,7 +837,7 @@ const StoryEditorInner = ({ recipe, initialStory, onClose, onSaved }) => {
   );
 };
 
-const StoryEditorModal = ({ isOpen, onClose, recipe, initialStory = null, onSaved }) => {
+const StoryEditorModal = ({ isOpen, onClose, recipe, initialStory = null, allowStandalone = false, onSaved }) => {
   if (!isOpen) return null;
   const modalKey = `${initialStory?.id || 'new'}-${recipe?.id || initialStory?.recipeId || 0}`;
   return (
@@ -843,6 +845,7 @@ const StoryEditorModal = ({ isOpen, onClose, recipe, initialStory = null, onSave
       key={modalKey}
       recipe={recipe}
       initialStory={initialStory}
+      allowStandalone={allowStandalone}
       onClose={onClose}
       onSaved={onSaved}
     />

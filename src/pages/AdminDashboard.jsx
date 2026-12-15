@@ -66,6 +66,7 @@ const AdminDashboard = () => {
   const [storyViewMode, setStoryViewMode] = useState('6');
   const [storyEndlessCount, setStoryEndlessCount] = useState(10);
   const [editingStory, setEditingStory] = useState(null);
+  const [isWritingStandaloneStory, setIsWritingStandaloneStory] = useState(false);
   const [loadingEditStoryId, setLoadingEditStoryId] = useState(null);
   const storiesLoadedRef = useRef(false);
 
@@ -1160,12 +1161,24 @@ const AdminDashboard = () => {
           <section className={styles.manageRecipes}>
             <div className={styles.manageHeaderRow}>
               <h3 className={styles.manageHeading}>Manage Community Stories</h3>
-              <div className={styles.manageViewControlsWrap}>
-                <RecipeViewControls
-                  viewMode={storyViewMode}
-                  onChange={handleStoryViewModeChange}
-                  totalItems={filteredAdminStories.length}
-                />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className={styles.publishBtn}
+                  onClick={() => {
+                    setEditingStory(null);
+                    setIsWritingStandaloneStory(true);
+                  }}
+                >
+                  ✍️ Write Standalone Story
+                </button>
+                <div className={styles.manageViewControlsWrap}>
+                  <RecipeViewControls
+                    viewMode={storyViewMode}
+                    onChange={handleStoryViewModeChange}
+                    totalItems={filteredAdminStories.length}
+                  />
+                </div>
               </div>
             </div>
 
@@ -1599,14 +1612,19 @@ const AdminDashboard = () => {
       </main>
 
       <StoryEditorModal
-        isOpen={Boolean(editingStory)}
-        onClose={() => setEditingStory(null)}
+        isOpen={Boolean(editingStory) || isWritingStandaloneStory}
+        allowStandalone={true}
+        onClose={() => {
+          setEditingStory(null);
+          setIsWritingStandaloneStory(false);
+        }}
         recipe={editingStory?.recipe || null}
         initialStory={editingStory}
         onSaved={() => {
           setEditingStory(null);
+          setIsWritingStandaloneStory(false);
           loadAdminStories();
-          addToast('Story updated successfully!', 'success');
+          addToast(editingStory ? 'Story updated successfully!' : 'Standalone story published!', 'success');
         }}
       />
     </div>
