@@ -26,25 +26,14 @@ const WellnessTools = () => {
   const navigate = useNavigate();
   const [usdaExplorerOpen, setUsdaExplorerOpen] = useState(false);
 
-  const isPremiumOrAdmin = Boolean(
-    user &&
-      (user.is_admin === 1 ||
-        user.is_admin === '1' ||
-        user.is_admin === true ||
-        user.role === 'admin' ||
-        user.is_premium === 1 ||
-        user.is_premium === '1' ||
-        user.is_premium === true)
-  );
-
   const handleOpenUsdaExplorer = async () => {
-    if (!isPremiumOrAdmin) {
-      const goUpgrade = await showConfirm(
-        'The USDA Food Explorer (all 16 micronutrients + Meal Planner sync) is a Premium feature. Would you like to view Premium Membership options?',
-        'Premium Feature'
+    if (!user) {
+      const goLogin = await showConfirm(
+        'Sign in or create a free account to search the USDA FoodData Central database for food macros!',
+        'Free Account Required'
       );
-      if (goUpgrade) {
-        navigate('/buy-tokens');
+      if (goLogin) {
+        navigate('/login');
       }
       return;
     }

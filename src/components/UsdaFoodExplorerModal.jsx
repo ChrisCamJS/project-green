@@ -62,6 +62,16 @@ export default function UsdaFoodExplorerModal({
   hideMealPlannerLink = false,
 }) {
   const { user } = useAuth();
+  const isPremiumOrAdmin = Boolean(
+    user &&
+      (user.is_admin === 1 ||
+        user.is_admin === '1' ||
+        user.is_admin === true ||
+        user.role === 'admin' ||
+        user.is_premium === 1 ||
+        user.is_premium === '1' ||
+        user.is_premium === true)
+  );
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
@@ -262,12 +272,16 @@ export default function UsdaFoodExplorerModal({
       <div className="usda-explorer-modal">
         <div className="usda-explorer-header">
           <div>
-            <div className="usda-explorer-badge">🔬 PREMIUM • ZERO AI TOKENS</div>
+            <div className="usda-explorer-badge">
+              {isPremiumOrAdmin ? '🔬 PREMIUM • ZERO AI TOKENS' : '🔬 FREE USDA LOOKUP • CORE MACROS'}
+            </div>
             <h2 id="usda-explorer-title" className="usda-explorer-title">
               USDA Food Explorer
             </h2>
             <p className="usda-explorer-subtitle">
-              Look up exact macros &amp; all 16 micronutrients from USDA FoodData Central.
+              {isPremiumOrAdmin
+                ? 'Look up exact macros & all 16 micronutrients from USDA FoodData Central.'
+                : 'Unlimited USDA searches for Calories, Protein, Carbs, Fat & Fiber.'}
             </p>
           </div>
           <button
@@ -420,137 +434,163 @@ export default function UsdaFoodExplorerModal({
                 </div>
 
                 {/* All 16 Micronutrients */}
-                <div className="usda-explorer-micros-header">
-                  <span className="usda-explorer-section-label">
-                    {showAllMicros ? 'All 16 Detailed Micronutrients' : 'Top 6 Micronutrients'}
-                  </span>
-                  <div className="usda-explorer-micros-header-right">
-                    <span className="usda-explorer-micros-note">
-                      Per {snapshot.amount} {snapshot.unit} ({snapshot.grams}g)
-                    </span>
+                {isPremiumOrAdmin ? (
+                  <>
+                    <div className="usda-explorer-micros-header">
+                      <span className="usda-explorer-section-label">
+                        {showAllMicros ? 'All 16 Detailed Micronutrients' : 'Top 6 Micronutrients'}
+                      </span>
+                      <div className="usda-explorer-micros-header-right">
+                        <span className="usda-explorer-micros-note">
+                          Per {snapshot.amount} {snapshot.unit} ({snapshot.grams}g)
+                        </span>
+                        <button
+                          type="button"
+                          className="usda-explorer-view-toggle-btn"
+                          onClick={() =>
+                            setMicrosViewMode((prev) => (prev === 'grid' ? 'table' : 'grid'))
+                          }
+                          title={
+                            microsViewMode === 'grid'
+                              ? 'Switch to compact table view'
+                              : 'Switch to card grid view'
+                          }
+                        >
+                          {microsViewMode === 'grid' ? '📋 Table' : '⊞ Grid'}
+                        </button>
+                      </div>
+                    </div>
+                    {microsViewMode === 'grid' ? (
+                      <div className="usda-explorer-micros-grid">
+                        {displayedMicros.map(({ name, amt, unit, dv, barPct }) => (
+                          <div key={name} className="usda-explorer-micro-card">
+                            <div className="usda-explorer-micro-top">
+                              <span className="usda-explorer-micro-name">{name}</span>
+                              <span className="usda-explorer-micro-dv">{dv}% DV</span>
+                            </div>
+                            <div className="usda-explorer-micro-amt">
+                              {amt} {unit}
+                            </div>
+                            <div className="usda-explorer-micro-bar">
+                              <div
+                                className="usda-explorer-micro-bar-fill"
+                                style={{ width: `${barPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="usda-explorer-micros-table-wrap">
+                        <table className="usda-explorer-micros-table">
+                          <thead>
+                            <tr>
+                              <th>Nutrient</th>
+                              <th>Amount</th>
+                              <th>% DV</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {displayedMicros.map(({ name, amt, unit, dv }) => (
+                              <tr key={name}>
+                                <td className="micro-col-name">{name}</td>
+                                <td className="micro-col-amt">
+                                  {amt} {unit}
+                                </td>
+                                <td className="micro-col-dv">
+                                  <span className="usda-explorer-micro-dv">{dv}%</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                     <button
                       type="button"
-                      className="usda-explorer-view-toggle-btn"
-                      onClick={() =>
-                        setMicrosViewMode((prev) => (prev === 'grid' ? 'table' : 'grid'))
-                      }
-                      title={
-                        microsViewMode === 'grid'
-                          ? 'Switch to compact table view'
-                          : 'Switch to card grid view'
-                      }
+                      className="usda-explorer-micros-toggle-btn"
+                      onClick={() => setShowAllMicros((prev) => !prev)}
                     >
-                      {microsViewMode === 'grid' ? '📋 Table' : '⊞ Grid'}
+                      {showAllMicros ? 'Show Top 6 Micros ⬆' : 'View All 16 Micros ⬇'}
                     </button>
-                  </div>
-                </div>
-                {microsViewMode === 'grid' ? (
-                  <div className="usda-explorer-micros-grid">
-                    {displayedMicros.map(({ name, amt, unit, dv, barPct }) => (
-                      <div key={name} className="usda-explorer-micro-card">
-                        <div className="usda-explorer-micro-top">
-                          <span className="usda-explorer-micro-name">{name}</span>
-                          <span className="usda-explorer-micro-dv">{dv}% DV</span>
-                        </div>
-                        <div className="usda-explorer-micro-amt">
-                          {amt} {unit}
-                        </div>
-                        <div className="usda-explorer-micro-bar">
-                          <div
-                            className="usda-explorer-micro-bar-fill"
-                            style={{ width: `${barPct}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  </>
                 ) : (
-                  <div className="usda-explorer-micros-table-wrap">
-                    <table className="usda-explorer-micros-table">
-                      <thead>
-                        <tr>
-                          <th>Nutrient</th>
-                          <th>Amount</th>
-                          <th>% DV</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {displayedMicros.map(({ name, amt, unit, dv }) => (
-                          <tr key={name}>
-                            <td className="micro-col-name">{name}</td>
-                            <td className="micro-col-amt">
-                              {amt} {unit}
-                            </td>
-                            <td className="micro-col-dv">
-                              <span className="usda-explorer-micro-dv">{dv}%</span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="usda-explorer-locked-box">
+                    <span>
+                      🔒 <strong>All 16 Detailed Micronutrients (% DV)</strong> are unlocked with Premium Membership.
+                    </span>
+                    <Link to="/buy-tokens" className="usda-explorer-upgrade-link" onClick={onClose}>
+                      Upgrade to Premium →
+                    </Link>
                   </div>
                 )}
-                <button
-                  type="button"
-                  className="usda-explorer-micros-toggle-btn"
-                  onClick={() => setShowAllMicros((prev) => !prev)}
-                >
-                  {showAllMicros ? 'Show Top 6 Micros ⬆' : 'View All 16 Micros ⬇'}
-                </button>
 
                 {/* Add to Meal Planner Prompt */}
                 {promptAddToMealPlan && user && (
-                  <div className="usda-explorer-mealplan-box">
-                    <div className="usda-explorer-mealplan-prompt">
-                      📅 Want to add <strong>{snapshot.title}</strong> to your Meal Planner for daily nutrition tracking?
-                    </div>
-                    <div className="usda-explorer-mealplan-controls">
-                      <input
-                        type="date"
-                        className="usda-explorer-date-input"
-                        value={planDate}
-                        onChange={(e) => setPlanDate(e.target.value)}
-                        aria-label="Meal plan date"
-                      />
-                      <div className="usda-explorer-slot-select">
-                        <ThemedSelect
-                          value={mealSlot}
-                          onChange={(e) => setMealSlot(e.target.value)}
-                          aria-label="Meal slot"
-                        >
-                          {MEAL_SLOT_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </ThemedSelect>
-                      </div>
-                      <button
-                        type="button"
-                        className="usda-explorer-add-plan-btn"
-                        onClick={handleAddToMealPlan}
-                        disabled={addingToPlan}
-                      >
-                        {addingToPlan ? 'Adding...' : '➕ Add to Meal Plan'}
-                      </button>
-                    </div>
-                    {addSuccessMsg && (
-                      <div className="usda-explorer-alert usda-explorer-alert--success">
-                        <span>✅ {addSuccessMsg}</span>
-                        {!hideMealPlannerLink && (
-                          <Link
-                            to="/meal-planner"
-                            className="usda-explorer-plan-link"
-                            onClick={onClose}
+                  <div className={`usda-explorer-mealplan-box ${!isPremiumOrAdmin ? 'locked' : ''}`}>
+                    {isPremiumOrAdmin ? (
+                      <>
+                        <div className="usda-explorer-mealplan-prompt">
+                          📅 Want to add <strong>{snapshot.title}</strong> to your Meal Planner for daily nutrition tracking?
+                        </div>
+                        <div className="usda-explorer-mealplan-controls">
+                          <input
+                            type="date"
+                            className="usda-explorer-date-input"
+                            value={planDate}
+                            onChange={(e) => setPlanDate(e.target.value)}
+                            aria-label="Meal plan date"
+                          />
+                          <div className="usda-explorer-slot-select">
+                            <ThemedSelect
+                              value={mealSlot}
+                              onChange={(e) => setMealSlot(e.target.value)}
+                              aria-label="Meal slot"
+                            >
+                              {MEAL_SLOT_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </ThemedSelect>
+                          </div>
+                          <button
+                            type="button"
+                            className="usda-explorer-add-plan-btn"
+                            onClick={handleAddToMealPlan}
+                            disabled={addingToPlan}
                           >
-                            View Meal Planner →
-                          </Link>
+                            {addingToPlan ? 'Adding...' : '➕ Add to Meal Plan'}
+                          </button>
+                        </div>
+                        {addSuccessMsg && (
+                          <div className="usda-explorer-alert usda-explorer-alert--success">
+                            <span>✅ {addSuccessMsg}</span>
+                            {!hideMealPlannerLink && (
+                              <Link
+                                to="/meal-planner"
+                                className="usda-explorer-plan-link"
+                                onClick={onClose}
+                              >
+                                View Meal Planner →
+                              </Link>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                    {addErrorMsg && (
-                      <div className="usda-explorer-alert usda-explorer-alert--error">
-                        ⚠️ {addErrorMsg}
+                        {addErrorMsg && (
+                          <div className="usda-explorer-alert usda-explorer-alert--error">
+                            ⚠️ {addErrorMsg}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="usda-explorer-locked-plan-row">
+                        <span>
+                          🔒 <strong>Add to Meal Plan</strong> is a Premium feature for full daily macro &amp; micro tracking.
+                        </span>
+                        <Link to="/buy-tokens" className="usda-explorer-upgrade-link" onClick={onClose}>
+                          Upgrade to Premium →
+                        </Link>
                       </div>
                     )}
                   </div>

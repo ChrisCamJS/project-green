@@ -728,3 +728,54 @@ html[data-theme='dark'] .usda-explorer-plan-link {
     grid-template-columns: 1fr;
   }
 }
+
+
+.usda-explorer-locked-box,
+.usda-explorer-locked-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+.usda-explorer-locked-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+}
+
+.usda-explorer-mealplan-box.locked {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  border-style: dashed;
+}
+
+.usda-explorer-upgrade-link {
+  font-weight: 700;
+  color: #7c3aed;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.usda-explorer-upgrade-link:hover {
+  text-decoration: underline;
+}
+
+html[data-theme='dark'] .usda-explorer-locked-box,
+html[data-theme='dark'] .usda-explorer-mealplan-box.locked {
+  background: #1e293b;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .usda-explorer-locked-plan-row {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .usda-explorer-upgrade-link {
+  color: #c4b5fd;
+}

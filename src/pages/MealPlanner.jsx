@@ -210,28 +210,7 @@ export default function MealPlanner() {
   const navigate = useNavigate();
   const [usdaExplorerOpen, setUsdaExplorerOpen] = useState(false);
 
-  const isPremiumOrAdmin = Boolean(
-    user &&
-      (user.is_admin === 1 ||
-        user.is_admin === '1' ||
-        user.is_admin === true ||
-        user.role === 'admin' ||
-        user.is_premium === 1 ||
-        user.is_premium === '1' ||
-        user.is_premium === true)
-  );
-
-  const handleOpenUsdaExplorer = async () => {
-    if (!isPremiumOrAdmin) {
-      const goUpgrade = await showConfirm(
-        'USDA Food Explorer (all 16 micronutrients + instant meal plan sync) is a Premium feature. Would you like to view Premium Membership options?',
-        'Premium Feature'
-      );
-      if (goUpgrade) {
-        navigate('/buy-tokens');
-      }
-      return;
-    }
+  const handleOpenUsdaExplorer = () => {
     setUsdaExplorerOpen(true);
   };
 
