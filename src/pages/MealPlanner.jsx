@@ -134,6 +134,18 @@ const getVisibleRange = (viewMode, anchorDateYmd) => {
   };
 };
 
+const getCalendarSeason = (ymd = '') => {
+  const match = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return 'fall';
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const mmdd = month * 100 + day;
+  if (mmdd >= 320 && mmdd <= 620) return 'spring';
+  if (mmdd >= 621 && mmdd <= 921) return 'summer';
+  if (mmdd >= 922 && mmdd <= 1220) return 'fall';
+  return 'winter';
+};
+
 const QUICK_CONCIERGE_PROMPTS = [
   'Suggest 4 delicious recipes from the Vault with links',
   'Fill in Gluten-Free dinners for this week',
@@ -2002,7 +2014,12 @@ export default function MealPlanner() {
       )}
 
       {/* Controls Bar */}
-      <div className="mp-controls-bar">
+      <div
+        className="mp-controls-bar mp-controls-bar--seasonal"
+        style={{
+          '--mp-season-bg': `url('/images/calendar-images/${getCalendarSeason(anchorDate)}.jpg')`,
+        }}
+      >
         <div className="mp-controls-top-row">
           <button type="button" className="mp-nav-btn" onClick={() => handleNavigateRange(-1)}>
             &larr; Prev
@@ -2074,152 +2091,325 @@ export default function MealPlanner() {
         <>
           {/* MONTH VIEW */}
           {viewMode === 'month' && (
-            <section className="mp-month-wrapper" aria-label="Monthly meal plan calendar">
-              <div className="mp-weekday-header">
-                {WEEKDAY_NAMES.map((dayName) => (
-                  <div key={dayName} className="mp-weekday-label">
-                    {dayName}
-                  </div>
-                ))}
-              </div>
+            <>
+              <section className="mp-month-wrapper mp-month-wrapper--compact" aria-label="Monthly meal plan calendar">
+                <div className="mp-weekday-header">
+                  {WEEKDAY_NAMES.map((dayName) => (
+                    <div key={dayName} className="mp-weekday-label">
+                      {dayName}
+                    </div>
+                  ))}
+                </div>
 
-              <div className="mp-month-grid">
-                {visibleRange.days.map((ymd) => {
-                  const dt = parseDateYMD(ymd);
-                  const isToday = ymd === todayYmd;
-                  const isOutside = dt.getMonth() !== visibleRange.activeMonth;
-                  const dayMeals = entriesByDate[ymd] || [];
-                  const dayStats = nutrientsByDate[ymd];
-                  const visibleMeals = dayMeals.slice(0, 3);
-                  const hiddenCount = dayMeals.length - visibleMeals.length;
-                  const isDropTarget = dropTargetKey === `month-${ymd}`;
+                <div className="mp-month-grid mp-month-grid--compact">
+                  {visibleRange.days.map((ymd) => {
+                    const dt = parseDateYMD(ymd);
+                    const isToday = ymd === todayYmd;
+                    const isSelected = ymd === anchorDate;
+                    const isOutside = dt.getMonth() !== visibleRange.activeMonth;
+                    const dayMeals = entriesByDate[ymd] || [];
+                    const dayStats = nutrientsByDate[ymd];
+                    const isDropTarget = dropTargetKey === `month-${ymd}`;
+                    const filledSlots = MEAL_SLOTS.filter((slot) =>
+                      dayMeals.some((m) => m.mealSlot === slot.id)
+                    );
 
-                  return (
-                    <div
-                      key={ymd}
-                      className={`mp-month-cell ${isToday ? 'is-today' : ''} ${isOutside ? 'is-outside' : ''} ${isDropTarget ? 'is-drop-target' : ''}`}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        if (dropTargetKey !== `month-${ymd}`) {
-                          setDropTargetKey(`month-${ymd}`);
-                        }
-                      }}
-                      onDragLeave={(e) => {
-                        if (!e.currentTarget.contains(e.relatedTarget)) {
-                          setDropTargetKey((prev) => (prev === `month-${ymd}` ? null : prev));
-                        }
-                      }}
-                      onDrop={(e) => handleCalendarDrop(e, ymd)}
-                    >
-                      <div className="mp-month-cell-top">
-                        <div className="mp-month-cell-left">
-                          <button
-                            type="button"
-                            className="mp-month-day-num"
-                            onClick={() => navigateToCalendarView('day', ymd)}
-                            title="Open Day View & Daily Nutrients"
-                          >
-                            {dt.getDate()}
-                          </button>
-                          {dayStats?.calories > 0 && (
-                            <span className="mp-month-kcal-pill" title={`Fiber: ${dayStats.fiber}g • Protein: ${dayStats.protein}g`}>
-                              {dayStats.calories} kcal
-                            </span>
-                          )}
-                        </div>
-                        <div className={`mp-month-cell-btns ${dayMeals.length > 0 ? 'has-drag' : ''}`}>
+                    return (
+                      <div
+                        key={ymd}
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={isSelected}
+                        aria-label={`${ymd}, ${dayMeals.length} planned ${dayMeals.length === 1 ? 'meal' : 'meals'}`}
+                        onClick={() => setAnchorDate(ymd)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setAnchorDate(ymd);
+                          }
+                        }}
+                        className={`mp-month-cell mp-month-cell--compact ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''} ${isOutside ? 'is-outside' : ''} ${dayMeals.length === 0 ? 'is-empty' : 'has-meals'} ${isDropTarget ? 'is-drop-target' : ''}`}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (dropTargetKey !== `month-${ymd}`) {
+                            setDropTargetKey(`month-${ymd}`);
+                          }
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget)) {
+                            setDropTargetKey((prev) => (prev === `month-${ymd}` ? null : prev));
+                          }
+                        }}
+                        onDrop={(e) => handleCalendarDrop(e, ymd)}
+                      >
+                        <div className="mp-month-cell-top">
+                          <span className="mp-month-day-num">{dt.getDate()}</span>
                           {dayMeals.length > 0 && (
-                            <span
-                              draggable
-                              onDragStart={(e) => handleDragStartDay(e, ymd)}
-                              onDragEnd={() => {
-                                setDragPayload(null);
-                                setDropTargetKey(null);
-                              }}
-                              className="mp-day-drag-handle"
-                              title={
-                                dragMode === 'copy'
-                                  ? 'Drag onto another date to copy all meals from this day'
-                                  : 'Drag onto another date to move all meals from this day'
-                              }
-                              aria-label={`Drag to ${dragMode === 'copy' ? 'copy' : 'move'} meals from ${ymd}`}
-                            >
-                              ⠿
-                            </span>
+                            <div className="mp-month-cell-btns has-drag">
+                              <span
+                                draggable
+                                onDragStart={(e) => handleDragStartDay(e, ymd)}
+                                onDragEnd={() => {
+                                  setDragPayload(null);
+                                  setDropTargetKey(null);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="mp-day-drag-handle"
+                                title={
+                                  dragMode === 'copy'
+                                    ? 'Drag onto another date to copy all meals from this day'
+                                    : 'Drag onto another date to move all meals from this day'
+                                }
+                                aria-label={`Drag to ${dragMode === 'copy' ? 'copy' : 'move'} meals from ${ymd}`}
+                              >
+                                ⠿
+                              </span>
+                              <button
+                                type="button"
+                                className="mp-month-cell-add"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openPickerModal(ymd, 'dinner');
+                                }}
+                                aria-label={`Add meal on ${ymd}`}
+                                title="Add meal to this day"
+                              >
+                                +
+                              </button>
+                            </div>
                           )}
-                          <button
-                            type="button"
-                            className="mp-month-cell-add"
-                            onClick={() => openPickerModal(ymd, 'dinner')}
-                            aria-label={`Add meal on ${ymd}`}
-                            title="Add recipe or USDA condiment to this day"
-                          >
-                            +
-                          </button>
                         </div>
-                      </div>
 
-                      <div className="mp-month-meals">
-                        {visibleMeals.map((meal) => {
-                          const slotMeta = getMealSlotMeta(meal.mealSlot);
-                          const isUsda = meal.entryType === 'usda';
-                          const addonsCount = Array.isArray(meal.addons) ? meal.addons.length : 0;
-                          return (
+                        {dayMeals.length === 0 ? (
+                          <div className="mp-month-empty-center">
                             <button
-                              key={meal.id}
                               type="button"
-                              draggable
-                              onDragStart={(e) => handleDragStartMeal(e, meal)}
-                              onDragEnd={() => {
-                                setDragPayload(null);
-                                setDropTargetKey(null);
+                              className="mp-month-empty-add-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setAnchorDate(ymd);
+                                openPickerModal(ymd, 'dinner');
                               }}
-                              className={`mp-month-meal-chip ${isUsda ? 'is-usda' : ''}`}
-                              onClick={() => openEditModal(meal)}
-                              title={`${slotMeta.label}: ${meal.title} (Drag to move/copy)`}
+                              aria-label={`Add meal to ${ymd}`}
+                              title="Add a meal to this day"
                             >
-                              {isUsda ? (
-                                <span className="mp-month-usda-icon" aria-hidden="true">
-                                  {getUsdaFoodEmoji(meal.title)}
-                                </span>
-                              ) : (
-                                <img
-                                  src={resolveRecipeImageUrl(meal)}
-                                  alt={meal.title}
-                                  className="mp-month-meal-thumb"
-                                  onError={(e) => {
-                                    e.currentTarget.src = '/og-vault-preview.jpg';
-                                  }}
-                                />
-                              )}
-                              <div className="mp-month-meal-meta">
-                                <span className="mp-month-meal-slot">
-                                  {slotMeta.icon} {meal.isDraft ? '🔒' : ''}
-                                  {addonsCount > 0 && (
-                                    <span className="mp-month-addon-dot">+{addonsCount}</span>
-                                  )}
-                                </span>
-                                <span className="mp-month-meal-title">{meal.title}</span>
-                              </div>
+                              +
                             </button>
-                          );
-                        })}
-
-                        {hiddenCount > 0 && (
-                          <button
-                            type="button"
-                            className="mp-month-more-btn"
-                            onClick={() => navigateToCalendarView('day', ymd)}
-                          >
-                            +{hiddenCount} more {hiddenCount === 1 ? 'meal' : 'meals'}
-                          </button>
+                          </div>
+                        ) : (
+                          <div className="mp-month-compact-indicators">
+                            <div className="mp-month-slot-icons" title={`${dayMeals.length} planned`}>
+                              {filledSlots.map((slot) => (
+                                <span
+                                  key={slot.id}
+                                  className="mp-month-slot-dot"
+                                  title={slot.label}
+                                >
+                                  {slot.icon}
+                                </span>
+                              ))}
+                            </div>
+                            <div className="mp-month-compact-meta">
+                              <span className="mp-month-meal-count-pill">
+                                {dayMeals.length} {dayMeals.length === 1 ? 'meal' : 'meals'}
+                              </span>
+                              {dayStats?.calories > 0 && (
+                                <span className="mp-month-kcal-pill">
+                                  {dayStats.calories} kcal
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         )}
                       </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Selected Day Drawer underneath the Compact Month Grid */}
+              <section className="mp-month-day-drawer" aria-label="Selected day meal details">
+                <div className="mp-month-drawer-header">
+                  <div>
+                    <div className="mp-month-drawer-title-row">
+                      <h3 className="mp-month-drawer-title">
+                        {parseDateYMD(anchorDate).toLocaleDateString(undefined, {
+                          weekday: 'long',
+                          month: 'long',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                      </h3>
+                      {anchorDate === todayYmd && (
+                        <span className="mp-month-drawer-today-badge">Today</span>
+                      )}
                     </div>
-                  );
-                })}
-              </div>
-            </section>
+                    {dayEntries.length > 0 && (
+                      <div className="mp-month-drawer-macros">
+                        <span>🔥 <strong>{dayNutritionTotals.calories}</strong> kcal</span>
+                        <span>💪 <strong>{dayNutritionTotals.protein}g</strong> P</span>
+                        <span>🥖 <strong>{dayNutritionTotals.carbs}g</strong> C</span>
+                        <span>🥑 <strong>{dayNutritionTotals.fat}g</strong> F</span>
+                        <span>🌾 <strong>{dayNutritionTotals.fiber}g</strong> Fiber</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mp-month-drawer-actions">
+                    <button
+                      type="button"
+                      className="mp-day-slot-add-btn"
+                      onClick={() => openPickerModal(anchorDate, 'dinner')}
+                    >
+                      ➕ Add Meal
+                    </button>
+                    <button
+                      type="button"
+                      className="mp-today-btn"
+                      onClick={() => navigateToCalendarView('day', anchorDate)}
+                    >
+                      Full Day View →
+                    </button>
+                  </div>
+                </div>
+
+                {dayEntries.length === 0 ? (
+                  <div className="mp-month-drawer-empty">
+                    <p>No meals planned for this day yet. Tap below to start tracking!</p>
+                    <div className="mp-month-drawer-empty-btns">
+                      <button
+                        type="button"
+                        className="mp-primary-add-btn"
+                        onClick={() => openPickerModal(anchorDate, 'dinner')}
+                      >
+                        ➕ Add Meal to This Day
+                      </button>
+                      <button
+                        type="button"
+                        className="mp-usda-feature-btn"
+                        onClick={handleOpenUsdaExplorer}
+                      >
+                        🔬 USDA Lookup
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mp-month-drawer-list">
+                    {MEAL_SLOTS.flatMap((slot) =>
+                      dayEntries
+                        .filter((m) => m.mealSlot === slot.id)
+                        .map((meal) => {
+                          const isUsda = meal.entryType === 'usda';
+                          const entryNutrition = computeEntryTotalNutrients(meal, resolvedDetailsMap);
+                          const { calories: mCal, protein: mPro, carbs: mCarb, fat: mFat, fiber: mFib } =
+                            entryNutrition.totalMacros;
+                          const addons = Array.isArray(meal.addons) ? meal.addons : [];
+                          return (
+                            <article
+                              key={meal.id}
+                              className={`mp-day-meal-row ${isUsda ? 'is-usda-clickable' : ''}`}
+                              onClick={(e) => {
+                                if (!isUsda) return;
+                                if (e.target.closest('button, a')) return;
+                                setUsdaDetailMeal(meal);
+                              }}
+                            >
+                              {isUsda ? (
+                                <div className="mp-day-meal-usda-thumb" aria-hidden="true">
+                                  {getUsdaFoodEmoji(meal.title)}
+                                </div>
+                              ) : (
+                                <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-img-link">
+                                  <img
+                                    src={resolveRecipeImageUrl(meal)}
+                                    alt={meal.title}
+                                    className="mp-day-meal-img"
+                                    onError={(e) => {
+                                      e.currentTarget.src = '/og-vault-preview.jpg';
+                                    }}
+                                  />
+                                </Link>
+                              )}
+
+                              <div className="mp-day-meal-info">
+                                <div className="mp-day-meal-badges">
+                                  <span className="mp-servings-pill">
+                                    {slot.icon} {slot.label}
+                                  </span>
+                                  {isUsda ? (
+                                    <span className="mp-status-pill usda">USDA Database</span>
+                                  ) : (
+                                    <span className={`mp-status-pill ${meal.isDraft ? 'draft' : 'published'}`}>
+                                      {meal.isDraft ? '🔒 Draft' : '🌟 Published'}
+                                    </span>
+                                  )}
+                                  <span className="mp-servings-pill">
+                                    {isUsda ? meal.yields || '1 serving' : `${Number(meal.servings)} serving${Number(meal.servings) === 1 ? '' : 's'}`}
+                                  </span>
+                                </div>
+
+                                <div className="mp-day-meal-title-row">
+                                  {isUsda ? (
+                                    <button
+                                      type="button"
+                                      className="mp-day-usda-title-btn"
+                                      onClick={() => setUsdaDetailMeal(meal)}
+                                    >
+                                      {meal.title} <span className="mp-day-usda-view-hint">View Nutrition →</span>
+                                    </button>
+                                  ) : (
+                                    <>
+                                      <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-title">
+                                        {meal.title}
+                                      </Link>
+                                      <button
+                                        type="button"
+                                        className="mp-day-usda-view-hint mp-day-recipe-nutrition-btn"
+                                        onClick={() => setUsdaDetailMeal(meal)}
+                                        title="View nutrition scaled to your planned servings"
+                                      >
+                                        View Nutrition →
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+
+                                <div className="mp-day-meal-macro-line">
+                                  {mCal} kcal • {mPro}g P • {mCarb}g C • {mFat}g F • {mFib}g Fiber
+                                  {addons.length > 0 && ` (+${addons.length} side${addons.length === 1 ? '' : 's'})`}
+                                </div>
+
+                                <div className="mp-day-meal-actions">
+                                  <button
+                                    type="button"
+                                    className="mp-meal-action-btn"
+                                    onClick={() => openEditModal(meal)}
+                                  >
+                                    Edit / Move
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="mp-meal-action-btn addon-btn"
+                                    onClick={() => openEditModal(meal, true)}
+                                  >
+                                    + Sauce / Side
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="mp-meal-action-btn danger"
+                                    onClick={() => handleDeleteEntry(meal.id)}
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              </div>
+                            </article>
+                          );
+                        })
+                    )}
+                  </div>
+                )}
+              </section>
+            </>
           )}
 
           {/* WEEK VIEW */}
@@ -2292,10 +2482,10 @@ export default function MealPlanner() {
                       <div className="mp-week-nutrition-box">
                         <div className="mp-week-cals-bar">🔥 {dayStats.calories} kcal planned</div>
                         <div className="mp-week-macro-mini">
-                          <span>💪 {Math.round(dayStats.protein)}g P</span>
-                          <span>🥖 {Math.round(dayStats.carbs)}g C</span>
-                          <span>🥑 {Math.round(dayStats.fat)}g F</span>
-                          <span>🌾 {Math.round(dayStats.fiber)}g Fiber</span>
+                          <span>{Math.round(dayStats.protein)}g P</span>
+                          <span>{Math.round(dayStats.carbs)}g C</span>
+                          <span>{Math.round(dayStats.fat)}g F</span>
+                          <span>{Math.round(dayStats.fiber)}g Fiber</span>
                         </div>
                         {dayStats.micros.length > 0 && (
                           <div className="mp-week-micro-pills">
@@ -2531,9 +2721,19 @@ export default function MealPlanner() {
                                       {meal.title} <span className="mp-usda-breakdown-hint">View Nutrition &rarr;</span>
                                     </div>
                                   ) : (
-                                    <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-title">
-                                      {meal.title}
-                                    </Link>
+                                    <div className="mp-day-meal-title-row">
+                                      <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-title">
+                                        {meal.title}
+                                      </Link>
+                                      <button
+                                        type="button"
+                                        className="mp-day-usda-view-hint mp-day-recipe-nutrition-btn"
+                                        onClick={() => setUsdaDetailMeal(meal)}
+                                        title="View nutrition scaled to your planned servings"
+                                      >
+                                        View Nutrition →
+                                      </button>
+                                    </div>
                                   )}
 
                                   <div className="mp-day-meal-meta">
@@ -3588,7 +3788,10 @@ export default function MealPlanner() {
             <div className="mp-modal-panel mp-usda-detail-modal">
               <div className="mp-modal-header">
                 <h3>
-                  {getUsdaFoodEmoji(usdaDetailMeal.title)} {usdaDetailMeal.title}
+                  {usdaDetailMeal.entryType === 'usda'
+                    ? getUsdaFoodEmoji(usdaDetailMeal.title)
+                    : '🍽️'}{' '}
+                  {usdaDetailMeal.title}
                 </h3>
                 <button
                   type="button"
@@ -3604,8 +3807,9 @@ export default function MealPlanner() {
                 <span>{slotMeta.icon} {slotMeta.label}</span>
                 <span>•</span>
                 <span>
-                  🍽️ {usdaDetailMeal.yields || '1 serving'}
-                  {customGrams > 0 ? ` (${customGrams}g)` : ''}
+                  {usdaDetailMeal.entryType === 'usda'
+                    ? `🍽️ ${usdaDetailMeal.yields || '1 serving'}${customGrams > 0 ? ` (${customGrams}g)` : ''}`
+                    : `🍽️ ${Number(usdaDetailMeal.servings)} serving${Number(usdaDetailMeal.servings) === 1 ? '' : 's'}`}
                 </span>
               </div>
 

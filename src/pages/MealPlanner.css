@@ -519,6 +519,16 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
+.mp-controls-bar--seasonal {
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 255, 255, 0.78)
+    ),
+    var(--mp-season-bg);
+  background-size: cover;
+  background-position: center;
+}
+
 .mp-controls-top-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -1466,18 +1476,24 @@
 .mp-day-meal-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 0.5rem;
-  margin-top: 0.35rem;
+  margin-top: 0.45rem;
 }
 
 .mp-action-link,
-.mp-action-btn {
-  padding: 0.32rem 0.7rem;
-  border-radius: 7px;
+.mp-action-btn,
+.mp-meal-action-btn {
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .mp-action-link {
@@ -1485,15 +1501,89 @@
   color: #ffffff;
 }
 
-.mp-action-btn {
-  border: 1px solid #cbd5e0;
+.mp-action-btn,
+.mp-meal-action-btn {
+  border: 1.5px solid #cbd5e0;
   background-color: #ffffff;
   color: #2d3748;
 }
 
-.mp-action-btn.danger {
-  border-color: #feb2b2;
-  color: #c53030;
+.mp-meal-action-btn:hover {
+  border-color: #64748b;
+  background-color: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.mp-meal-action-btn.addon-btn {
+  border-color: #a7f3d0;
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.mp-meal-action-btn.addon-btn:hover {
+  border-color: #10b981;
+  background-color: #d1fae5;
+}
+
+.mp-action-btn.danger,
+.mp-meal-action-btn.danger {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.mp-meal-action-btn.danger:hover {
+  border-color: #ef4444;
+  background-color: #fee2e2;
+}
+
+.mp-meal-action-btn:active {
+  transform: scale(0.97);
+}
+
+.mp-day-meal-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mp-day-recipe-nutrition-btn {
+  cursor: pointer;
+}
+
+.mp-day-usda-title-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1a202c;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mp-day-usda-view-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.mp-day-usda-title-btn:hover .mp-day-usda-view-hint {
+  background-color: #bbf7d0;
+  transform: translateY(-1px);
 }
 
 /* MODALS */
@@ -2889,6 +2979,14 @@ html[data-theme='dark'] .mp-shared-day-card {
   color: #e2e8f0;
 }
 
+html[data-theme='dark'] .mp-controls-bar--seasonal {
+  background-image: linear-gradient(
+      rgba(15, 23, 42, 0.68),
+      rgba(15, 23, 42, 0.76)
+    ),
+    var(--mp-season-bg);
+}
+
 html[data-theme='dark'] .mp-emma-concierge-card {
   background: linear-gradient(180deg, #1e1b2e 0%, #111827 100%);
   border-color: #4c1d95;
@@ -4026,4 +4124,398 @@ html[data-theme='dark'] .mp-nutrient-source-val {
 
 html[data-theme='dark'] .mp-nutrient-source-meta {
   color: #94a3b8;
+}
+
+
+/* ==========================================================================
+   COMPACT MONTH GRID + SELECTED DAY DRAWER
+   ========================================================================== */
+.mp-month-wrapper--compact {
+  margin-bottom: 1rem;
+}
+
+.mp-month-grid--compact .mp-month-cell--compact {
+  min-height: 84px;
+  aspect-ratio: 1 / 1;
+  padding: 0.42rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.mp-month-cell--compact.is-selected {
+  border-color: #6d28d9 !important;
+  box-shadow: inset 0 0 0 2px #7c3aed;
+  background-color: #faf5ff;
+}
+
+.mp-month-cell--compact.is-today.is-selected {
+  border-color: #16a34a !important;
+  box-shadow: inset 0 0 0 2px #16a34a;
+}
+
+.mp-month-empty-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mp-month-empty-add-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #22c55e;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mp-month-empty-add-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.38);
+}
+
+.mp-month-compact-indicators {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: auto;
+}
+
+.mp-month-slot-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18rem;
+  align-items: center;
+}
+
+.mp-month-slot-dot {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.mp-month-compact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.mp-month-meal-count-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #166534;
+  background: #dcfce7;
+  padding: 0.1rem 0.38rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Selected Day Drawer */
+.mp-month-day-drawer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.mp-month-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 0.9rem;
+}
+
+.mp-month-drawer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mp-month-drawer-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mp-month-drawer-today-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+.mp-month-drawer-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.mp-month-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mp-month-drawer-empty {
+  text-align: center;
+  padding: 1.1rem 0.5rem;
+  color: #64748b;
+}
+
+.mp-month-drawer-empty p {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+}
+
+.mp-month-drawer-empty-btns {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.mp-month-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mp-month-drawer-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .mp-month-grid--compact .mp-month-cell--compact {
+    min-height: 54px;
+    padding: 0.25rem;
+  }
+
+  .mp-month-empty-add-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+  }
+
+  .mp-month-slot-dot {
+    font-size: 0.72rem;
+  }
+
+  .mp-month-compact-meta {
+    display: none;
+  }
+
+  .mp-month-cell--compact .mp-month-cell-btns {
+    display: none;
+  }
+
+  .mp-month-day-drawer {
+    padding: 0.9rem;
+  }
+}
+
+/* Dark Mode for Compact Month Grid + Day Drawer */
+html[data-theme='dark'] .mp-month-cell--compact.is-selected {
+  background-color: rgba(109, 40, 217, 0.22);
+  border-color: #a78bfa !important;
+  box-shadow: inset 0 0 0 2px #a78bfa;
+}
+
+html[data-theme='dark'] .mp-month-cell--compact.is-today.is-selected {
+  border-color: #22c55e !important;
+  box-shadow: inset 0 0 0 2px #22c55e;
+}
+
+html[data-theme='dark'] .mp-month-meal-count-pill {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-month-day-drawer {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-month-drawer-header {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .mp-month-drawer-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-month-drawer-today-badge {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-month-drawer-macros,
+html[data-theme='dark'] .mp-month-drawer-empty {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-month-drawer-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+
+html[data-theme='dark'] .mp-servings-pill {
+  background-color: #334155;
+  color: #e2e8f0;
+}
+
+
+html[data-theme='dark'] .mp-meal-action-btn {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-meal-action-btn:hover {
+  background-color: #1e293b;
+  border-color: #64748b;
+}
+
+html[data-theme='dark'] .mp-meal-action-btn.addon-btn {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+html[data-theme='dark'] .mp-meal-action-btn.addon-btn:hover {
+  background-color: rgba(16, 185, 129, 0.24);
+  border-color: #34d399;
+}
+
+html[data-theme='dark'] .mp-meal-action-btn.danger {
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .mp-meal-action-btn.danger:hover {
+  background-color: rgba(239, 68, 68, 0.24);
+  border-color: #f87171;
+}
+
+html[data-theme='dark'] .mp-day-meal-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mp-day-recipe-nutrition-btn {
+  cursor: pointer;
+}
+
+.mp-day-usda-title-btn {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-day-usda-view-hint {
+  background-color: rgba(34, 197, 94, 0.18);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-day-usda-title-btn:hover .mp-day-usda-view-hint {
+  background-color: rgba(34, 197, 94, 0.28);
+}
+
+
+@media (max-width: 640px) {
+  .mp-month-drawer-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .mp-month-drawer-title-row,
+  .mp-month-drawer-macros,
+  .mp-month-drawer-actions {
+    justify-content: center;
+  }
+
+  .mp-day-meal-row {
+    align-items: center;
+    text-align: center;
+  }
+
+  .mp-day-meal-usda-thumb {
+    margin: 0 auto;
+  }
+
+  .mp-day-meal-info {
+    width: 100%;
+    align-items: center;
+  }
+
+  .mp-day-meal-badges,
+  .mp-day-meal-title-row {
+    justify-content: center;
+  }
+
+  .mp-day-meal-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mp-day-recipe-nutrition-btn {
+  cursor: pointer;
+}
+
+.mp-day-usda-title-btn {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .mp-day-meal-actions {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .mp-meal-action-btn {
+    padding: 0.3rem 0.58rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
 }
