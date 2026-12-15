@@ -448,11 +448,7 @@
 
 @media (max-width: 639px) {
   .recipe-header {
-    padding: 1.75rem 1.25rem 1.4rem;
-  }
-
-  .recipe-content-grid {
-    padding: 1rem 0.85rem 1.35rem;
+    padding: 1.5rem 1.25rem 1.15rem;
   }
 
   .recipe-main-col > section:first-child .recipe-section-title {
@@ -507,11 +503,11 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
-  padding: 1.5rem;
+  padding: 0.75rem 0.85rem 1.35rem;
 }
 
 @media (min-width: 640px) {
-  .recipe-content-grid { padding: 2.5rem; }
+  .recipe-content-grid { padding: 1.5rem 2.5rem 2.5rem; }
 }
 
 @media (min-width: 1024px) {
@@ -528,6 +524,7 @@
 
 /* --- Ingredients & Instructions Sections --- */
 .recipe-section-title {
+  margin-top: 0;
   font-size: 1.5rem;
   font-weight: 700;
   color: #1f2937;

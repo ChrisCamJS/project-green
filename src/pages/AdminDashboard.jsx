@@ -8,6 +8,7 @@ import AdminEmmaContextPanel from '../components/AdminEmmaContextPanel';
 import AdminUsagePanel from '../components/AdminUsagePanel';
 import VariantBadge from '../components/VariantBadge';
 import StoryEditorModal from '../components/StoryEditorModal';
+import ThemedSelect from '../components/ThemedSelect';
 import SocialStudio from '../components/SocialStudio';
 import AdminBetaTrackerPanel from '../components/AdminBetaTrackerPanel';
 import { formatStoryDate } from '../utils/storyUtils';
@@ -68,6 +69,19 @@ const AdminDashboard = () => {
   const [loadingEditStoryId, setLoadingEditStoryId] = useState(null);
   const storiesLoadedRef = useRef(false);
 
+  // --- Batch USDA Recalculation State ---
+  const [batchUsdaScope, setBatchUsdaScope] = useState('all'); // 'all' | 'public' | 'masterpieces'
+  const [batchUsdaRunning, setBatchUsdaRunning] = useState(false);
+  const [batchUsdaProgress, setBatchUsdaProgress] = useState({
+    total: 0,
+    completed: 0,
+    succeeded: 0,
+    failed: 0,
+    currentLabel: '',
+    errors: [],
+  });
+  const batchUsdaCancelRef = useRef(false);
+
   const loadAdminStories = useCallback(async () => {
     try {
       const data = await api.getAdminStories();
@@ -91,6 +105,107 @@ const AdminDashboard = () => {
       addToast('Failed to load the recipes', err, 'error');
     }
   }, [addToast]);
+
+  const handleStartBatchUsda = async () => {
+    if (batchUsdaRunning || recipes.length === 0) return;
+
+    const targetRecipes = recipes.filter((r) => {
+      if (batchUsdaScope === 'public') {
+        return Boolean(r.is_public ?? r.isPublic);
+      }
+      if (batchUsdaScope === 'masterpieces') {
+        return Boolean(r.isMasterpiece || r.is_masterpiece);
+      }
+      return true;
+    });
+
+    if (targetRecipes.length === 0) {
+      addToast('No recipes match that scope.', 'error');
+      return;
+    }
+
+    batchUsdaCancelRef.current = false;
+    setBatchUsdaRunning(true);
+    setBatchUsdaProgress({
+      total: targetRecipes.length,
+      completed: 0,
+      succeeded: 0,
+      failed: 0,
+      currentLabel: '',
+      errors: [],
+    });
+
+    let succeeded = 0;
+    let failed = 0;
+    const errors = [];
+
+    for (let i = 0; i < targetRecipes.length; i++) {
+      if (batchUsdaCancelRef.current) break;
+      const r = targetRecipes[i];
+      const label = `#${r.id} ${r.title || 'Recipe'}`;
+
+      setBatchUsdaProgress({
+        total: targetRecipes.length,
+        completed: i,
+        succeeded,
+        failed,
+        currentLabel: label,
+        errors: [...errors],
+      });
+
+      let ok = false;
+      let lastErr = '';
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await api.recalculateRecipeNutrition(r.id);
+          if (res?.success) {
+            ok = true;
+            break;
+          }
+          lastErr = res?.message || res?.error || 'USDA calculation failed';
+        } catch (err) {
+          lastErr = err?.message || 'Request failed';
+        }
+        if (attempt === 0 && !batchUsdaCancelRef.current) {
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+        }
+      }
+
+      if (ok) {
+        succeeded++;
+      } else {
+        failed++;
+        errors.push(`${label}: ${lastErr}`);
+      }
+
+      setBatchUsdaProgress({
+        total: targetRecipes.length,
+        completed: i + 1,
+        succeeded,
+        failed,
+        currentLabel: i + 1 >= targetRecipes.length ? '' : label,
+        errors: [...errors],
+      });
+
+      if (!batchUsdaCancelRef.current && i + 1 < targetRecipes.length) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    }
+
+    setBatchUsdaRunning(false);
+    const wasCancelled = batchUsdaCancelRef.current;
+    addToast(
+      wasCancelled
+        ? `USDA batch stopped (${succeeded} updated, ${failed} failed).`
+        : `USDA batch complete! ${succeeded} updated${failed > 0 ? `, ${failed} failed` : ''}.`,
+      failed > 0 && succeeded === 0 ? 'error' : 'success'
+    );
+    loadRecipes();
+  };
+
+  const handleStopBatchUsda = () => {
+    batchUsdaCancelRef.current = true;
+  };
 
   const loadInvites = useCallback(async () => {
     try {
@@ -732,6 +847,101 @@ const AdminDashboard = () => {
                   totalItems={filteredSortedRecipes.length}
                 />
               </div>
+            </div>
+
+            {/* Batch USDA Recalculation Bar */}
+            <div
+              className={styles.manageFilterToolbar}
+              style={{ marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem' }}>
+                <div>
+                  <strong style={{ fontSize: '0.95rem' }}>🔬 Batch Recalculate USDA Nutrition</strong>
+                  <div style={{ fontSize: '0.8rem', opacity: 0.78 }}>
+                    Safely steps through recipes one by one so PHP &amp; USDA never time out.
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                  <ThemedSelect
+                    value={batchUsdaScope}
+                    onChange={(e) => setBatchUsdaScope(e.target.value)}
+                    disabled={batchUsdaRunning}
+                    aria-label="Batch USDA scope"
+                    style={{ minWidth: '175px' }}
+                  >
+                    <option value="all">All Recipes ({recipes.length})</option>
+                    <option value="public">
+                      Public Only ({recipes.filter((r) => Boolean(r.is_public ?? r.isPublic)).length})
+                    </option>
+                    <option value="masterpieces">
+                      Masterpieces Only ({recipes.filter((r) => Boolean(r.isMasterpiece || r.is_masterpiece)).length})
+                    </option>
+                  </ThemedSelect>
+                  {!batchUsdaRunning ? (
+                    <button
+                      type="button"
+                      className={styles.publishBtn}
+                      onClick={handleStartBatchUsda}
+                      disabled={recipes.length === 0}
+                    >
+                      Recalculate All
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.deleteBtn}
+                      onClick={handleStopBatchUsda}
+                    >
+                      Stop Batch
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {(batchUsdaRunning || batchUsdaProgress.total > 0) && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 600 }}>
+                    <span>
+                      {batchUsdaRunning
+                        ? `Updating ${batchUsdaProgress.currentLabel}...`
+                        : `Finished (${batchUsdaProgress.succeeded} updated, ${batchUsdaProgress.failed} failed)`}
+                    </span>
+                    <span>
+                      {batchUsdaProgress.completed} / {batchUsdaProgress.total}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '8px',
+                      borderRadius: '999px',
+                      background: 'rgba(148, 163, 184, 0.25)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${batchUsdaProgress.total > 0 ? Math.round((batchUsdaProgress.completed / batchUsdaProgress.total) * 100) : 0}%`,
+                        height: '100%',
+                        background: batchUsdaProgress.failed > 0 && batchUsdaProgress.succeeded === 0 ? '#ef4444' : '#22c55e',
+                        transition: 'width 0.2s ease',
+                      }}
+                    />
+                  </div>
+                  {batchUsdaProgress.errors.length > 0 && (
+                    <details style={{ fontSize: '0.78rem', marginTop: '0.2rem' }}>
+                      <summary style={{ cursor: 'pointer', color: '#f87171', fontWeight: 600 }}>
+                        View {batchUsdaProgress.errors.length} failed item(s)
+                      </summary>
+                      <ul style={{ margin: '0.35rem 0 0 1rem', maxHeight: '140px', overflowY: 'auto' }}>
+                        {batchUsdaProgress.errors.map((errLine, idx) => (
+                          <li key={idx}>{errLine}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Search & Variant Filter Toolbar */}
