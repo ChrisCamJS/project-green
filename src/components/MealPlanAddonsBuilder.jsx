@@ -44,7 +44,9 @@ const WHOLE_FOOD_PORTION_FALLBACKS = [
   { test: /\bkiwis?\b/i, portions: [{ id: 'medium', label: 'medium (69g)', gramsPerUnit: 69 }] },
   { test: /\bpeach(es)?\b/i, portions: [{ id: 'medium', label: 'medium (150g)', gramsPerUnit: 150 }] },
   { test: /\bquinoa\b/i, portions: [{ id: 'cup', label: 'cup cooked (185g)', gramsPerUnit: 185 }] },
-  { test: /\brice\b/i, portions: [{ id: 'cup', label: 'cup cooked (195g)', gramsPerUnit: 195 }] },
+  { test: /\brice\b/i, portions: [{ id: 'cup', label: 'cup cooked (158g)', gramsPerUnit: 158 }, { id: '1/2 cup', label: '1/2 cup cooked (79g)', gramsPerUnit: 79 }] },
+  { test: /\b(oats?|oatmeal)\b/i, portions: [{ id: 'cup', label: 'cup cooked (234g)', gramsPerUnit: 234 }, { id: '1/2 cup', label: '1/2 cup (117g)', gramsPerUnit: 117 }] },
+  { test: /\b(pasta|spaghetti|macaroni|penne|noodles?)\b/i, portions: [{ id: 'cup', label: 'cup cooked (140g)', gramsPerUnit: 140 }] },
   { test: /\b(black\s*beans?|chickpeas?|garbanzo|lentils?|kidney\s*beans?|pinto\s*beans?)\b/i, portions: [{ id: 'cup', label: 'cup cooked (172g)', gramsPerUnit: 172 }, { id: '1/2 cup', label: '1/2 cup cooked (86g)', gramsPerUnit: 86 }] },
 ];
 
@@ -349,8 +351,11 @@ export const pickBestUsdaFoodMatch = (foods = [], query = '') => {
     });
 
     if (isDryQuery && !wantsDry) {
+      const kcalPer100g = Number(food?.calories ?? food?.per100g?.calories ?? 0);
       if (/\b(cooked|boiled|steamed)\b/i.test(desc)) score += 28;
       else if (/\b(uncooked|dry|raw)\b/i.test(desc)) score -= 28;
+      // Penalize concentrated/oiled Branded cooked-grain pouches (>= 180 kcal/100g) vs plain cooked grains (~110-145 kcal/100g)
+      if (dataType.includes('branded') && kcalPer100g >= 180) score -= 26;
     }
 
     UNREQUESTED_MODIFIERS.forEach((mod) => {

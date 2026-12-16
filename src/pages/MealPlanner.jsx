@@ -289,6 +289,7 @@ export default function MealPlanner() {
   // Share Meal Plan modal state
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareScope, setShareScope] = useState('week'); // 'day' | 'week' | 'month'
+  const [shareDate, setShareDate] = useState(todayYmd);
   const [shareTitle, setShareTitle] = useState('');
   const [shareDesc, setShareDesc] = useState('');
   const [shareBusy, setShareBusy] = useState(false);
@@ -874,17 +875,28 @@ export default function MealPlanner() {
 
   // Share Meal Plan Modal handlers
   const getShareRangeBounds = useCallback(
-    (scope) => {
+    (scope, dateOverride = shareDate) => {
+      const targetDate = dateOverride || anchorDate;
       if (scope === 'day') {
-        return { start: anchorDate, end: anchorDate };
+        return { start: targetDate, end: targetDate };
       }
       if (scope === 'month') {
-        return getMonthStartEnd(anchorDate);
+        return getMonthStartEnd(targetDate);
       }
-      return getWeekStartEnd(anchorDate);
+      return getWeekStartEnd(targetDate);
     },
-    [anchorDate]
+    [anchorDate, shareDate]
   );
+
+  const buildDefaultShareTitle = (scope, rangeStart) => {
+    if (scope === 'day') {
+      return `${currentUserName}'s WFPB Day Plan (${rangeStart})`;
+    }
+    if (scope === 'month') {
+      return `${currentUserName}'s ${parseDateYMD(rangeStart).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} Plan`;
+    }
+    return `${currentUserName}'s Weekly Meal Plan`;
+  };
 
   const openShareModal = (scopeOverride = null) => {
     const scopeToUse = ['day', 'week', 'month'].includes(scopeOverride)
@@ -892,15 +904,11 @@ export default function MealPlanner() {
       : ['day', 'week', 'month'].includes(viewMode)
         ? viewMode
         : 'week';
-    const range = getShareRangeBounds(scopeToUse);
-    const defaultLabel =
-      scopeToUse === 'day'
-        ? `${currentUserName}'s WFPB Day Plan (${range.start})`
-        : scopeToUse === 'month'
-          ? `${currentUserName}'s ${parseDateYMD(range.start).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} Plan`
-          : `${currentUserName}'s Weekly Meal Plan`;
+    const initialDate = anchorDate || todayYmd;
+    const range = getShareRangeBounds(scopeToUse, initialDate);
+    setShareDate(initialDate);
     setShareScope(scopeToUse);
-    setShareTitle(defaultLabel);
+    setShareTitle(buildDefaultShareTitle(scopeToUse, range.start));
     setShareDesc('');
     setShareResult(null);
     setShareError(null);
@@ -910,16 +918,19 @@ export default function MealPlanner() {
 
   const handleShareScopeChange = (nextScope) => {
     setShareScope(nextScope);
-    const range = getShareRangeBounds(nextScope);
+    const range = getShareRangeBounds(nextScope, shareDate);
     setShareResult(null);
     setShareError(null);
-    setShareTitle(
-      nextScope === 'day'
-        ? `${currentUserName}'s WFPB Day Plan (${range.start})`
-        : nextScope === 'month'
-          ? `${currentUserName}'s ${parseDateYMD(range.start).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} Plan`
-          : `${currentUserName}'s Weekly Meal Plan`
-    );
+    setShareTitle(buildDefaultShareTitle(nextScope, range.start));
+  };
+
+  const handleShareDateChange = (nextDate) => {
+    if (!nextDate) return;
+    setShareDate(nextDate);
+    const range = getShareRangeBounds(shareScope, nextDate);
+    setShareResult(null);
+    setShareError(null);
+    setShareTitle(buildDefaultShareTitle(shareScope, range.start));
   };
 
   const handleCreateShare = async (e) => {
@@ -3625,6 +3636,22 @@ export default function MealPlanner() {
                     📅 Month Plan
                   </button>
                 </div>
+
+                <label className="mp-notes-label">
+                  <span>
+                    {shareScope === 'day'
+                      ? 'Select Day to Share'
+                      : shareScope === 'month'
+                        ? 'Month Containing Date'
+                        : 'Week Containing Date'}
+                  </span>
+                  <ThemedDateInput
+                    value={shareDate}
+                    onChange={(e) => handleShareDateChange(e.target.value)}
+                    aria-label="Date to share"
+                    required
+                  />
+                </label>
 
                 {(() => {
                   const r = getShareRangeBounds(shareScope);
