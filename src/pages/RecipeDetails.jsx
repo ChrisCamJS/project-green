@@ -2496,9 +2496,9 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                 </div>
             </>
         ) : (
-            <div className="no-print" style={{ margin: '0 1.5rem 2rem 1.5rem', padding: '1.5rem', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', textAlign: 'center' }}>
-                <p style={{ color: '#374151', fontSize: '1.1rem', margin: 0 }}>
-                    Want to ask Emma a question or chat live? <Link to='/login' style={{ color: '#9333ea', fontWeight: 'bold', textDecoration: 'none' }}>Log in</Link> to access these features!
+            <div className="no-print recipe-chat-login-prompt">
+                <p>
+                    Want to ask Emma a question or chat live? <Link to='/login'>Log in</Link> to access these features!
                 </p>
             </div>
         )}

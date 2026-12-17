@@ -44,6 +44,43 @@ const readFileAsDataUrl = (file) =>
     reader.readAsDataURL(file);
   });
 
+const compressStoryImageFile = async (file) => {
+  const rawDataUrl = await readFileAsDataUrl(file);
+  if (file.type === 'image/gif' || file.size <= 450 * 1024 || typeof document === 'undefined') {
+    return rawDataUrl;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const MAX_DIM = 1800;
+        let { width, height } = img;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.86);
+        resolve(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+};
+
 const parseYouTubeVideoId = (rawInput = '') => {
   const trimmed = String(rawInput || '').trim();
   if (!trimmed) return null;
@@ -261,7 +298,7 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
     setError(null);
     setIsUploadingCover(true);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const dataUrl = await compressStoryImageFile(file);
       const res = await api.uploadStoryImage(dataUrl, 'cover');
       if (res?.success && res.imageUrl) {
         setCoverImagePath(res.imageUrl);
@@ -292,7 +329,7 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
     setError(null);
     setIsUploadingInline(true);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const dataUrl = await compressStoryImageFile(file);
       const res = await api.uploadStoryImage(dataUrl, 'inline');
       if (res?.success && res.imageUrl) {
         const fullImgUrl = resolveStoryAssetUrl(res.imageUrl);

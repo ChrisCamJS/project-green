@@ -2419,7 +2419,7 @@ html[data-theme='dark'] .recipe-deep-dive-container {
   }
 }
 
-.recipe-deep-dive-container p,
+html[data-theme='dark'] .recipe-deep-dive-container p,
 html[data-theme='dark'] .recipe-deep-dive-container li,
 html[data-theme='dark'] .recipe-deep-dive-container h1,
 html[data-theme='dark'] .recipe-deep-dive-container h2,
@@ -2455,4 +2455,45 @@ html[data-theme='dark'] .recipe-chat-submit-btn:disabled {
   background-color: #1e293b;
   color: #94a3b8;
   border: 1px solid #334155;
+}
+
+
+.recipe-chat-login-prompt {
+  margin: 0 1.5rem 2rem 1.5rem;
+  padding: 1.5rem;
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.recipe-chat-login-prompt p {
+  color: #374151;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.recipe-chat-login-prompt a {
+  color: #9333ea;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.recipe-chat-login-prompt a:hover {
+  text-decoration: underline;
+}
+
+html[data-theme='dark'] .recipe-chat-login-prompt {
+  background-color: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .recipe-chat-login-prompt p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .recipe-chat-login-prompt a {
+  color: #c4b5fd;
 }

@@ -460,7 +460,12 @@ export function UsdaFoodSearchPicker({
       try {
         const res = await api.searchUsdaCondiments(parsedQuery.searchQuery);
         if (!active) return;
-        setFoods(Array.isArray(res?.foods) ? res.foods : []);
+        const nextFoods = Array.isArray(res?.foods) ? res.foods : [];
+        setFoods(nextFoods);
+        if (parsedQuery.searchQuery.trim() !== '' && nextFoods.length > 0) {
+          const best = pickBestUsdaFoodMatch(nextFoods, parsedQuery.searchQuery);
+          if (best) handleChooseFood(best);
+        }
       } catch (err) {
         if (!active) return;
         setSearchError(err?.message || 'Unable to search USDA database.');
