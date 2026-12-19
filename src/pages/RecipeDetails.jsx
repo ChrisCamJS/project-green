@@ -2409,18 +2409,8 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                                     : { cleanText: rawText, ideas: [] };
 
                                 return (
-                                    <div key={idx} style={{ marginBottom: '1rem', textAlign: msg.role === 'user' ? 'right' : 'left' }}>
-                                        <div style={{
-                                            display: 'inline-block',
-                                            padding: '0.75rem 1rem',
-                                            borderRadius: '12px',
-                                            backgroundColor: msg.role === 'user' ? '#9333ea' : '#f3e8ff',
-                                            color: msg.role === 'user' ? '#ffffff' : '#374151',
-                                            maxWidth: '85%',
-                                            textAlign: 'left',
-                                            borderBottomRightRadius: msg.role === 'user' ? '2px' : '12px',
-                                            borderBottomLeftRadius: isModel ? '2px' : '12px'
-                                        }}>
+                                    <div key={idx} className={`recipe-chat-msg-row ${msg.role === 'user' ? 'is-user' : 'is-model'}`}>
+                                        <div className={`recipe-chat-bubble ${msg.role === 'user' ? 'is-user' : 'is-model'}`}>
                                             <EmmaMarkdown>{cleanText}</EmmaMarkdown>
                                             {isModel && <RecipeIdeaActions ideas={ideas} compact />}
                                         </div>
@@ -2434,7 +2424,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                         <div className="recipe-chat-input-wrap">
                             <textarea
                                 ref={chatInputRef}
-                                rows={1}
+                                rows={2}
                                 value={chatMessage}
                                 onChange={(e) => setChatMessage(e.target.value)}
                                 onKeyDown={(e) => {
@@ -2446,10 +2436,20 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                                     }
                                 }}
                                 placeholder="E.g., How much Vitamin C is in this? Can I substitute the mushrooms?"
-                                className="recipe-chat-input"
+                                className="recipe-chat-input recipe-chat-input--full"
                                 disabled={isChatting}
                             />
-                            <div className="recipe-chat-inline-tools">
+                        </div>
+                        <div className="recipe-chat-actions recipe-chat-actions--sleek">
+                            <button
+                                type="button"
+                                onClick={handleToggleDetailsLiveChat}
+                                className={`forge-row-live-btn ${showLiveChat ? 'active' : ''}`}
+                                title={showLiveChat ? 'Close Live Audio' : 'Talk with Emma Live about this recipe (0.10 Tokens/min)'}
+                            >
+                                {showLiveChat ? '🛑 Close Live' : '🎙️ Live'}
+                            </button>
+                            <div className="recipe-chat-right-tools">
                                 <VoiceDictationButton
                                     value={chatMessage}
                                     onChange={setChatMessage}
@@ -2458,16 +2458,16 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                                 <button
                                     type="submit"
                                     disabled={isChatting || !chatMessage.trim()}
-                                    className="recipe-chat-submit-btn"
+                                    className="forge-sleek-send-btn"
                                     aria-label={isChatting ? 'Sending...' : 'Ask Emma'}
                                     title={isChatting ? 'Thinking...' : 'Send message'}
                                 >
                                     {isChatting ? (
-                                        <span className="recipe-chat-spinner" aria-hidden="true">⏳</span>
+                                        <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
                                     ) : (
                                         <svg
-                                            width="18"
-                                            height="18"
+                                            width="17"
+                                            height="17"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
@@ -2482,15 +2482,6 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                                     )}
                                 </button>
                             </div>
-                        </div>
-                        <div className="recipe-chat-actions">
-                            <button
-                                type="button"
-                                onClick={handleToggleDetailsLiveChat}
-                                className={`recipe-live-chat-btn ${showLiveChat ? 'active' : ''}`}
-                            >
-                                {showLiveChat ? '🛑 Close Live' : '🎙️ Ask Emma Live'}
-                            </button>
                         </div>
                     </form>
                 </div>

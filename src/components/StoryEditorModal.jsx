@@ -997,7 +997,7 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
                 onClick={() => handleSubmit('draft')}
                 disabled={isSubmitting || isUploadingCover || isUploadingInline}
               >
-                {isSubmitting ? 'Saving...' : '🔒 Save as Draft'}
+                {isSubmitting ? 'Saving...' : 'Save Draft'}
               </button>
               <button
                 type="button"
@@ -1005,11 +1005,7 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
                 onClick={() => handleSubmit('published')}
                 disabled={isSubmitting || isUploadingCover || isUploadingInline}
               >
-                {isSubmitting
-                  ? 'Publishing...'
-                  : isEditing
-                    ? '✓ Save & Publish Story'
-                    : '🚀 Publish Story'}
+                {isSubmitting ? 'Publishing...' : 'Publish'}
               </button>
             </div>
           </footer>
@@ -1159,10 +1155,29 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
               />
               <button
                 type="submit"
-                className="story-emma-send-btn"
+                className="forge-sleek-send-btn"
                 disabled={emmaLoading || !emmaInput.trim()}
+                aria-label={emmaLoading ? 'Sending...' : 'Send to Emma'}
+                title={emmaLoading ? 'Sending...' : 'Send to Emma'}
               >
-                Send
+                {emmaLoading ? (
+                  <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                ) : (
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                )}
               </button>
             </form>
 

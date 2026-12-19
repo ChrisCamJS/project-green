@@ -676,3 +676,33 @@ html[data-theme='dark'] .variant-insufficient-row {
   border-top-color: #991b1b;
   color: #fca5a5;
 }
+
+
+.variant-suggestions-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.35rem;
+}
+
+.variant-suggestions-toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.variant-suggestions-toggle-btn:hover {
+  color: #7c3aed;
+  text-decoration: underline;
+}
+
+html[data-theme='dark'] .variant-suggestions-toggle-btn {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .variant-suggestions-toggle-btn:hover {
+  color: #c4b5fd;
+}

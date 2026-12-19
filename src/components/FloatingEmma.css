@@ -713,3 +713,32 @@ html[data-theme='dark'] .floating-emma-footer-links {
 html[data-theme='dark'] .floating-emma-footer-links a {
   color: #c4b5fd;
 }
+
+
+.floating-emma-input-row--sleek {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.floating-emma-textarea--full {
+  padding-right: 0.8rem !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.floating-emma-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.floating-emma-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}

@@ -1,6 +1,7 @@
 // src/components/CreateVariantModal.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibility';
 import { api } from '../services/api';
 import { DEFAULT_IMAGE_STYLE_OPTIONS, sendChatMessage } from '../services/geminiApi';
 import { cleanRecipeTitle } from '../utils/promptBuilder';
@@ -22,6 +23,7 @@ export default function CreateVariantModal({
   onVariantCreated,
 }) {
   const { user, updateUser, promptPurchaseTokens } = useAuth();
+  const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
 
   const [changesRequested, setChangesRequested] = useState('');
   const [variantTitle, setVariantTitle] = useState('');
@@ -244,19 +246,32 @@ export default function CreateVariantModal({
               Describe your ingredient swaps, flavor twists, spice adjustments, or cooking method changes. Emma keeps the soul of the dish while recalculating the steps &amp; USDA nutrition.
             </p>
 
-            <div className="variant-quick-chips">
-              {QUICK_TWIST_CHIPS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  className="variant-chip-btn"
-                  onClick={() => handleChipClick(chip)}
-                  disabled={isSubmitting}
-                >
-                  + {chip}
-                </button>
-              ))}
+            <div className="variant-suggestions-header">
+              <button
+                type="button"
+                className="variant-suggestions-toggle-btn"
+                onClick={toggleSuggestions}
+                aria-expanded={showSuggestions}
+              >
+                {showSuggestions ? 'Hide suggestions' : 'Show suggestions'}
+              </button>
             </div>
+
+            {showSuggestions && (
+              <div className="variant-quick-chips">
+                {QUICK_TWIST_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className="variant-chip-btn"
+                    onClick={() => handleChipClick(chip)}
+                    disabled={isSubmitting}
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="variant-textarea-wrap">
               <textarea

@@ -199,6 +199,18 @@
   color: #5b21b6;
 }
 
+.usage-badge.premium {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.usage-badge.basic {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
 .usage-badge.flag {
   background: #fee2e2;
   color: #b91c1c;
@@ -533,6 +545,18 @@ html[data-theme='dark'] .usage-username-link {
 html[data-theme='dark'] .usage-badge.admin {
   background: rgba(91, 33, 182, 0.35);
   color: #ddd6fe;
+}
+
+html[data-theme='dark'] .usage-badge.premium {
+  background: rgba(180, 83, 9, 0.35);
+  border-color: #d97706;
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .usage-badge.basic {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
 }
 
 html[data-theme='dark'] .usage-badge.flag,

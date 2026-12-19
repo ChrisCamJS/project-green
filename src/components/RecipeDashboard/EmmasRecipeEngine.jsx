@@ -9,6 +9,7 @@ import VoiceDictationButton from '../VoiceDictationButton';
 import { getSystemInstructions, cleanRecipeTitle } from '../../utils/promptBuilder';
 import { tryAnswerNutritionFromUsda } from '../../utils/emmaUsdaQa';
 import { extractRecipeIdeas } from '../../utils/recipeIdeas';
+import { extractQuickReplies } from '../../utils/quickReplies';
 import {
     fetchPublishedRecipesCatalog,
     buildPublishedRecipesPromptSection,
@@ -1258,10 +1259,16 @@ const EmmasRecipeEngine = () => {
                             msg.displayParts?.recipe !== undefined
                                 ? msg.displayParts.recipe
                                 : (msg.parts?.[0]?.text || '');
-                        const { cleanText: cleanCommentary, ideas: commentaryIdeas } = rawCommentary
+                        const { cleanText: cleanCommentaryBeforeQuick, ideas: commentaryIdeas } = rawCommentary
                             ? extractRecipeIdeas(rawCommentary)
                             : { cleanText: '', ideas: [] };
+                        const { cleanText: cleanCommentary, options: quickReplyOptions } =
+                            extractQuickReplies(cleanCommentaryBeforeQuick);
                         const { cleanText: cleanRecipeText, ideas: recipeIdeas } = extractRecipeIdeas(rawRecipeText);
+                        const showQuickReplies =
+                            quickReplyOptions.length > 0 &&
+                            !cleanRecipeText &&
+                            index === chatHistory.length - 1;
                         const mergedIdeas = [...recipeIdeas, ...commentaryIdeas].filter(
                             (idea, idx, arr) =>
                                 arr.findIndex(
@@ -1304,6 +1311,28 @@ const EmmasRecipeEngine = () => {
                                         <div style={{ marginTop: '0.5rem', lineHeight: '1.5' }}>
                                             <EmmaMarkdown>{cleanCommentary}</EmmaMarkdown>
                                         </div>
+                                        {showQuickReplies && (
+                                            <div className="emma-quick-reply-row" role="group" aria-label="Quick reply options">
+                                                {quickReplyOptions.map((opt) => (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        className="emma-quick-reply-btn"
+                                                        disabled={isLoading}
+                                                        onClick={() =>
+                                                            processChatTurn(
+                                                                opt,
+                                                                dietaryPrefs,
+                                                                chatHistory,
+                                                                currentSessionId
+                                                            )
+                                                        }
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                                 
@@ -1386,7 +1415,7 @@ const EmmasRecipeEngine = () => {
             {/* Follow-up Form with Reference Attachment Support */}
             {chatHistory.length > 0 && (
                 <form onSubmit={handleFollowUpSubmit} className="follow-up-form-wrapper">
-                    <div className="follow-up-form">
+                    <div className="follow-up-form follow-up-form--sleek">
                         <div className="follow-up-input-wrap">
                             <textarea
                                 ref={followUpInputRef}
@@ -1409,41 +1438,74 @@ const EmmasRecipeEngine = () => {
                                 disabled={isLoading}
                                 className="follow-up-input"
                             />
-                            <div className="follow-up-mic-slot">
+                        </div>
+                        <div className="forge-composer-action-row forge-composer-action-row--three-zone">
+                            <div className="forge-composer-left-tools">
                                 <button
                                     type="button"
-                                    className={`follow-up-inline-ref-btn ${(showFollowUpRef || hasFollowUpRef) ? 'active' : ''}`}
+                                    onClick={handleResetEngine}
+                                    disabled={isLoading}
+                                    className="forge-row-new-chat-btn"
+                                    title="Start a new chat"
+                                >
+                                    New Chat
+                                </button>
+                            </div>
+                            <div className="forge-composer-center-tools">
+                                <button
+                                    type="button"
+                                    className={`forge-row-live-btn ${showInlineLiveChat ? 'active' : ''}`}
+                                    onClick={handleToggleInlineLiveChat}
+                                    disabled={isLoading}
+                                    title={showInlineLiveChat ? 'Close Live Audio panel' : 'Talk with Emma Live (0.10 Tokens/min)'}
+                                >
+                                    {showInlineLiveChat ? '🛑 Close Live' : '🎙️ Live'}
+                                </button>
+                            </div>
+                            <div className="forge-composer-right-send">
+                                <button
+                                    type="button"
+                                    className={`forge-row-tool-btn ${(showFollowUpRef || hasFollowUpRef) ? 'has-ref' : ''}`}
                                     onClick={() => setShowFollowUpRef((prev) => !prev)}
                                     disabled={isLoading}
                                     title="Attach a reference document or paste a base recipe"
                                     aria-label="Attach reference document or recipe"
                                 >
-                                    📎
+                                    <span aria-hidden="true">📎</span>
+                                    {hasFollowUpRef && <span className="mobile-attach-dot" aria-hidden="true" />}
                                 </button>
                                 <VoiceDictationButton
                                     value={followUpText}
                                     onChange={setFollowUpText}
                                     disabled={isLoading}
                                 />
+                                <button 
+                                    type="submit" 
+                                    className="forge-sleek-send-btn"
+                                    disabled={isLoading || isParsingFollowUpFile || !canSubmitFollowUp}
+                                    aria-label={isLoading ? 'Thinking...' : 'Send to Emma'}
+                                    title={isLoading ? 'Thinking...' : 'Send to Emma'}
+                                >
+                                    {isLoading ? (
+                                        <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                                    ) : (
+                                        <svg
+                                            width="17"
+                                            height="17"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <line x1="22" y1="2" x2="11" y2="13" />
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                                        </svg>
+                                    )}
+                                </button>
                             </div>
-                        </div>
-                        <div className="follow-up-action-btns">
-                            <button
-                                type="button"
-                                className={`follow-up-ref-btn ${showInlineLiveChat ? 'active' : ''}`}
-                                onClick={handleToggleInlineLiveChat}
-                                disabled={isLoading}
-                                title={showInlineLiveChat ? 'Close Live Audio panel' : 'Talk with Emma Live (0.10 Tokens/min)'}
-                            >
-                                {showInlineLiveChat ? '🛑 Close Live' : '🎙️ Go Live'}
-                            </button>
-                            <button 
-                                type="submit" 
-                                className="submit-btn follow-up-submit"
-                                disabled={isLoading || isParsingFollowUpFile || !canSubmitFollowUp}
-                            >
-                                {isLoading ? "Thinking..." : "Send"}
-                            </button>
                         </div>
                     </div>
 
@@ -1522,18 +1584,6 @@ const EmmasRecipeEngine = () => {
                         </div>
                     )}
                 </form>
-            )}
-            
-            {chatHistory.length > 0 && !isLoading && showBottomBin && engineMode !== 'live' && (
-                <div className="action-row bottom-action">
-                    <button 
-                        onClick={handleResetEngine}
-                        disabled={isLoading}
-                        className="new-chat-btn"
-                    >
-                        New Chat
-                    </button>
-                </div>
             )}
         </div>
     );

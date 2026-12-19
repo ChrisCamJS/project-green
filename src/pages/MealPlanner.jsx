@@ -1892,11 +1892,11 @@ export default function MealPlanner() {
                 </div>
               )}
 
-              <form className="mp-emma-chat-form" onSubmit={handleConciergeSubmit}>
+              <form className="mp-emma-chat-form mp-emma-chat-form--sleek" onSubmit={handleConciergeSubmit}>
                 <div className="mp-emma-input-wrap">
                   <textarea
                     ref={emmaInputRef}
-                    rows={1}
+                    rows={2}
                     value={emmaInput}
                     onChange={(e) => setEmmaInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -1908,10 +1908,37 @@ export default function MealPlanner() {
                       }
                     }}
                     placeholder="E.g., Fill in Mon–Fri dinners with Gluten-Free meals, or show me iron-rich recipe links..."
-                    className="mp-emma-chat-input"
+                    className="mp-emma-chat-input mp-emma-chat-input--full"
                     disabled={emmaBusy}
                   />
-                  <div className="mp-emma-inline-tools">
+                </div>
+                <div className="mp-emma-action-row">
+                  <div className="mp-emma-left-tools">
+                    <button
+                      type="button"
+                      className={`forge-row-live-btn ${conciergeMode === 'live' ? 'active' : ''}`}
+                      onClick={() => handleConciergeModeSwitch(conciergeMode === 'live' ? 'chat' : 'live')}
+                      title={
+                        isFreeMealPlanner
+                          ? 'Talk live with Emma and let her populate your calendar in real time (Free for Premium Members)'
+                          : 'Talk live with Emma and let her populate your calendar in real time (0.10 Tokens/min)'
+                      }
+                    >
+                      {isFreeMealPlanner ? '🎙️ Live (Free)' : '🎙️ Live (0.10/min)'}
+                    </button>
+                    {emmaChatHistory.length > 0 && (
+                      <button
+                        type="button"
+                        className="forge-row-new-chat-btn"
+                        onClick={handleResetMealChat}
+                        disabled={emmaBusy}
+                        title="Start a fresh Meal Planner conversation (previous chats stay saved in your history)"
+                      >
+                        New Chat
+                      </button>
+                    )}
+                  </div>
+                  <div className="mp-emma-right-tools">
                     <VoiceDictationButton
                       value={emmaInput}
                       onChange={setEmmaInput}
@@ -1919,17 +1946,17 @@ export default function MealPlanner() {
                     />
                     <button
                       type="submit"
-                      className="mp-emma-send-btn"
+                      className="forge-sleek-send-btn"
                       disabled={emmaBusy || !emmaInput.trim()}
                       aria-label={emmaBusy ? 'Planning...' : 'Ask Emma'}
                       title={emmaBusy ? 'Planning...' : 'Send message to Emma'}
                     >
                       {emmaBusy ? (
-                        <span style={{ fontSize: '0.82rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                        <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
                       ) : (
                         <svg
-                          width="16"
-                          height="16"
+                          width="17"
+                          height="17"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -1944,31 +1971,6 @@ export default function MealPlanner() {
                       )}
                     </button>
                   </div>
-                </div>
-                <div className="mp-emma-chat-actions">
-                  <button
-                    type="button"
-                    className={`mp-emma-live-btn ${conciergeMode === 'live' ? 'active' : ''}`}
-                    onClick={() => handleConciergeModeSwitch(conciergeMode === 'live' ? 'chat' : 'live')}
-                    title={
-                      isFreeMealPlanner
-                        ? 'Talk live with Emma and let her populate your calendar in real time (Free for Premium Members)'
-                        : 'Talk live with Emma and let her populate your calendar in real time (0.10 Tokens/min)'
-                    }
-                  >
-                    {isFreeMealPlanner ? '🎙️ Go Live (Free)' : '🎙️ Go Live (0.10/min)'}
-                  </button>
-                  {emmaChatHistory.length > 0 && (
-                    <button
-                      type="button"
-                      className="mp-secondary-btn"
-                      onClick={handleResetMealChat}
-                      disabled={emmaBusy}
-                      title="Start a fresh Meal Planner conversation (previous chats stay saved in your history)"
-                    >
-                      New Chat
-                    </button>
-                  )}
                 </div>
               </form>
               <div className="mp-emma-usage-note" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: '#64748b', marginTop: '0.45rem', flexWrap: 'wrap', gap: '0.4rem' }}>

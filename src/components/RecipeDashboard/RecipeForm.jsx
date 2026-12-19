@@ -25,6 +25,27 @@ const RecipeForm = ({
   const baseTextRef = useRef('');
   const requestTextareaRef = useRef(null);
   const referencePasteRef = useRef(null);
+  const dietaryMenuRef = useRef(null);
+  const [dietaryMenuOpen, setDietaryMenuOpen] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+
+  useEffect(() => {
+    if (!dietaryMenuOpen) return undefined;
+    const handleOutside = (e) => {
+      if (dietaryMenuRef.current && !dietaryMenuRef.current.contains(e.target)) {
+        setDietaryMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setDietaryMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [dietaryMenuOpen]);
 
   useEffect(() => {
     const el = requestTextareaRef.current;
@@ -79,6 +100,10 @@ const RecipeForm = ({
 
   // Masterpiece image style & kitchen customization state
   const [imageOptions, setImageOptions] = useState({ ...DEFAULT_IMAGE_STYLE_OPTIONS });
+
+  const activePhotoStyleCount = Object.values(imageOptions || {}).filter((v) =>
+    Boolean(v && String(v).trim())
+  ).length;
 
   // Initialize our microphone capabilities!
   const { isListening, transcript, toggleListening, isSupported } = useSpeechToText();
@@ -244,58 +269,6 @@ const RecipeForm = ({
             style={{ overflowY: 'hidden', resize: 'none' }}
             required={!hasReference}
           />
-
-          <div className="textarea-action-icons">
-            <button
-              type="button"
-              className={`mobile-attach-gdrive-btn ${(isLoading || isParsingFile || isFetchingGoogleDrive) ? 'disabled' : ''}`}
-              onClick={() => handleOpenGoogleDriveModal(false)}
-              disabled={isLoading || isParsingFile || isFetchingGoogleDrive}
-              title="Share a file or document from Google Drive"
-              aria-label="Share a file or document from Google Drive"
-            >
-              {isFetchingGoogleDrive ? (
-                <span aria-hidden="true">⏳</span>
-              ) : (
-                <svg className="gdrive-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#0066DA" d="M8.6 3.5L2.1 14.8l3.2 5.7 6.5-11.3z" />
-                  <path fill="#00AC47" d="M15.4 3.5H8.6l6.5 11.3h6.8z" />
-                  <path fill="#EA4335" d="M15.1 14.8H8.6l-3.3 5.7h13.4l3.2-5.7z" />
-                </svg>
-              )}
-            </button>
-
-            <label
-              className={`mobile-attach-paperclip-btn ${hasReference ? 'has-ref' : ''} ${(isLoading || isParsingFile) ? 'disabled' : ''}`}
-              title="Attach a file or image for Emma"
-              aria-label="Attach a file or image for Emma"
-            >
-              <span aria-hidden="true">{isParsingFile ? '⏳' : '📎'}</span>
-              {hasReference && <span className="mobile-attach-dot" aria-hidden="true" />}
-              <input
-                type="file"
-                accept={ACCEPTED_REFERENCE_EXTENSIONS}
-                onChange={handleMobilePaperclipFileChange}
-                disabled={isLoading || isParsingFile}
-                hidden
-              />
-            </label>
-
-            {/* Only render the mic button if their browser supports it! */}
-            {isSupported && (
-              <button
-                type="button"
-                className={`mic-btn ${isListening ? 'listening' : ''}`}
-                onClick={handleMicClick}
-                disabled={isLoading}
-                title={isListening ? 'Stop listening' : 'Click to speak'}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="mic-icon">
-                  <path d="M12 14C10.3431 14 9 12.6569 9 11V5C9 3.34315 10.3431 2 12 2C13.6569 2 15 3.34315 15 5V11C15 12.6569 13.6569 14 12 14ZM12 16C14.7614 16 17 13.7614 17 11H19C19 14.4447 16.5126 17.3113 13 17.8926V21H11V17.8926C7.48743 17.3113 5 14.4447 5 11H7C7 13.7614 9.23858 16 12 16Z"></path>
-                </svg>
-              </button>
-            )}
-          </div>
         </div>
 
         {(uploadedDoc || pastedReference.trim()) && (
@@ -347,81 +320,175 @@ const RecipeForm = ({
         )}
       </div>
 
-      {engineMode !== 'chat' && (
-        <div className="dietary-toggles-container">
-          <button
-            type="button"
-            className={`diet-pill ${prefs.oilFree ? 'active' : 'warning'}`}
-            onClick={() => handleToggle('oilFree')}
-            disabled={isLoading}
-            title="Toggle strictly oil-free"
-          >
-            {prefs.oilFree ? '✅ Oil-Free' : '⚠️ Oil Allowed'}
-          </button>
+      <div className="forge-composer-action-row">
+        <div className="forge-composer-left-tools">
+          {engineMode !== 'chat' && (
+            <div className="forge-dietary-dropdown-wrap" ref={dietaryMenuRef}>
+              <button
+                type="button"
+                className={`forge-dietary-dropdown-btn ${dietaryMenuOpen ? 'open' : ''}`}
+                onClick={() => setDietaryMenuOpen((prev) => !prev)}
+                disabled={isLoading}
+                aria-expanded={dietaryMenuOpen}
+                aria-haspopup="true"
+              >
+                <span>
+                  🥗 Dietary ({[prefs.oilFree, prefs.glutenFree, prefs.sugarFree].filter(Boolean).length}/3)
+                </span>
+                <span className="forge-dietary-chevron" aria-hidden="true">▾</span>
+              </button>
+              {dietaryMenuOpen && (
+                <div className="forge-dietary-dropdown-menu" role="menu" aria-label="Dietary preference rules">
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={prefs.oilFree}
+                    className={`forge-dietary-option ${prefs.oilFree ? 'active' : ''}`}
+                    onClick={() => handleToggle('oilFree')}
+                  >
+                    <span>{prefs.oilFree ? '✅' : '⬜'} Oil-Free</span>
+                    <span className="forge-dietary-state">{prefs.oilFree ? 'ON' : 'OFF'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={prefs.glutenFree}
+                    className={`forge-dietary-option ${prefs.glutenFree ? 'active' : ''}`}
+                    onClick={() => handleToggle('glutenFree')}
+                  >
+                    <span>{prefs.glutenFree ? '✅' : '⬜'} Gluten-Free</span>
+                    <span className="forge-dietary-state">{prefs.glutenFree ? 'ON' : 'OFF'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={prefs.sugarFree}
+                    className={`forge-dietary-option ${prefs.sugarFree ? 'active' : ''}`}
+                    onClick={() => handleToggle('sugarFree')}
+                  >
+                    <span>{prefs.sugarFree ? '✅' : '⬜'} Refined Sugar-Free</span>
+                    <span className="forge-dietary-state">{prefs.sugarFree ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           <button
             type="button"
-            className={`diet-pill ${prefs.glutenFree ? 'active' : ''}`}
-            onClick={() => handleToggle('glutenFree')}
-            disabled={isLoading}
+            className={`forge-row-tool-btn ${(isLoading || isParsingFile || isFetchingGoogleDrive) ? 'disabled' : ''}`}
+            onClick={() => handleOpenGoogleDriveModal(false)}
+            disabled={isLoading || isParsingFile || isFetchingGoogleDrive}
+            title="Attach a file or document from Google Drive"
+            aria-label="Attach a file or document from Google Drive"
           >
-            {prefs.glutenFree ? '✅ Gluten-Free' : 'Gluten-Free'}
-          </button>
-
-          <button
-            type="button"
-            className={`diet-pill ${prefs.sugarFree ? 'active' : 'warning'}`}
-            onClick={() => handleToggle('sugarFree')}
-            disabled={isLoading}
-            title="Refined Sugar-Free"
-          >
-            {prefs.sugarFree ? '✅ Refined Sugar-Free' : '⚠️ Refined Sugar Allowed'}
-          </button>
-        </div>
-      )}
-
-      {engineMode === 'full' && (
-        <ImageStyleOptions
-          value={imageOptions}
-          onChange={setImageOptions}
-          disabled={isLoading}
-        />
-      )}
-
-      {engineMode === 'chat' && onToggleLiveChat ? (
-        <div className="chat-submit-split-row">
-          <button
-            type="submit"
-            className="submit-btn chat-split-send-btn"
-            disabled={isLoading || isParsingFile || !canSubmit}
-          >
-            {getButtonText()}
-          </button>
-          <button
-            type="button"
-            onClick={onToggleLiveChat}
-            disabled={isLoading}
-            className={`chat-tool-btn live-audio-toggle-btn chat-split-live-btn ${showLiveChat ? 'active' : ''}`}
-            title="Start talking with Emma in Live Audio Mode (0.10 Tokens/min)"
-          >
-            {showLiveChat ? (
-              '🛑 Close Live'
+            {isFetchingGoogleDrive ? (
+              <span aria-hidden="true">⏳</span>
             ) : (
-              <>
-                🎙️ Go Live<span className="live-cost-desktop"> (0.10/min)</span>
-              </>
+              <svg className="gdrive-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#0066DA" d="M8.6 3.5L2.1 14.8l3.2 5.7 6.5-11.3z" />
+                <path fill="#00AC47" d="M15.4 3.5H8.6l6.5 11.3h6.8z" />
+                <path fill="#EA4335" d="M15.1 14.8H8.6l-3.3 5.7h13.4l3.2-5.7z" />
+              </svg>
             )}
           </button>
+
+          <label
+            className={`forge-row-tool-btn ${hasReference ? 'has-ref' : ''} ${(isLoading || isParsingFile) ? 'disabled' : ''}`}
+            title="Attach a file or image for Emma"
+            aria-label="Attach a file or image for Emma"
+          >
+            <span aria-hidden="true">{isParsingFile ? '⏳' : '📎'}</span>
+            {hasReference && <span className="mobile-attach-dot" aria-hidden="true" />}
+            <input
+              type="file"
+              accept={ACCEPTED_REFERENCE_EXTENSIONS}
+              onChange={handleMobilePaperclipFileChange}
+              disabled={isLoading || isParsingFile}
+              hidden
+            />
+          </label>
+
+          {engineMode === 'full' && (
+            <button
+              type="button"
+              className={`forge-row-tool-btn ${activePhotoStyleCount > 0 ? 'has-ref' : ''}`}
+              onClick={() => setShowPhotoModal(true)}
+              disabled={isLoading}
+              title="Customize Masterpiece AI Photo Style"
+              aria-label="Customize Masterpiece AI Photo Style"
+            >
+              <span aria-hidden="true">🖼️</span>
+              {activePhotoStyleCount > 0 && <span className="mobile-attach-dot" aria-hidden="true" />}
+            </button>
+          )}
+
+          {engineMode === 'chat' && onToggleLiveChat && (
+            <button
+              type="button"
+              onClick={onToggleLiveChat}
+              disabled={isLoading}
+              className={`forge-row-live-btn ${showLiveChat ? 'active' : ''}`}
+              title="Start talking with Emma in Live Audio Mode (0.10 Tokens/min)"
+            >
+              {showLiveChat ? '🛑 Close Live' : '🎙️ Live'}
+            </button>
+          )}
         </div>
-      ) : (
-        <button
-          type="submit"
-          className="submit-btn"
-          disabled={isLoading || isParsingFile || !canSubmit}
-        >
-          {getButtonText()}
-        </button>
-      )}
+
+        <div className="forge-composer-right-send">
+          {isSupported && (
+            <button
+              type="button"
+              className={`forge-row-tool-btn forge-row-mic-btn ${isListening ? 'listening' : ''}`}
+              onClick={handleMicClick}
+              disabled={isLoading}
+              title={isListening ? 'Stop listening' : 'Click to speak'}
+              aria-label={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="mic-icon">
+                <path d="M12 14C10.3431 14 9 12.6569 9 11V5C9 3.34315 10.3431 2 12 2C13.6569 2 15 3.34315 15 5V11C15 12.6569 13.6569 14 12 14ZM12 16C14.7614 16 17 13.7614 17 11H19C19 14.4447 16.5126 17.3113 13 17.8926V21H11V17.8926C7.48743 17.3113 5 14.4447 5 11H7C7 13.7614 9.23858 16 12 16Z"></path>
+              </svg>
+            </button>
+          )}
+          {isBroke && engineMode === 'full' ? (
+            <button
+              type="submit"
+              className="forge-topup-pill-btn"
+              disabled={isLoading || isParsingFile || !canSubmit}
+            >
+              🪙 Top Up
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="forge-sleek-send-btn"
+              disabled={isLoading || isParsingFile || !canSubmit}
+              aria-label={isLoading ? 'Sending...' : 'Send to Emma'}
+              title={isLoading ? 'Sending...' : 'Send to Emma'}
+            >
+              {isLoading ? (
+                <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+              ) : (
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
     </form>
 
     {showMobileContextPrompt && uploadedDoc && (
@@ -592,6 +659,49 @@ const RecipeForm = ({
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    )}
+
+    {showPhotoModal && engineMode === 'full' && (
+      <div
+        className="mobile-context-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="forge-photo-modal-title"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setShowPhotoModal(false);
+        }}
+      >
+        <div className="mobile-context-modal-card forge-photo-modal-card">
+          <div className="mobile-context-modal-header forge-photo-modal-header">
+            <h3 id="forge-photo-modal-title">🖼️ Customize Masterpiece Photo</h3>
+            <button
+              type="button"
+              className="forge-photo-modal-close"
+              onClick={() => setShowPhotoModal(false)}
+              aria-label="Close photo customization"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="forge-photo-modal-body">
+            <ImageStyleOptions
+              value={imageOptions}
+              onChange={setImageOptions}
+              disabled={isLoading}
+              defaultExpanded={true}
+            />
+          </div>
+          <div className="mobile-context-modal-actions">
+            <button
+              type="button"
+              className="mobile-context-btn-primary"
+              onClick={() => setShowPhotoModal(false)}
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     )}

@@ -845,6 +845,11 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
                           @{u.username}
                         </Link>
                         {u.is_admin && <span className="usage-badge admin">Admin</span>}
+                        {String(u.account_tier || '').toLowerCase() === 'premium' ? (
+                          <span className="usage-badge premium">👑 Premium</span>
+                        ) : (
+                          <span className="usage-badge basic">Basic</span>
+                        )}
                         {u.is_suspended && (
                           <span className="usage-badge suspended" title={u.suspended_reason || 'Account suspended'}>
                             Suspended

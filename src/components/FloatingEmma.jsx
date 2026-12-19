@@ -589,12 +589,12 @@ export default function FloatingEmma() {
           handleSend();
         }}
       >
-        <div className="floating-emma-input-row">
+        <div className="floating-emma-input-row floating-emma-input-row--sleek">
           <div className="floating-emma-input-wrap">
             <textarea
               ref={inputRef}
-              rows={1}
-              className="floating-emma-textarea"
+              rows={2}
+              className="floating-emma-textarea floating-emma-textarea--full"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => {
@@ -606,7 +606,20 @@ export default function FloatingEmma() {
               placeholder="Ask Emma how to find recipes or use the site..."
               disabled={isLoading}
             />
-            <div className="floating-emma-inline-tools">
+          </div>
+          <div className="floating-emma-action-row">
+            <button
+              type="button"
+              className={`forge-row-live-btn ${showLiveAudio ? 'active' : ''}`}
+              onClick={() => {
+                if (!showLiveAudio) stopSpeech();
+                setShowLiveAudio((prev) => !prev);
+              }}
+              title="Toggle Live Audio in this chat (0.10 Tokens/min)"
+            >
+              {showLiveAudio ? '🛑 Close Live' : '🎙️ Live'}
+            </button>
+            <div className="floating-emma-right-tools">
               <VoiceDictationButton
                 value={inputText}
                 onChange={setInputText}
@@ -614,17 +627,17 @@ export default function FloatingEmma() {
               />
               <button
                 type="submit"
-                className="floating-emma-send-btn"
+                className="forge-sleek-send-btn"
                 disabled={isLoading || !inputText.trim()}
                 aria-label={isLoading ? 'Sending...' : 'Send message'}
                 title={isLoading ? 'Sending...' : 'Send message'}
               >
                 {isLoading ? (
-                  <span style={{ fontSize: '0.8rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                  <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
                 ) : (
                   <svg
-                    width="16"
-                    height="16"
+                    width="17"
+                    height="17"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -640,17 +653,6 @@ export default function FloatingEmma() {
               </button>
             </div>
           </div>
-          <button
-            type="button"
-            className={`floating-emma-live-toggle ${showLiveAudio ? 'active' : ''}`}
-            onClick={() => {
-              if (!showLiveAudio) stopSpeech();
-              setShowLiveAudio((prev) => !prev);
-            }}
-            title="Toggle Live Audio in this chat (0.10 Tokens/min)"
-          >
-            {showLiveAudio ? '🛑 Stop' : '🎙️ Live'}
-          </button>
         </div>
         <div className="floating-emma-footer-links">
           <span>💬 Text &amp; Live Audio unified</span>

@@ -4622,3 +4622,37 @@ html[data-theme='dark'] .mp-usda-prep-btn.active {
   border-color: #22c55e;
   color: #ffffff;
 }
+
+
+.mp-emma-chat-form--sleek {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.mp-emma-chat-input--full {
+  padding-right: 0.9rem !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mp-emma-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mp-emma-left-tools,
+.mp-emma-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mp-emma-right-tools {
+  margin-left: auto;
+}

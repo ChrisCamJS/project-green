@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import UserHoverFollow from './UserHoverFollow';
+import VoiceDictationButton from './VoiceDictationButton';
 import { showAlert } from '../utils/alertModal';
 import './CommentSection.css';
 
@@ -106,16 +107,60 @@ const CommentForm = ({ recipeId, parentId = null, onCommentAdded, onCancel, curr
           {submitError}
         </p>
       )}
-      <div className="comment-actions">
-        <label className="image-upload-btn">
-          📷 Attach Photo
-          <input type="file" accept="image/*" onChange={handleImageUpload} hidden />
-        </label>
-        {image && <span className="image-preview-text">Image attached!</span>}
-        <div className="button-group">
+      <div className="comment-actions comment-actions--sleek">
+        <div className="comment-left-tools">
+          <label
+            className={`comment-icon-btn ${image ? 'has-image' : ''}`}
+            title={image ? 'Photo attached (click to change)' : 'Attach Photo'}
+            aria-label={image ? 'Change attached photo' : 'Attach photo'}
+          >
+            <span aria-hidden="true">📷</span>
+            {image && <span className="comment-attached-dot" aria-hidden="true" />}
+            <input type="file" accept="image/*" onChange={handleImageUpload} hidden />
+          </label>
+          {image && (
+            <button
+              type="button"
+              className="comment-clear-img-btn"
+              onClick={() => setImage(null)}
+              title="Remove attached photo"
+            >
+              Photo attached ✕
+            </button>
+          )}
+        </div>
+        <div className="button-group comment-right-tools">
           {onCancel && <button type="button" onClick={onCancel} className="cancel-btn">Cancel</button>}
-          <button type="submit" disabled={isSubmitting || !body.trim()} className="submit-btn">
-            {isSubmitting ? 'Vaulting...' : 'Post'}
+          <VoiceDictationButton
+            value={body}
+            onChange={setBody}
+            disabled={isSubmitting}
+          />
+          <button
+            type="submit"
+            disabled={isSubmitting || !body.trim()}
+            className="forge-sleek-send-btn"
+            aria-label={isSubmitting ? 'Posting...' : 'Post comment'}
+            title={isSubmitting ? 'Posting...' : 'Post comment'}
+          >
+            {isSubmitting ? (
+              <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+            ) : (
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            )}
           </button>
         </div>
       </div>

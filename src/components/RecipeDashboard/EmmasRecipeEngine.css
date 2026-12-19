@@ -2932,3 +2932,543 @@ html[data-theme='dark'] .mobile-context-btn-secondary {
 html[data-theme='dark'] .mobile-context-btn-secondary:hover {
   background-color: #334155;
 }
+
+
+.emma-quick-reply-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(128, 90, 213, 0.2);
+}
+
+.emma-quick-reply-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid #805ad5;
+    background-color: #ffffff;
+    color: #553c9a;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.emma-quick-reply-btn:hover:not(:disabled) {
+    background-color: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+}
+
+.emma-quick-reply-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.emma-quick-reply-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+html[data-theme='dark'] .emma-quick-reply-row {
+    border-top-color: rgba(167, 139, 250, 0.25);
+}
+
+html[data-theme='dark'] .emma-quick-reply-btn {
+    background-color: #1e1b2e;
+    border-color: #a78bfa;
+    color: #e9d5ff;
+}
+
+html[data-theme='dark'] .emma-quick-reply-btn:hover:not(:disabled) {
+    background-color: #7c3aed;
+    border-color: #c4b5fd;
+    color: #ffffff;
+}
+
+
+/* Unified Flavor Forge Composer Action Row & Dietary Dropdown */
+.forge-composer-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    margin-top: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.forge-composer-left-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.forge-composer-right-send {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+}
+
+.forge-row-mic-btn.listening {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #dc2626;
+}
+
+html[data-theme='dark'] .forge-row-mic-btn.listening {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #f87171;
+    color: #fca5a5;
+}
+
+.forge-dietary-dropdown-wrap {
+    position: relative;
+}
+
+.forge-dietary-dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 38px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.forge-dietary-dropdown-btn:hover:not(:disabled),
+.forge-dietary-dropdown-btn.open {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.forge-dietary-chevron {
+    font-size: 0.72rem;
+    opacity: 0.8;
+}
+
+.forge-dietary-dropdown-menu {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    z-index: 60;
+    min-width: 225px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 0.4rem;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+}
+
+.forge-dietary-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #1e293b;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.forge-dietary-option:hover {
+    background: #f1f5f9;
+}
+
+.forge-dietary-option.active {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.forge-dietary-state {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+}
+
+.forge-row-tool-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
+}
+
+.forge-row-tool-btn:hover:not(.disabled):not(:disabled) {
+    border-color: #7c3aed;
+    background: #faf5ff;
+    transform: translateY(-1px);
+}
+
+.forge-row-tool-btn.has-ref {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.forge-row-tool-btn.disabled,
+.forge-row-tool-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.forge-row-live-btn {
+    height: 38px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid #10b981;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: background-color 0.15s ease, transform 0.14s ease;
+}
+
+.forge-row-live-btn.active,
+.forge-row-live-btn:hover:not(:disabled) {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+}
+
+.forge-sleek-send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(22, 163, 74, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.forge-sleek-send-btn:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.04);
+    box-shadow: 0 8px 18px rgba(22, 163, 74, 0.38);
+}
+
+.forge-sleek-send-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.forge-sleek-send-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.forge-topup-pill-btn {
+    height: 38px;
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* Dark Mode */
+html[data-theme='dark'] .forge-dietary-dropdown-btn,
+html[data-theme='dark'] .forge-row-tool-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .forge-dietary-dropdown-btn:hover:not(:disabled),
+html[data-theme='dark'] .forge-dietary-dropdown-btn.open {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: #22c55e;
+    color: #86efac;
+}
+
+html[data-theme='dark'] .forge-dietary-dropdown-menu {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .forge-dietary-option {
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .forge-dietary-option:hover {
+    background: #1e293b;
+}
+
+html[data-theme='dark'] .forge-dietary-option.active {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(74, 222, 128, 0.35);
+    color: #86efac;
+}
+
+html[data-theme='dark'] .forge-row-tool-btn:hover:not(.disabled):not(:disabled) {
+    background: rgba(124, 58, 237, 0.2);
+    border-color: #a78bfa;
+}
+
+html[data-theme='dark'] .forge-row-tool-btn.has-ref {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: #22c55e;
+}
+
+html[data-theme='dark'] .forge-row-live-btn {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: #34d399;
+    color: #6ee7b7;
+}
+
+html[data-theme='dark'] .forge-row-live-btn.active,
+html[data-theme='dark'] .forge-row-live-btn:hover:not(:disabled) {
+    background: #059669;
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+@media (max-width: 540px) {
+    .forge-composer-action-row {
+        gap: 0.4rem;
+    }
+
+    .forge-dietary-dropdown-btn {
+        height: 36px;
+        padding: 0 0.7rem;
+        font-size: 0.78rem;
+    }
+
+    .forge-row-tool-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .forge-row-live-btn {
+        height: 36px;
+        padding: 0 0.7rem;
+        font-size: 0.78rem;
+    }
+
+    .forge-sleek-send-btn {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+
+.forge-photo-modal-card {
+    max-width: 560px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+}
+
+.forge-photo-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.forge-photo-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.forge-photo-modal-body {
+    margin: 0.5rem 0 0.75rem;
+}
+
+html[data-theme='dark'] .forge-photo-modal-close {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+
+.follow-up-form--sleek {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.25rem;
+}
+
+.follow-up-form--sleek .follow-up-input-wrap {
+    width: 100%;
+}
+
+.follow-up-form--sleek .follow-up-input-wrap .follow-up-input {
+    padding-right: 0.9rem;
+}
+
+.follow-up-form--sleek .forge-composer-action-row {
+    width: 100%;
+    margin-top: 0.35rem;
+}
+
+
+.forge-row-new-chat-btn {
+    height: 38px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+}
+
+.forge-row-new-chat-btn:hover:not(:disabled) {
+    background: #fee2e2;
+    border-color: #ef4444;
+    transform: translateY(-1px);
+}
+
+.forge-row-new-chat-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+html[data-theme='dark'] .forge-row-new-chat-btn {
+    background: rgba(127, 29, 29, 0.32);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+}
+
+html[data-theme='dark'] .forge-row-new-chat-btn:hover:not(:disabled) {
+    background: rgba(153, 27, 27, 0.48);
+    border-color: #f87171;
+}
+
+@media (max-width: 540px) {
+    .forge-row-new-chat-btn {
+        height: 36px;
+        padding: 0 0.65rem;
+        font-size: 0.78rem;
+    }
+}
+
+
+.forge-composer-action-row--three-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.forge-composer-center-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+
+.forge-composer-action-row--three-zone .forge-composer-right-send {
+    margin-left: 0;
+}
+
+
+/* Dark Mode for Recent Chat Card Badges & Action Buttons */
+html[data-theme='dark'] .expiry-badge {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+html[data-theme='dark'] .recent-action-btn {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recent-action-btn.open-btn {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #86efac;
+}
+
+html[data-theme='dark'] .recent-action-btn.open-btn:hover {
+    background: #16a34a;
+    border-color: #22c55e;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .recent-action-btn.txt-btn:hover {
+    background: #1e293b;
+    border-color: #64748b;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .recent-action-btn.pdf-btn {
+    background: rgba(124, 58, 237, 0.16);
+    border-color: rgba(167, 139, 250, 0.4);
+    color: #ddd6fe;
+}
+
+html[data-theme='dark'] .recent-action-btn.pdf-btn:hover {
+    background: #6d28d9;
+    border-color: #a78bfa;
+    color: #ffffff;
+}
+
+html[data-theme='dark'] .recent-action-btn.delete-btn {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+}
+
+html[data-theme='dark'] .recent-action-btn.delete-btn:hover {
+    background: #dc2626;
+    border-color: #f87171;
+    color: #ffffff;
+}
