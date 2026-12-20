@@ -15,6 +15,7 @@ const RecipeForm = ({
   isLoading,
   isBroke,
   engineMode,
+  onModeChange = null,
   onToggleLiveChat = null,
   showLiveChat = false,
   initialPrompt = '',
@@ -227,23 +228,23 @@ const RecipeForm = ({
     if (isListening) return "Listening... Go ahead and speak, love!";
     if (engineMode === 'chat') {
       return hasReference
-        ? "E.g., Make this oil-free, suggest healthy swaps, or break down the nutrition..."
-        : "E.g., What are the best plant-based sources of iron, Emma?";
+        ? "Ask Emma to adapt this, suggest swaps, or break down the nutrition..."
+        : "Ask Emma anything about plant-based cooking, nutrition, or swaps...";
+    }
+    if (engineMode === 'full') {
+      return hasReference
+        ? "Describe how to turn this into a full Masterpiece (AI photo + 13 micros)..."
+        : "Describe your dream Masterpiece recipe (AI photo + full nutrition)...";
     }
     return hasReference
-      ? "E.g., Turn my reference recipe into a spicy Instant Pot oil-free version for 6 servings..."
-      : "E.g., A massive bowl of spicy lentil stew, or a proper good vegan shepherd's pie...";
+      ? "Describe how to turn this reference into a quick plant-based draft..."
+      : "Describe a recipe to draft for free (e.g., spicy lentil stew)...";
   };
 
-  const getLabel = () => {
-    if (engineMode === 'chat') return "Ask Emma a question...";
-    return "What are you craving, then?";
-  };
-
-  const getButtonText = () => {
-    if (isLoading) return "Sending...";
-    if (isBroke && engineMode === 'full') return "🪙 Top Up Tokens";
-    return "Send";
+  const getModeHint = () => {
+    if (engineMode === 'full') return 'AI photo, 13+ micros & Deep Dive';
+    if (engineMode === 'draft') return 'Free recipe draft';
+    return 'Free Q&A & Live voice';
   };
 
   const pastedWordCount = pastedReference.trim()
@@ -252,20 +253,66 @@ const RecipeForm = ({
 
   return (
     <>
-    <form className="recipe-form" onSubmit={handleSubmit}>
-      <div className="input-group">
-        <label htmlFor="recipe-request">{getLabel()}</label>
+    <form className="recipe-form forge-unified-composer" onSubmit={handleSubmit}>
+      {onModeChange && (
+        <div className="forge-inline-mode-bar" role="tablist" aria-label="Flavor Forge Mode">
+          <div className="forge-inline-mode-pills">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={engineMode === 'chat'}
+              className={`forge-inline-mode-pill ${engineMode === 'chat' ? 'active' : ''}`}
+              onClick={() => onModeChange('chat')}
+              disabled={isLoading}
+            >
+              💬 Chat
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={engineMode === 'draft'}
+              className={`forge-inline-mode-pill ${engineMode === 'draft' ? 'active' : ''}`}
+              onClick={() => onModeChange('draft')}
+              disabled={isLoading}
+            >
+              📝 Draft
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={engineMode === 'full'}
+              className={`forge-inline-mode-pill masterpiece ${engineMode === 'full' ? 'active' : ''}`}
+              onClick={() => onModeChange('full')}
+              disabled={isLoading}
+            >
+              ✨ Masterpiece
+              <span className="forge-mode-cost-tag">1 Token</span>
+            </button>
+          </div>
+          <span className="forge-inline-mode-hint">{getModeHint()}</span>
+        </div>
+      )}
 
-        {/* We wrap the textarea and action icons in a container for styling */}
+      <div className="input-group forge-unified-input-group">
+        {/* Seamless auto-growing composer textarea */}
         <div className="textarea-wrapper">
           <textarea
             ref={requestTextareaRef}
             id="recipe-request"
+            className="forge-unified-textarea"
             value={userRequest}
             onChange={(e) => setUserRequest(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (canSubmit && !isLoading && !isParsingFile) {
+                  handleSubmit(e);
+                }
+              }
+            }}
             placeholder={getPlaceholder()}
             disabled={isLoading}
-            rows="4"
+            rows="5"
             style={{ overflowY: 'hidden', resize: 'none' }}
             required={!hasReference}
           />
@@ -333,7 +380,10 @@ const RecipeForm = ({
                 aria-haspopup="true"
               >
                 <span>
-                  🥗 Dietary ({[prefs.oilFree, prefs.glutenFree, prefs.sugarFree].filter(Boolean).length}/3)
+                  🥗 Diet
+                  <span className="forge-dietary-count">
+                    {' '}({[prefs.oilFree, prefs.glutenFree, prefs.sugarFree].filter(Boolean).length}/3)
+                  </span>
                 </span>
                 <span className="forge-dietary-chevron" aria-hidden="true">▾</span>
               </button>

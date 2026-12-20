@@ -1561,16 +1561,6 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
           {!isEditingTitle ? (
             <>
               <h1 className="recipe-title">{recipe.title}</h1>
-              {isRecipeOwner && (
-                <button
-                  type="button"
-                  className="recipe-title-edit-btn recipe-desktop-only-action no-print"
-                  onClick={handleStartEditTitle}
-                  title="Edit recipe name"
-                >
-                  ✏️ Edit Name
-                </button>
-              )}
               {titleFeedback && (
                 <span className="recipe-title-feedback no-print" role="status">
                   {titleFeedback}
@@ -1953,19 +1943,6 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                   >
                     🖨️ Print Recipe
                   </button>
-                  {isRecipeOwner && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="recipe-more-option"
-                      onClick={() => {
-                        setShowMoreActionsMenu(false);
-                        handleStartEditTitle();
-                      }}
-                    >
-                      ✏️ Edit Name
-                    </button>
-                  )}
                   {isAdmin && (
                     <Link
                       to={`/admin/edit/${recipe.id}`}

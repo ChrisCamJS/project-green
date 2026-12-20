@@ -38,6 +38,8 @@ export default function CreateVariantModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuggestingTitle, setIsSuggestingTitle] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [showModeInfo, setShowModeInfo] = useState({ upload: false, ai: false });
+  const [showMasterpieceInfo, setShowMasterpieceInfo] = useState(false);
 
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -53,6 +55,8 @@ export default function CreateVariantModal({
     setErrorMsg(null);
     setIsSubmitting(false);
     setIsSuggestingTitle(false);
+    setShowModeInfo({ upload: false, ai: false });
+    setShowMasterpieceInfo(false);
   }, [isOpen, parentRecipe]);
 
   useEffect(() => {
@@ -345,12 +349,29 @@ export default function CreateVariantModal({
                   disabled={isSubmitting}
                 />
                 <div className="variant-mode-header">
-                  <span className="variant-mode-title">📸 Upload Your Own Photo</span>
-                  <span className="variant-mode-cost-pill base">0.5 Tokens</span>
+                  <span className="variant-mode-title">📸 Upload Photo</span>
+                  <div className="variant-mode-meta">
+                    <span className="variant-mode-cost-pill base">0.5 Tokens</span>
+                    <button
+                      type="button"
+                      className="variant-info-toggle-btn"
+                      aria-expanded={showModeInfo.upload}
+                      aria-label="Toggle upload photo details"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setShowModeInfo((prev) => ({ ...prev, upload: !prev.upload }));
+                      }}
+                    >
+                      {showModeInfo.upload ? 'Hide' : 'Info'}
+                    </button>
+                  </div>
                 </div>
-                <p className="variant-mode-desc">
-                  Upload your own photo of the dish (auto-verified by our safety filter) + full recipe &amp; nutrition recalculation.
-                </p>
+                {showModeInfo.upload && (
+                  <p className="variant-mode-desc">
+                    Upload your own photo of the dish (auto-verified by our safety filter) + full recipe &amp; nutrition recalculation.
+                  </p>
+                )}
               </label>
 
               <label
@@ -368,12 +389,29 @@ export default function CreateVariantModal({
                   disabled={isSubmitting}
                 />
                 <div className="variant-mode-header">
-                  <span className="variant-mode-title">🎨 Generate AI Image with Emma</span>
-                  <span className="variant-mode-cost-pill ai">1.0 Token</span>
+                  <span className="variant-mode-title">🎨 AI Image</span>
+                  <div className="variant-mode-meta">
+                    <span className="variant-mode-cost-pill ai">1.0 Token</span>
+                    <button
+                      type="button"
+                      className="variant-info-toggle-btn"
+                      aria-expanded={showModeInfo.ai}
+                      aria-label="Toggle AI image details"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setShowModeInfo((prev) => ({ ...prev, ai: !prev.ai }));
+                      }}
+                    >
+                      {showModeInfo.ai ? 'Hide' : 'Info'}
+                    </button>
+                  </div>
                 </div>
-                <p className="variant-mode-desc">
-                  Emma paints a brand-new custom AI food photo tailored to your variant&apos;s exact ingredients + full nutrition.
-                </p>
+                {showModeInfo.ai && (
+                  <p className="variant-mode-desc">
+                    Emma paints a brand-new custom AI food photo tailored to your variant&apos;s exact ingredients + full nutrition.
+                  </p>
+                )}
               </label>
             </div>
 
@@ -441,14 +479,31 @@ export default function CreateVariantModal({
               />
               <div className="variant-masterpiece-info">
                 <div className="variant-masterpiece-title-row">
-                  <strong>✨ Run Full Masterpiece Micronutrients &amp; Deep Dive</strong>
-                  <span className="variant-gold-badge-preview">
-                    ✨ Masterpiece Variant Badge
-                  </span>
+                  <strong>✨ Full Masterpiece Nutrition &amp; Deep Dive</strong>
+                  <div className="variant-mode-meta">
+                    <span className="variant-gold-badge-preview">
+                      ✨ Free Extra
+                    </span>
+                    <button
+                      type="button"
+                      className="variant-info-toggle-btn masterpiece"
+                      aria-expanded={showMasterpieceInfo}
+                      aria-label="Toggle Masterpiece details"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setShowMasterpieceInfo((prev) => !prev);
+                      }}
+                    >
+                      {showMasterpieceInfo ? 'Hide' : 'Info'}
+                    </button>
+                  </div>
                 </div>
-                <p>
-                  Includes the full 13-micronutrient USDA breakdown (Dietary Fiber, Sodium, Saturated Fat, vitamins &amp; minerals) plus Emma&apos;s Nutritional Deep Dive and awards the gold <strong>Masterpiece Variant</strong> badge at no extra token cost.
-                </p>
+                {showMasterpieceInfo && (
+                  <p>
+                    Includes the full 13-micronutrient USDA breakdown (Dietary Fiber, Sodium, Saturated Fat, vitamins &amp; minerals) plus Emma&apos;s Nutritional Deep Dive and awards the gold <strong>Masterpiece Variant</strong> badge at no extra token cost.
+                  </p>
+                )}
               </div>
             </label>
           </div>

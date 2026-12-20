@@ -197,6 +197,37 @@ const RecipeResult = ({
   const [upgradeImageFailed, setUpgradeImageFailed] = useState(false);
   const [upgradeStatusMsg, setUpgradeStatusMsg] = useState(null);
   const [showRegenReasonModal, setShowRegenReasonModal] = useState(false);
+  const [saveModalInfo, setSaveModalInfo] = useState(null);
+  const autoSaveTriggeredRef = useRef(false);
+  const autoSaveDraftKey = `veggieVault_autoSaveDrafts_${user?.id || 'guest'}`;
+  const autoSaveMasterpieceKey = `veggieVault_autoSaveMasterpieces_${user?.id || 'guest'}`;
+  const [autoSaveDrafts, setAutoSaveDrafts] = useState(() => {
+    try {
+      return localStorage.getItem(`veggieVault_autoSaveDrafts_${user?.id || 'guest'}`) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [autoSaveMasterpieces, setAutoSaveMasterpieces] = useState(() => {
+    try {
+      return localStorage.getItem(`veggieVault_autoSaveMasterpieces_${user?.id || 'guest'}`) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleAutoSavePref = (isMasterpiecePref, nextVal) => {
+    const key = isMasterpiecePref ? autoSaveMasterpieceKey : autoSaveDraftKey;
+    try {
+      localStorage.setItem(key, nextVal ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+    if (isMasterpiecePref) {
+      setAutoSaveMasterpieces(nextVal);
+    } else {
+      setAutoSaveDrafts(nextVal);
+    }
+  };
   const [regenReasonId, setRegenReasonId] = useState('');
   const [regenExtraNote, setRegenExtraNote] = useState('');
   const [freeMismatchRegenUsed, setFreeMismatchRegenUsed] = useState(false);
@@ -324,8 +355,8 @@ const RecipeResult = ({
     }
   };
 
-  const handleSaveToVault = async () => {
-      if (!recipeMarkdown) return;
+  const handleSaveToVault = async ({ isAutoSave = false } = {}) => {
+      if (!recipeMarkdown || isSaving) return;
       setIsSaving(true);
       
       const { title: recipeTitle, yields, ingredients } = extractMarkdownNutritionInputs(recipeMarkdown);
@@ -411,18 +442,58 @@ const RecipeResult = ({
           onRecipeSaved(res.recipeId, wasPublished);
         }
         const successMsg = effectiveIsDraft
-          ? 'Smashing! Your recipe draft has been locked in the Veggie Vault.'
+          ? (isAutoSave
+              ? 'Auto-saved! Your recipe draft has been locked in the Veggie Vault.'
+              : 'Smashing! Your recipe draft has been locked in the Veggie Vault.')
           : (wasPublished
-              ? 'Brilliant! The full recipe and image have been safely vaulted and published!'
+              ? (isAutoSave
+                  ? 'Auto-saved & published! The full Masterpiece recipe and image are now live.'
+                  : 'Brilliant! The full recipe and image have been safely vaulted and published!')
               : (res?.message || 'Your Masterpiece text has been saved to drafts while the image is pending—retry generating the photo below at no cost to publish!'));
-        showAlert(successMsg);
+        setSaveModalInfo({
+          message: successMsg,
+          isMasterpiece: !effectiveIsDraft,
+          wasPublished,
+          isAutoSave,
+          recipeId: res?.recipeId || null,
+        });
       } catch (error) {
         console.error('Failed to save to the vault:', error);
-        showAlert('Oh dear. Something went pear-shaped while saving to the database.');
+        if (!isAutoSave) {
+          showAlert('Oh dear. Something went pear-shaped while saving to the database.');
+        }
       } finally {
         setIsSaving(false);
       }
   };
+
+  // Auto-save newly generated drafts or Masterpieces when enabled by the user
+  useEffect(() => {
+    if (isChat || !recipeMarkdown || savedRecipeId || isSaving || autoSaveTriggeredRef.current) {
+      return;
+    }
+    if (effectiveIsDraft && autoSaveDrafts) {
+      autoSaveTriggeredRef.current = true;
+      handleSaveToVault({ isAutoSave: true });
+      return;
+    }
+    // Masterpieces only auto-save & publish when the image succeeded with zero issues
+    if (!effectiveIsDraft && autoSaveMasterpieces && !isGeneratingImage && !imageGenFailed && Boolean(displayImageUrl)) {
+      autoSaveTriggeredRef.current = true;
+      handleSaveToVault({ isAutoSave: true });
+    }
+  }, [
+    isChat,
+    recipeMarkdown,
+    savedRecipeId,
+    isSaving,
+    effectiveIsDraft,
+    autoSaveDrafts,
+    autoSaveMasterpieces,
+    isGeneratingImage,
+    imageGenFailed,
+    displayImageUrl,
+  ]);
 
   const extractRecipeTitle = () => {
     const titleMatch = recipeMarkdown?.match(/^#\s+(.+)$/m);
@@ -1228,6 +1299,75 @@ const RecipeResult = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {saveModalInfo && (
+        <div
+          className="blueprint-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="post-save-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSaveModalInfo(null);
+          }}
+        >
+          <div className="blueprint-modal-card post-save-modal-card">
+            <div className="blueprint-modal-header">
+              <div>
+                <span className="blueprint-modal-kicker">
+                  {saveModalInfo.isMasterpiece ? '✨ Masterpiece Saved' : '📝 Draft Saved'}
+                </span>
+                <h3 id="post-save-modal-title">
+                  {saveModalInfo.wasPublished ? 'Published to the Vault!' : 'Saved to Your Vault'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="blueprint-close-btn"
+                onClick={() => setSaveModalInfo(null)}
+                aria-label="Close save confirmation"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="blueprint-modal-body">
+              <p className="post-save-message">{saveModalInfo.message}</p>
+              <label className="post-save-autosave-label">
+                <input
+                  type="checkbox"
+                  checked={saveModalInfo.isMasterpiece ? autoSaveMasterpieces : autoSaveDrafts}
+                  onChange={(e) => toggleAutoSavePref(saveModalInfo.isMasterpiece, e.target.checked)}
+                />
+                <span>
+                  {saveModalInfo.isMasterpiece
+                    ? 'Auto-save & publish future Masterpieces automatically (only when there are no image issues)'
+                    : 'Auto-save future Recipe Drafts automatically'}
+                </span>
+              </label>
+            </div>
+            <div className="blueprint-modal-footer">
+              {saveModalInfo.recipeId && (
+                <button
+                  type="button"
+                  className="blueprint-cancel-btn"
+                  onClick={() => {
+                    const id = saveModalInfo.recipeId;
+                    setSaveModalInfo(null);
+                    navigate(`/recipe/${id}`);
+                  }}
+                >
+                  View Recipe
+                </button>
+              )}
+              <button
+                type="button"
+                className={`blueprint-confirm-btn ${saveModalInfo.isMasterpiece ? 'masterpiece' : ''}`}
+                onClick={() => setSaveModalInfo(null)}
+              >
+                Got it
+              </button>
+            </div>
           </div>
         </div>
       )}

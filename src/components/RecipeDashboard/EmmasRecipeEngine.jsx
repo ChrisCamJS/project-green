@@ -35,10 +35,12 @@ import {
 } from '../../utils/chatStorage';
 import { exportChatToTxt, exportChatToPdf } from '../../utils/chatExport';
 import { useEmmaVoice } from '../../hooks/useEmmaVoice';
+import { useEmmaSuggestionsVisibility } from '../../hooks/useEmmaSuggestionsVisibility';
 import { useAuth } from '../../context/AuthContext';
 import { showAlert } from '../../utils/alertModal';
 import RecipeForm from './RecipeForm';
 import RecipeResult from './RecipeResult';
+import RecipeBlueprintModal from './RecipeBlueprintModal';
 import LiveChat from '../LiveChat'; 
 import './EmmasRecipeEngine.css';
 
@@ -50,6 +52,7 @@ const EmmasRecipeEngine = () => {
     const currentUserName = user?.username || 'Love';
 
     const { speechState, handleSpeak } = useEmmaVoice();
+    const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
 
     const [chatHistory, setChatHistory] = useState([]);
     const [currentSessionId, setCurrentSessionId] = useState(null);
@@ -140,6 +143,13 @@ const EmmasRecipeEngine = () => {
 
     const [showMasterpieceSaveModal, setShowMasterpieceSaveModal] = useState(false);
     const [dontShowMasterpieceSaveAgain, setDontShowMasterpieceSaveAgain] = useState(false);
+
+    // Pre-generation Recipe Blueprint Preview state (for draft & masterpiece modes)
+    const [blueprintModalOpen, setBlueprintModalOpen] = useState(false);
+    const [blueprintLoading, setBlueprintLoading] = useState(false);
+    const [blueprintData, setBlueprintData] = useState(null);
+    const [blueprintError, setBlueprintError] = useState(null);
+    const [pendingForgeRequest, setPendingForgeRequest] = useState(null);
 
     const handleDismissMasterpieceSaveModal = () => {
         if (dontShowMasterpieceSaveAgain) {
@@ -443,9 +453,133 @@ const EmmasRecipeEngine = () => {
         }
     };
 
+    const requestRecipeBlueprint = async (userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId) => {
+        setPendingForgeRequest({
+            userRequest,
+            formPrefs,
+            referenceData,
+            resolvedStyleOpts,
+            newSessionId,
+        });
+        setBlueprintData(null);
+        setBlueprintError(null);
+        setBlueprintLoading(true);
+        setBlueprintModalOpen(true);
+
+        const prefFlags = [
+            formPrefs?.oilFree ? '100% Oil-Free' : null,
+            formPrefs?.glutenFree ? 'Gluten-Free' : null,
+            formPrefs?.sugarFree ? 'Refined Sugar-Free' : null,
+        ].filter(Boolean).join(', ');
+        const allergiesNote = user?.allergies ? `Strictly AVOID allergens: ${user.allergies}.` : '';
+        const refSnippet = referenceData?.pastedReference
+            ? `\nReference text provided:\n${String(referenceData.pastedReference).slice(0, 1200)}`
+            : '';
+
+        const sysPrompt =
+            'You are Emma, a Whole-Food Plant-Based chef. Output ONLY valid JSON with no markdown fences or extra commentary. Schema: ' +
+            '{"title":"string","method":"brief cooking method overview (e.g. One-pot stovetop simmer, ~25 mins)","ingredients":[{"name":"ingredient name","amount":"quantity","substitutes":["sub1","sub2","sub3"]}]} ' +
+            'Include 6-12 core plant-based ingredients and 2-3 practical WFPB substitutes per ingredient.';
+
+        const userPrompt = `User request: "${userRequest}"\nDietary rules: ${prefFlags || 'Whole-Food Plant-Based'}. ${allergiesNote}${refSnippet}`;
+
+        try {
+            const raw = await sendChatMessage(
+                [{ role: 'user', parts: [{ text: userPrompt }] }],
+                sysPrompt,
+                { purpose: 'free_chat' }
+            );
+            const cleaned = String(raw || '')
+                .replace(/^```(?:json)?\s*/i, '')
+                .replace(/\s*```$/i, '')
+                .trim();
+            const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+                throw new Error('Could not parse the recipe preview.');
+            }
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (!parsed || !Array.isArray(parsed.ingredients) || parsed.ingredients.length === 0) {
+                throw new Error('Preview returned no ingredients.');
+            }
+            setBlueprintData(parsed);
+        } catch (err) {
+            setBlueprintError(err?.message || 'Unable to generate ingredient preview right now.');
+        } finally {
+            setBlueprintLoading(false);
+        }
+    };
+
+    const handleConfirmBlueprint = (approved) => {
+        if (!pendingForgeRequest) return;
+        const { userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId } = pendingForgeRequest;
+        setBlueprintModalOpen(false);
+        setPendingForgeRequest(null);
+
+        const keptList = (approved.keptIngredients || [])
+            .map((i) => `${i.amount ? `${i.amount} ` : ''}${i.name}`)
+            .join(', ');
+        const removedList = (approved.removedIngredients || [])
+            .map((i) => i.name)
+            .join(', ');
+
+        const parts = [userRequest];
+        if (approved.title) parts.push(`\nApproved dish title: ${approved.title}`);
+        if (approved.method) parts.push(`Cooking method: ${approved.method}`);
+        if (keptList) parts.push(`Approved ingredients to use: ${keptList}`);
+        if (removedList) parts.push(`STRICTLY EXCLUDE these removed ingredients: ${removedList}`);
+        if (approved.extraNotes) parts.push(`Additional user requests: ${approved.extraNotes}`);
+
+        const enrichedPrompt = parts.join('\n');
+
+        setPrefillPrompt('');
+        setCurrentSessionId(newSessionId);
+        setShowRecentChats(false);
+        setChatHistory([]);
+        setRecipeImage(null);
+        setIsGeneratingImage(false);
+        setImageGenFailed(false);
+        setLastImagePrompt('');
+        setImageStyleOptions(resolvedStyleOpts);
+
+        processChatTurn(enrichedPrompt, formPrefs, [], newSessionId, referenceData, resolvedStyleOpts);
+    };
+
+    const handleSkipBlueprintToDirect = () => {
+        if (!pendingForgeRequest) return;
+        const { userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId } = pendingForgeRequest;
+        setBlueprintModalOpen(false);
+        setPendingForgeRequest(null);
+
+        setPrefillPrompt('');
+        setCurrentSessionId(newSessionId);
+        setShowRecentChats(false);
+        setChatHistory([]);
+        setRecipeImage(null);
+        setIsGeneratingImage(false);
+        setImageGenFailed(false);
+        setLastImagePrompt('');
+        setImageStyleOptions(resolvedStyleOpts);
+
+        processChatTurn(userRequest, formPrefs, [], newSessionId, referenceData, resolvedStyleOpts);
+    };
+
+    const handleCancelBlueprint = () => {
+        setBlueprintModalOpen(false);
+        setBlueprintLoading(false);
+        setBlueprintError(null);
+        setPendingForgeRequest(null);
+    };
+
     const handleInitialGenerate = (userRequest, formPrefs, referenceData = null, formImageOptions = DEFAULT_IMAGE_STYLE_OPTIONS) => {
         const newSessionId = `chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const resolvedStyleOpts = formImageOptions || { ...DEFAULT_IMAGE_STYLE_OPTIONS };
+
+        // Show the interactive Blueprint Preview modal before forging Drafts or Masterpieces
+        if (engineMode === 'draft' || engineMode === 'full') {
+            requestRecipeBlueprint(userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId);
+            return;
+        }
+
         setPrefillPrompt('');
         setCurrentSessionId(newSessionId);
         setShowRecentChats(false);
@@ -851,8 +985,59 @@ const EmmasRecipeEngine = () => {
         });
     }, [recentChats, chatSearchQuery, chatModeFilter, chatDateFilter]);
 
+    useEffect(() => {
+        if (!showRecentChats) return undefined;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setShowRecentChats(false);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [showRecentChats]);
+
+    const groupedRecentChats = useMemo(() => {
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfYesterday = startOfToday - 86400000;
+        const startOf7Days = startOfToday - 6 * 86400000;
+
+        const buckets = [
+            { label: 'Today', items: [] },
+            { label: 'Yesterday', items: [] },
+            { label: 'Previous 7 Days', items: [] },
+            { label: 'Older', items: [] },
+        ];
+
+        filteredRecentChats.forEach((session) => {
+            const ts = new Date(session.updatedAt || session.createdAt).getTime();
+            if (ts >= startOfToday) {
+                buckets[0].items.push(session);
+            } else if (ts >= startOfYesterday) {
+                buckets[1].items.push(session);
+            } else if (ts >= startOf7Days) {
+                buckets[2].items.push(session);
+            } else {
+                buckets[3].items.push(session);
+            }
+        });
+
+        return buckets.filter((b) => b.items.length > 0);
+    }, [filteredRecentChats]);
+
     return (
         <div className="recipe-dashboard-container">
+            <RecipeBlueprintModal
+                isOpen={blueprintModalOpen}
+                isLoadingPreview={blueprintLoading}
+                blueprint={blueprintData}
+                engineMode={engineMode}
+                previewError={blueprintError}
+                onCancel={handleCancelBlueprint}
+                onConfirm={handleConfirmBlueprint}
+                onSkipToDirect={handleSkipBlueprintToDirect}
+            />
+
             {/* Welcome Modal Restored */}
             {showWelcomeModal && (
                 <div className="welcome-modal-overlay">
@@ -916,7 +1101,20 @@ const EmmasRecipeEngine = () => {
                 </div>
             )}
 
-            <header className="dashboard-header">
+            <header className="dashboard-header forge-dashboard-header">
+                {recentChats.length > 0 && (
+                    <button
+                        type="button"
+                        className={`forge-history-trigger-btn ${showRecentChats ? 'active' : ''}`}
+                        onClick={() => setShowRecentChats(true)}
+                        aria-label="Open chat history drawer"
+                        title="Open saved chat history (30-day retention)"
+                    >
+                        <span aria-hidden="true">🕒</span>
+                        <span>History</span>
+                        <span className="forge-history-count">{recentChats.length}</span>
+                    </button>
+                )}
                 <h2>Emma's Flavor Forge</h2>
                 <p>Plant-based masterpieces, custom-forged for your exact cravings and dietary quirks.</p>
                 {user?.allergies && (
@@ -969,75 +1167,69 @@ const EmmasRecipeEngine = () => {
             </header>
 
             {chatHistory.length === 0 && (
-                <>
-                    <div className="forge-mode-panel">
-                        <div className="forge-mode-switcher" role="tablist" aria-label="Flavor Forge Mode">
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={engineMode === 'chat'}
-                                className={`forge-mode-tab ${engineMode === 'chat' ? 'active' : ''}`}
-                                data-tooltip="Free-form cooking, nutrition, and recipe Q&A with Emma — includes optional Live Audio chat."
-                                onClick={() => handleModeChange('chat')}
-                            >
-                                💬 Chat
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={engineMode !== 'chat'}
-                                className={`forge-mode-tab ${engineMode !== 'chat' ? 'active' : ''}`}
-                                data-tooltip="Create a brand-new custom plant-based recipe or full Masterpiece with Emma."
-                                onClick={() => handleModeChange(engineMode === 'draft' ? 'draft' : 'full')}
-                            >
-                                🍳 Create Recipe
-                            </button>
-                        </div>
-
-                        {engineMode !== 'chat' && (
-                            <label
-                                className={`forge-masterpiece-toggle-row ${engineMode === 'full' ? 'is-on' : ''}`}
-                                data-tooltip="Toggle between Full Masterpiece (1 Token: AI dish photo, 13+ micronutrients & Deep Dive) and Quick Recipe Draft (Free)."
-                            >
-                                <div className="forge-masterpiece-copy">
-                                    <span className="forge-masterpiece-title">
-                                        {engineMode === 'full' ? '📸 Masterpiece Mode (1 Token)' : '📝 Quick Recipe Mode (Free)'}
-                                    </span>
-                                    <span className="forge-masterpiece-sub">
-                                        {engineMode === 'full'
-                                            ? 'Includes AI dish photo, full micronutrients & Deep Dive'
-                                            : 'Flip on for AI dish photo, full micronutrients & Deep Dive'}
-                                    </span>
-                                </div>
-                                <span className="forge-switch-wrap">
-                                    <input
-                                        type="checkbox"
-                                        role="switch"
-                                        aria-checked={engineMode === 'full'}
-                                        checked={engineMode === 'full'}
-                                        onChange={(e) => handleModeChange(e.target.checked ? 'full' : 'draft')}
-                                        className="forge-switch-input"
-                                    />
-                                    <span className="forge-switch-track" aria-hidden="true">
-                                        <span className="forge-switch-thumb" />
-                                    </span>
-                                </span>
-                            </label>
-                        )}
-                    </div>
-
+                <div className="forge-unified-empty-shell">
                     <RecipeForm 
                         key={prefillKey}
                         onGenerate={handleInitialGenerate} 
                         isLoading={isLoading} 
                         isBroke={isBroke && engineMode === 'full'} 
                         engineMode={engineMode}
+                        onModeChange={handleModeChange}
                         onToggleLiveChat={engineMode === 'chat' ? handleToggleInlineLiveChat : null}
                         showLiveChat={showInlineLiveChat}
                         initialPrompt={prefillPrompt}
                         shouldFocusPrompt={prefillKey > 0}
                     />
-                </>
+                    <div className="forge-starter-section">
+                        <div className="forge-starter-toggle-row">
+                            <button
+                                type="button"
+                                className="forge-suggestions-toggle-btn"
+                                onClick={toggleSuggestions}
+                                aria-expanded={showSuggestions}
+                            >
+                                {showSuggestions ? 'Hide suggestions' : 'Show suggestions'}
+                            </button>
+                        </div>
+                        {showSuggestions && (
+                            <div className="forge-starter-chips" aria-label="Quick starter prompts">
+                                <button
+                                    type="button"
+                                    className="forge-starter-chip"
+                                    onClick={() => {
+                                        handleModeChange('chat');
+                                        setPrefillPrompt('What are the best oil-free ways to roast crispy vegetables?');
+                                        setPrefillKey((k) => k + 1);
+                                    }}
+                                >
+                                    💬 Crisp oil-free veggies
+                                </button>
+                                <button
+                                    type="button"
+                                    className="forge-starter-chip"
+                                    onClick={() => {
+                                        handleModeChange('draft');
+                                        setPrefillPrompt('A cozy 30-minute red lentil & tomato soup');
+                                        setPrefillKey((k) => k + 1);
+                                    }}
+                                >
+                                    📝 30-min lentil soup draft
+                                </button>
+                                <button
+                                    type="button"
+                                    className="forge-starter-chip"
+                                    onClick={() => {
+                                        handleModeChange('full');
+                                        setPrefillPrompt('Creamy Tuscan white bean pasta with spinach & garlic');
+                                        setPrefillKey((k) => k + 1);
+                                    }}
+                                >
+                                    ✨ Tuscan bean pasta
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
             )}
 
             {error && (
@@ -1076,28 +1268,52 @@ const EmmasRecipeEngine = () => {
                 </div>
             )}
 
-            {((chatHistory.length === 0 && engineMode !== 'live' && recentChats.length > 0) ||
-                (showRecentChats && chatHistory.length > 0)) && (
-                <section className="recent-chats-panel" aria-label="Recent chat sessions">
-                    <div className="recent-chats-header">
-                        <h3>🕒 Recent Chats (Saved in your account for 30 days)</h3>
+            <div
+                className={`forge-history-backdrop ${showRecentChats ? 'is-open' : ''}`}
+                onClick={() => setShowRecentChats(false)}
+                aria-hidden={!showRecentChats}
+            />
+            <aside
+                className={`forge-history-drawer ${showRecentChats ? 'is-open' : ''}`}
+                aria-label="Saved chat history"
+                aria-hidden={!showRecentChats}
+            >
+                <div className="forge-history-drawer-header">
+                    <div className="forge-history-drawer-title">
+                        <h3>🕒 Chat History</h3>
+                        <span>Saved 30 days</span>
+                    </div>
+                    <div className="forge-history-drawer-header-actions">
+                        {recentChats.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={handleClearAllSessions}
+                                className="clear-chats-btn forge-drawer-clear-btn"
+                            >
+                                Clear All
+                            </button>
+                        )}
                         <button
                             type="button"
-                            onClick={handleClearAllSessions}
-                            className="clear-chats-btn"
+                            className="forge-history-close-btn"
+                            onClick={() => setShowRecentChats(false)}
+                            aria-label="Close chat history"
                         >
-                            Clear All
+                            ✕
                         </button>
                     </div>
-                    <div className="recent-chats-toolbar">
-                        <input
-                            type="search"
-                            className="recent-chats-search-input"
-                            placeholder="Search saved chats by title or message..."
-                            value={chatSearchQuery}
-                            onChange={(e) => setChatSearchQuery(e.target.value)}
-                            aria-label="Search saved conversations"
-                        />
+                </div>
+
+                <div className="forge-history-drawer-controls">
+                    <input
+                        type="search"
+                        className="recent-chats-search-input"
+                        placeholder="Search chats..."
+                        value={chatSearchQuery}
+                        onChange={(e) => setChatSearchQuery(e.target.value)}
+                        aria-label="Search saved conversations"
+                    />
+                    <div className="forge-history-filter-row">
                         <ThemedSelect
                             className="recent-chats-filter-select"
                             value={chatModeFilter}
@@ -1106,8 +1322,8 @@ const EmmasRecipeEngine = () => {
                         >
                             <option value="all">All Types</option>
                             <option value="chat">💬 Chat</option>
-                            <option value="draft">📝 Recipe Draft</option>
-                            <option value="full">📸 Masterpiece</option>
+                            <option value="draft">📝 Draft</option>
+                            <option value="full">✨ Masterpiece</option>
                             <option value="meal_planner">📅 Meal Planner</option>
                         </ThemedSelect>
                         <ThemedSelect
@@ -1117,16 +1333,16 @@ const EmmasRecipeEngine = () => {
                             aria-label="Filter saved chats by date"
                         >
                             <option value="all">Any Time (30d)</option>
-                            <option value="24h">Last 24 Hours</option>
-                            <option value="7d">Last 7 Days</option>
-                            <option value="14d">Last 14 Days</option>
-                            <option value="30d">Last 30 Days</option>
+                            <option value="24h">Last 24h</option>
+                            <option value="7d">Last 7d</option>
+                            <option value="14d">Last 14d</option>
+                            <option value="30d">Last 30d</option>
                         </ThemedSelect>
                     </div>
                     {hasActiveChatFilters && (
                         <div className="recent-chats-filter-status">
                             <span>
-                                Showing <strong>{filteredRecentChats.length}</strong> of {recentChats.length} saved chats
+                                <strong>{filteredRecentChats.length}</strong> of {recentChats.length} shown
                             </span>
                             <button
                                 type="button"
@@ -1137,92 +1353,91 @@ const EmmasRecipeEngine = () => {
                                     setChatDateFilter('all');
                                 }}
                             >
-                                Reset Filters
+                                Reset
                             </button>
                         </div>
                     )}
-                    <div className="recent-chats-list">
-                        {filteredRecentChats.length === 0 ? (
-                            <div className="recent-chats-empty-filter">
-                                No saved conversations match your search or filter.
-                            </div>
-                        ) : filteredRecentChats.map((session) => {
-                            const isActiveSession = session.id === currentSessionId;
-                            const msgCount = session.chatHistory?.length || 0;
-                            const updatedStr = new Date(session.updatedAt || session.createdAt).toLocaleString();
-                            const daysLeft = getDaysRemaining(session);
+                </div>
 
-                            return (
-                                <div
-                                    key={session.id}
-                                    className={`recent-chat-item ${isActiveSession ? 'active-session' : ''}`}
-                                    onClick={() => handleLoadSession(session)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            handleLoadSession(session);
-                                        }
-                                    }}
-                                >
-                                    <div className="recent-chat-info">
-                                        <div className="recent-chat-title">
-                                            <span>{getModeIcon(session.engineMode)}</span>
-                                            <span>{session.title || 'Chat with Emma'}</span>
-                                        </div>
-                                        <div className="recent-chat-meta">
-                                            <span>{updatedStr}</span>
-                                            <span>•</span>
-                                            <span>{msgCount} {msgCount === 1 ? 'message' : 'messages'}</span>
-                                            <span className="expiry-badge">
-                                                Expires in {daysLeft}d
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="recent-chat-actions">
-                                        <button
-                                            type="button"
-                                            className="recent-action-btn open-btn"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleLoadSession(session);
+                <div className="forge-history-drawer-list">
+                    {recentChats.length === 0 ? (
+                        <div className="recent-chats-empty-filter">
+                            No saved chats yet. Start a conversation with Emma!
+                        </div>
+                    ) : filteredRecentChats.length === 0 ? (
+                        <div className="recent-chats-empty-filter">
+                            No saved conversations match your search or filter.
+                        </div>
+                    ) : (
+                        groupedRecentChats.map((group) => (
+                            <div key={group.label} className="forge-history-group">
+                                <div className="forge-history-group-label">{group.label}</div>
+                                {group.items.map((session) => {
+                                    const isActiveSession = session.id === currentSessionId;
+                                    const msgCount = session.chatHistory?.length || 0;
+                                    const daysLeft = getDaysRemaining(session);
+                                    return (
+                                        <div
+                                            key={session.id}
+                                            className={`forge-history-item ${isActiveSession ? 'active-session' : ''}`}
+                                            onClick={() => handleLoadSession(session)}
+                                            role="button"
+                                            tabIndex={0}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    handleLoadSession(session);
+                                                }
                                             }}
                                         >
-                                            Open
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="recent-action-btn txt-btn"
-                                            onClick={(e) => handleExportSessionTxt(e, session)}
-                                            title="Export as .txt"
-                                        >
-                                            📄 TXT
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="recent-action-btn pdf-btn"
-                                            onClick={(e) => handleExportSessionPdf(e, session)}
-                                            title="Export as .pdf"
-                                        >
-                                            📕 PDF
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="recent-action-btn delete-btn"
-                                            onClick={(e) => handleDeleteSession(e, session.id)}
-                                            title="Delete saved chat"
-                                            aria-label={`Delete ${session.title}`}
-                                        >
-                                            🗑️
-                                        </button>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
-            )}
+                                            <span className="forge-history-item-icon" aria-hidden="true">
+                                                {getModeIcon(session.engineMode)}
+                                            </span>
+                                            <div className="forge-history-item-body">
+                                                <div className="forge-history-item-title">
+                                                    {session.title || 'Chat with Emma'}
+                                                </div>
+                                                <div className="forge-history-item-meta">
+                                                    {msgCount} {msgCount === 1 ? 'msg' : 'msgs'} · {daysLeft}d left
+                                                </div>
+                                            </div>
+                                            <div className="forge-history-item-actions">
+                                                <button
+                                                    type="button"
+                                                    className="forge-history-mini-btn"
+                                                    onClick={(e) => handleExportSessionTxt(e, session)}
+                                                    title="Export as .txt"
+                                                    aria-label={`Export ${session.title} as TXT`}
+                                                >
+                                                    📄
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="forge-history-mini-btn"
+                                                    onClick={(e) => handleExportSessionPdf(e, session)}
+                                                    title="Export as .pdf"
+                                                    aria-label={`Export ${session.title} as PDF`}
+                                                >
+                                                    📕
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="forge-history-mini-btn delete"
+                                                    onClick={(e) => handleDeleteSession(e, session.id)}
+                                                    title="Delete saved chat"
+                                                    aria-label={`Delete ${session.title}`}
+                                                >
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ))
+                    )}
+                </div>
+            </aside>
 
             {/* Chat Container Restored! */}
             <div className="chat-container">
@@ -1412,10 +1627,45 @@ const EmmasRecipeEngine = () => {
                 </section>
             )}
 
-            {/* Follow-up Form with Reference Attachment Support */}
+            {/* Follow-up Form with Unified Composer */}
             {chatHistory.length > 0 && (
                 <form onSubmit={handleFollowUpSubmit} className="follow-up-form-wrapper">
-                    <div className="follow-up-form follow-up-form--sleek">
+                    <div className="follow-up-form follow-up-form--sleek forge-unified-composer">
+                        <div className="forge-inline-mode-bar" role="tablist" aria-label="Flavor Forge Mode">
+                            <div className="forge-inline-mode-pills">
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={engineMode === 'chat'}
+                                    className={`forge-inline-mode-pill ${engineMode === 'chat' ? 'active' : ''}`}
+                                    onClick={() => handleModeChange('chat')}
+                                    disabled={isLoading}
+                                >
+                                    💬 Chat
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={engineMode === 'draft'}
+                                    className={`forge-inline-mode-pill ${engineMode === 'draft' ? 'active' : ''}`}
+                                    onClick={() => handleModeChange('draft')}
+                                    disabled={isLoading}
+                                >
+                                    📝 Draft
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={engineMode === 'full'}
+                                    className={`forge-inline-mode-pill masterpiece ${engineMode === 'full' ? 'active' : ''}`}
+                                    onClick={() => handleModeChange('full')}
+                                    disabled={isLoading}
+                                >
+                                    ✨ Masterpiece
+                                    <span className="forge-mode-cost-tag">1 Token</span>
+                                </button>
+                            </div>
+                        </div>
                         <div className="follow-up-input-wrap">
                             <textarea
                                 ref={followUpInputRef}
