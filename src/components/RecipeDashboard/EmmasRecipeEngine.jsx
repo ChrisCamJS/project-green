@@ -1102,19 +1102,17 @@ const EmmasRecipeEngine = () => {
             )}
 
             <header className="dashboard-header forge-dashboard-header">
-                {recentChats.length > 0 && (
-                    <button
-                        type="button"
-                        className={`forge-history-trigger-btn ${showRecentChats ? 'active' : ''}`}
-                        onClick={() => setShowRecentChats(true)}
-                        aria-label="Open chat history drawer"
-                        title="Open saved chat history (30-day retention)"
-                    >
-                        <span aria-hidden="true">🕒</span>
-                        <span>History</span>
-                        <span className="forge-history-count">{recentChats.length}</span>
-                    </button>
-                )}
+                <button
+                    type="button"
+                    className={`forge-history-trigger-btn ${showRecentChats ? 'active' : ''}`}
+                    onClick={() => setShowRecentChats(true)}
+                    aria-label="Open chat history drawer"
+                    title="Open saved chat history (30-day retention)"
+                >
+                    <span aria-hidden="true">🕒</span>
+                    <span>History</span>
+                    <span className="forge-history-count">{recentChats.length}</span>
+                </button>
                 <h2>Emma's Flavor Forge</h2>
                 <p>Plant-based masterpieces, custom-forged for your exact cravings and dietary quirks.</p>
                 {user?.allergies && (

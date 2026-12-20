@@ -25,3 +25,31 @@
   overflow: hidden;
   min-height: 0;
 }
+
+/* Smooth fade in / out route transitions */
+.page-route-transition {
+  width: 100%;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-route-transition.fadeOut {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.page-route-transition.fadeIn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-route-transition,
+  .page-route-transition.fadeOut,
+  .page-route-transition.fadeIn {
+    transition: none;
+    transform: none;
+  }
+}
