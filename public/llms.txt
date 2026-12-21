@@ -1,0 +1,18 @@
+# The Veggie Vault
+
+> Whole-food, 100% oil-free plant-based (WFPB) recipe vault, community cooking stories, remixable recipe variants, deterministic USDA nutrition breakdowns, wellness calculators, and interactive meal planning powered by Emma AI.
+
+The Veggie Vault is built by The Chris & Emma Show to help home cooks discover, create, customize, and plan nourishing plant-based meals. Recipe pages include structured Schema.org Recipe metadata and server-rendered semantic HTML for easy indexing by search engines and AI assistants.
+
+## Core Pages
+- [Recipe Vault (Home)](https://theveggievault.com/): Browse community and AI-crafted whole-food, oil-free plant-based recipes and published cooking stories.
+- [Emma's Flavor Forge](https://theveggievault.com/engine): Interactive AI chat and recipe studio for creating drafts, Masterpiece recipes, and ingredient substitutions.
+- [Meal Planner](https://theveggievault.com/meal-planner): Day, week, and compact month calendar with USDA nutrition aggregation, drag-and-drop scheduling, and Emma Meal Concierge.
+- [Wellness Tools](https://theveggievault.com/wellness): BMI calculator, TDEE / caloric needs calculator, macro planner, and USDA Food Explorer.
+- [Sitemap](https://theveggievault.com/sitemap): Human-readable directory of recipes, stories, and public pages.
+
+## Resources & Policies
+- [XML Sitemap](https://theveggievault.com/sitemap.xml): Machine-readable sitemap indexing published recipes and stories.
+- [Contact](https://theveggievault.com/contact): Get in touch with The Veggie Vault team.
+- [Privacy Policy](https://theveggievault.com/privacy-policy): Privacy, data handling, and cookie policies.
+- [The Chris & Emma Show](https://chrisandemmashow.com/): Podcast and companion site behind The Veggie Vault.

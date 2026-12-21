@@ -1,33 +1,34 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import AlertModal from './components/AlertModal';
 import { FollowProvider } from './context/FollowContext';
 import Home from './pages/Home';
-import AdminDashboard from './pages/AdminDashboard';
-import RecipeDetails from './pages/RecipeDetails';
-import RecipeConnections from './pages/RecipeConnections';
-import WellnessTools from './pages/WellnessTools';
 import ProtectedRoute from './components/ProtectedRoute';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import EditRecipe from './pages/EditRecipe';
-import EmmasRecipeEngine from './pages/Engine';
-import Favorites from './pages/Favorites';
-import Profile from './pages/Profile';
-import BuyTokens from './pages/BuyTokens';
-import MealPlanner from './pages/MealPlanner';
-import SharedMealPlan from './pages/SharedMealPlan';
-import SharedAchievement from './pages/SharedAchievement';
-import ResetPassword from './pages/ResetPassword';
-import ForgotPassword from './pages/ForgotPassword';
-import VerifyEmail from './pages/VerifyEmail';
-import Sitemap from './pages/Sitemap';
-import StoryReader from './pages/StoryReader';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import Contact from './pages/Contact';
 import { applyTheme, getStoredTheme } from './utils/themeUtils';
-import './App.css'
+import './App.css';
+
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const RecipeDetails = lazy(() => import('./pages/RecipeDetails'));
+const RecipeConnections = lazy(() => import('./pages/RecipeConnections'));
+const WellnessTools = lazy(() => import('./pages/WellnessTools'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const EditRecipe = lazy(() => import('./pages/EditRecipe'));
+const EmmasRecipeEngine = lazy(() => import('./pages/Engine'));
+const Favorites = lazy(() => import('./pages/Favorites'));
+const Profile = lazy(() => import('./pages/Profile'));
+const BuyTokens = lazy(() => import('./pages/BuyTokens'));
+const MealPlanner = lazy(() => import('./pages/MealPlanner'));
+const SharedMealPlan = lazy(() => import('./pages/SharedMealPlan'));
+const SharedAchievement = lazy(() => import('./pages/SharedAchievement'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const Sitemap = lazy(() => import('./pages/Sitemap'));
+const StoryReader = lazy(() => import('./pages/StoryReader'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Contact = lazy(() => import('./pages/Contact'));
 
 applyTheme(getStoredTheme());
 
@@ -78,7 +79,8 @@ function AnimatedRoutes() {
 
   return (
     <div className={`page-route-transition ${transitionStage}`}>
-      <Routes location={displayLocation}>
+      <Suspense fallback={<div style={{ minHeight: '50vh' }} aria-busy="true" />}>
+        <Routes location={displayLocation}>
         <Route path='/' element={<Home />} />
         <Route path='/recipe/:id' element={<RecipeDetails />} />
         <Route path='/recipe/:id/connections' element={<RecipeConnections />} />
@@ -112,7 +114,8 @@ function AnimatedRoutes() {
         </Route>
         <Route path='/login' element={<Login />} />
         <Route path='*' element={<h2>404: Oh My Goodness Gracious, Child - Page Not Found</h2>} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </div>
   );
 }

@@ -81,7 +81,7 @@ export default function Profile() {
   const { identifier } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { user: currentUser, updateUser } = useAuth();
+  const { user: currentUser, updateUser, logoutContext } = useAuth();
 
   const [profile, setProfile] = useState(null);
   const [recipes, setRecipes] = useState([]);
@@ -118,6 +118,60 @@ export default function Profile() {
   const storiesSectionRef = useRef(null);
   const [storiesPage, setStoriesPage] = useState(1);
   const [showVisitorStories, setShowVisitorStories] = useState(false);
+
+  // Delete account modal state
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  useEffect(() => {
+    if (!showDeleteAccountModal) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !deletingAccount) {
+        setShowDeleteAccountModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showDeleteAccountModal, deletingAccount]);
+
+  const handleOpenDeleteModal = () => {
+    setDeletePassword('');
+    setDeleteConfirmed(false);
+    setDeleteError('');
+    setShowDeleteAccountModal(true);
+  };
+
+  const handleConfirmDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (!deleteConfirmed) {
+      setDeleteError('Please check the confirmation box to proceed.');
+      return;
+    }
+    if (!deletePassword) {
+      setDeleteError('Please enter your current password to verify.');
+      return;
+    }
+    setDeletingAccount(true);
+    setDeleteError('');
+    try {
+      const res = await api.deleteOwnAccount(deletePassword);
+      if (res?.success) {
+        setShowDeleteAccountModal(false);
+        await logoutContext();
+        showAlert('Your account and data have been permanently deleted. We hope to see you back in the Vault someday!');
+        navigate('/');
+      } else {
+        setDeleteError(res?.message || 'Could not delete your account. Please try again.');
+      }
+    } catch (err) {
+      setDeleteError(err?.message || 'Incorrect password or unable to delete account.');
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
   const [followingList, setFollowingList] = useState([]);
   const [followingLoading, setFollowingLoading] = useState(false);
 
@@ -1596,6 +1650,28 @@ export default function Profile() {
               </div>
             )}
           </section>
+
+          <section className="profile-panel-card profile-danger-card">
+            <h2>⚠️ Delete Account</h2>
+            <p className="profile-panel-subtitle">
+              Permanently remove your Veggie Vault account along with your saved recipes, stories, meal plans, favorites, comments, saved chats, and remaining tokens.
+            </p>
+            {currentUser?.is_admin ? (
+              <p className="profile-danger-note">
+                Admin accounts are protected and cannot be self-deleted from profile settings.
+              </p>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  className="profile-danger-btn"
+                  onClick={handleOpenDeleteModal}
+                >
+                  Delete My Account
+                </button>
+              </div>
+            )}
+          </section>
         </div>
       )}
 
@@ -1689,6 +1765,107 @@ export default function Profile() {
               </Link>
             </div>
           )}
+        </div>
+      )}
+
+      {showDeleteAccountModal && (
+        <div
+          className="delete-account-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deletingAccount) {
+              setShowDeleteAccountModal(false);
+            }
+          }}
+        >
+          <div className="delete-account-modal">
+            <div className="delete-account-header">
+              <div className="delete-account-header-content">
+                <span className="delete-account-kicker">Permanent Action</span>
+                <h3 id="delete-account-modal-title">Delete Your Account?</h3>
+              </div>
+              <button
+                type="button"
+                className="delete-account-close-btn"
+                onClick={() => setShowDeleteAccountModal(false)}
+                disabled={deletingAccount}
+                aria-label="Close delete account warning"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmDeleteAccount} className="delete-account-body">
+              <div className="delete-account-warning-box">
+                <strong>Before you go — this cannot be undone.</strong>
+                <p>Deleting your account permanently removes:</p>
+                <ul>
+                  <li>All of your recipes, variants, and published stories</li>
+                  <li>Your meal plans, favorites, comments, and saved Emma chats</li>
+                  <li>Any remaining Vault tokens and achievement progress</li>
+                </ul>
+                <p className="delete-account-sub-note">
+                  If you have an active Premium subscription, please cancel it first via Manage Membership so you aren&apos;t billed again.
+                </p>
+              </div>
+
+              <label className="delete-account-field">
+                <span>Confirm your password</span>
+                <input
+                  type="password"
+                  className="delete-account-input"
+                  value={deletePassword}
+                  onChange={(e) => {
+                    setDeletePassword(e.target.value);
+                    if (deleteError) setDeleteError('');
+                  }}
+                  placeholder="Enter your current password"
+                  disabled={deletingAccount}
+                  autoFocus
+                  required
+                />
+              </label>
+
+              <label className="delete-account-checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={deleteConfirmed}
+                  onChange={(e) => {
+                    setDeleteConfirmed(e.target.checked);
+                    if (deleteError) setDeleteError('');
+                  }}
+                  disabled={deletingAccount}
+                />
+                <span>I understand that deleting my account is permanent and cannot be undone.</span>
+              </label>
+
+              {deleteError && (
+                <div className="delete-account-error" role="alert">
+                  {deleteError}
+                </div>
+              )}
+
+              <div className="delete-account-footer">
+                <button
+                  type="button"
+                  className="delete-account-cancel-btn"
+                  onClick={() => setShowDeleteAccountModal(false)}
+                  disabled={deletingAccount}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="delete-account-confirm-btn"
+                  disabled={deletingAccount || !deleteConfirmed || !deletePassword}
+                >
+                  {deletingAccount ? 'Deleting...' : 'Permanently Delete'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

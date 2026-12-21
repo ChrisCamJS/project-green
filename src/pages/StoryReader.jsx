@@ -158,9 +158,14 @@ const StoryReader = () => {
     );
   }
 
-  const linkedRecipe = story.recipe || null;
-  const recipeId = linkedRecipe?.id || story.recipeId || story.recipe_id;
-  const recipeTitle = linkedRecipe?.title || story.recipeTitle || 'Linked Recipe';
+  const rawLinkedRecipe = story.recipe || null;
+  const rawRecipeId = Number(rawLinkedRecipe?.id || story.recipeId || story.recipe_id || 0);
+  const linkedRecipe =
+    rawLinkedRecipe && rawRecipeId > 0 && String(rawLinkedRecipe.title || '').trim() !== 'Linked Recipe'
+      ? rawLinkedRecipe
+      : null;
+  const recipeId = linkedRecipe ? rawRecipeId : null;
+  const recipeTitle = linkedRecipe?.title || (recipeId ? story.recipeTitle : '') || '';
   const heroCoverUrl = resolveStoryAssetUrl(
     story.coverImage || story.cover_image || story.effectiveCoverImage || linkedRecipe?.imageUrl
   );

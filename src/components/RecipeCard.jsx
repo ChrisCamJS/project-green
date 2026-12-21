@@ -77,6 +77,8 @@ const RecipeCard = ({ recipe }) => {
                     <img
                         src={fullImageUrl}
                         alt={title}
+                        loading="lazy"
+                        decoding="async"
                         onError={(e) => {
                             e.currentTarget.src = '/og-vault-preview.jpg';
                         }}

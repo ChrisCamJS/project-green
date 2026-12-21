@@ -27,10 +27,11 @@
 }
 
 /* Smooth fade in / out route transitions */
+/* Note: keep resting state at `transform: none` so position: fixed modals anchor to the viewport */
 .page-route-transition {
   width: 100%;
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -42,7 +43,7 @@
 
 .page-route-transition.fadeIn {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

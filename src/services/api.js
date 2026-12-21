@@ -316,6 +316,13 @@ export const api = {
         });
     },
 
+    deleteOwnAccount: (password) => {
+        return fetchWrapper('/users/me', {
+            method: 'DELETE',
+            body: JSON.stringify({ password }),
+        });
+    },
+
     toggleFollowUser: (followedIdOrPayload, action = null) => {
         const payload = typeof followedIdOrPayload === 'object' && followedIdOrPayload !== null
             ? followedIdOrPayload

@@ -1209,3 +1209,334 @@ html[data-theme='dark'] .profile-alert.error {
   border-color: #991b1b;
   color: #fca5a5;
 }
+
+/* ==========================================================================
+   Delete Account Danger Zone & Sleek Warning Modal (Light + Dark Mode)
+   ========================================================================== */
+.profile-danger-card {
+  border: 1.5px solid #fecaca !important;
+  background: #fef2f2 !important;
+}
+
+.profile-danger-card h2 {
+  color: #991b1b !important;
+}
+
+.profile-danger-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #7f1d1d;
+  font-weight: 600;
+}
+
+.profile-danger-btn {
+  padding: 0.62rem 1.1rem;
+  border-radius: 10px;
+  border: 1.5px solid #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.profile-danger-btn:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+}
+
+.delete-account-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.delete-account-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #fee2e2;
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  color: #1e293b;
+  animation: delete-modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes delete-modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.delete-account-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
+  color: #ffffff;
+}
+
+.delete-account-kicker {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fecaca;
+  margin-bottom: 0.2rem;
+}
+
+.delete-account-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.delete-account-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.delete-account-close-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.delete-account-body {
+  padding: 1.15rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.delete-account-warning-box {
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #7f1d1d;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.delete-account-warning-box strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.88rem;
+  color: #991b1b;
+}
+
+.delete-account-warning-box p {
+  margin: 0 0 0.35rem;
+}
+
+.delete-account-warning-box ul {
+  margin: 0 0 0.45rem;
+  padding-left: 1.15rem;
+}
+
+.delete-account-warning-box li {
+  margin-bottom: 0.18rem;
+}
+
+.delete-account-sub-note {
+  margin: 0.35rem 0 0 !important;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.delete-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.delete-account-input {
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 0.92rem;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.delete-account-input:focus {
+  outline: none;
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.delete-account-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.delete-account-checkbox-row input[type='checkbox'] {
+  margin-top: 0.14rem;
+  width: 16px;
+  height: 16px;
+  accent-color: #dc2626;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.delete-account-error {
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.delete-account-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding-top: 0.25rem;
+}
+
+.delete-account-cancel-btn {
+  padding: 0.58rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.delete-account-cancel-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.delete-account-confirm-btn {
+  padding: 0.58rem 1.15rem;
+  border-radius: 10px;
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.delete-account-confirm-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.delete-account-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dark Mode Overrides */
+html[data-theme='dark'] .profile-danger-card {
+  background: rgba(127, 29, 29, 0.2) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+html[data-theme='dark'] .profile-danger-card h2 {
+  color: #fca5a5 !important;
+}
+
+html[data-theme='dark'] .profile-danger-note {
+  color: #fecaca;
+}
+
+html[data-theme='dark'] .delete-account-modal {
+  background: #0f172a;
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #e2e8f0;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .delete-account-warning-box {
+  background: rgba(127, 29, 29, 0.25);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+html[data-theme='dark'] .delete-account-warning-box strong {
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .delete-account-field,
+html[data-theme='dark'] .delete-account-checkbox-row {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .delete-account-input {
+  background: #0b1120;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .delete-account-error {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .delete-account-cancel-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .delete-account-cancel-btn:hover:not(:disabled) {
+  background: #334155;
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .delete-account-footer {
+    flex-wrap: nowrap;
+  }
+
+  .delete-account-cancel-btn,
+  .delete-account-confirm-btn {
+    flex: 1;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
