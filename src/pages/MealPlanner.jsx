@@ -245,6 +245,7 @@ export default function MealPlanner() {
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [pickerUsdaItem, setPickerUsdaItem] = useState(null);
   const [pickerAddons, setPickerAddons] = useState([]);
+  const [pickerQueue, setPickerQueue] = useState([]);
   const [pickerSaving, setPickerSaving] = useState(false);
   const [pickerError, setPickerError] = useState(null);
 
@@ -576,60 +577,113 @@ export default function MealPlanner() {
     setSelectedRecipe(null);
     setPickerUsdaItem(null);
     setPickerAddons([]);
+    setPickerQueue([]);
     setPickerError(null);
     setPickerOpen(true);
 
     await ensurePlannableRecipes(plannableRecipes.length === 0);
   };
 
+  const buildCurrentPickerQueueItem = () => {
+    if (pickerEntryMode === 'usda') {
+      if (!pickerUsdaItem) return null;
+      const kcal = Math.round(Number(pickerUsdaItem.calories) || 0);
+      const portion = pickerUsdaItem.amount
+        ? `${pickerUsdaItem.amount} ${pickerUsdaItem.unit || 'serving'}`
+        : `${pickerUsdaItem.grams || 100}g`;
+      return {
+        id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        entry_type: 'usda',
+        title: pickerUsdaItem.title || 'USDA Food',
+        metaLabel: `${portion}${kcal > 0 ? ` · ${kcal} kcal` : ''}`,
+        payload: {
+          entry_type: 'usda',
+          custom_item: pickerUsdaItem,
+          servings: 1,
+          notes: pickerNotes.trim(),
+          addons: [],
+        },
+      };
+    }
+
+    if (!selectedRecipe) return null;
+    const srv = Number(pickerServings) || 1;
+    const kcal = Math.round((Number(selectedRecipe.calories) || 0) * srv);
+    return {
+      id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      entry_type: 'recipe',
+      title: selectedRecipe.title || 'Vault Recipe',
+      metaLabel: `${srv} serv${srv === 1 ? '' : 's'}${kcal > 0 ? ` · ${kcal} kcal` : ''}`,
+      payload: {
+        entry_type: 'recipe',
+        recipe_id: selectedRecipe.id,
+        servings: srv,
+        notes: pickerNotes.trim(),
+        addons: [],
+      },
+    };
+  };
+
+  const handleQueuePickerItem = () => {
+    const item = buildCurrentPickerQueueItem();
+    if (!item) {
+      setPickerError(
+        pickerEntryMode === 'usda'
+          ? 'Search and select a USDA food, ingredient, or condiment first.'
+          : 'Select a recipe first, love.'
+      );
+      return;
+    }
+    setPickerQueue((prev) => [...prev, item]);
+    setSelectedRecipe(null);
+    setPickerUsdaItem(null);
+    setPickerServings(1);
+    setPickerNotes('');
+    setPickerError(null);
+  };
+
+  const handleRemoveQueuedItem = (id) => {
+    setPickerQueue((prev) => prev.filter((item) => item.id !== id));
+  };
+
   const handleAddFromPicker = async (e) => {
     e.preventDefault();
-    if (pickerEntryMode === 'usda') {
-      if (!pickerUsdaItem) {
-        setPickerError('Search and select a USDA food, ingredient, or condiment first.');
-        return;
-      }
-    } else if (!selectedRecipe) {
-      setPickerError('Select a recipe first, love.');
+    const currentItem = buildCurrentPickerQueueItem();
+    const itemsToSave = currentItem ? [...pickerQueue, currentItem] : [...pickerQueue];
+
+    if (itemsToSave.length === 0) {
+      setPickerError(
+        pickerEntryMode === 'usda'
+          ? 'Search and select a USDA food, ingredient, or condiment first.'
+          : 'Select a recipe first, love.'
+      );
       return;
     }
 
     setPickerSaving(true);
     setPickerError(null);
     try {
-      const payload =
-        pickerEntryMode === 'usda'
-          ? {
-              entry_type: 'usda',
-              custom_item: pickerUsdaItem,
-              plan_date: pickerDate,
-              meal_slot: pickerSlot,
-              servings: 1,
-              notes: pickerNotes.trim(),
-              addons: pickerAddons,
-            }
-          : {
-              entry_type: 'recipe',
-              recipe_id: selectedRecipe.id,
-              plan_date: pickerDate,
-              meal_slot: pickerSlot,
-              servings: Number(pickerServings) || 1,
-              notes: pickerNotes.trim(),
-              addons: pickerAddons,
-            };
-
-      const res = await api.addMealPlanEntry(payload);
-      if (res?.success) {
-        setPickerOpen(false);
-        await loadMealPlans();
-        showToastBanner(
-          pickerAddons.length > 0
-            ? 'Meal & attached sauces/sides added to your daily tally!'
-            : 'Added to your meal plan!'
-        );
-      } else {
-        setPickerError(res?.message || 'Unable to schedule item.');
+      let savedCount = 0;
+      for (const item of itemsToSave) {
+        const res = await api.addMealPlanEntry({
+          ...item.payload,
+          plan_date: pickerDate,
+          meal_slot: pickerSlot,
+        });
+        if (!res?.success) {
+          throw new Error(res?.message || `Unable to schedule "${item.title}".`);
+        }
+        savedCount += 1;
       }
+
+      setPickerOpen(false);
+      setPickerQueue([]);
+      await loadMealPlans();
+      showToastBanner(
+        savedCount > 1
+          ? `Added ${savedCount} items to your meal plan!`
+          : 'Added to your meal plan!'
+      );
     } catch (err) {
       setPickerError(err.message || 'Unable to save meal plan entry.');
     } finally {
@@ -2137,7 +2191,7 @@ export default function MealPlanner() {
                         role="button"
                         tabIndex={0}
                         aria-pressed={isSelected}
-                        aria-label={`${ymd}, ${dayMeals.length} planned ${dayMeals.length === 1 ? 'meal' : 'meals'}`}
+                        aria-label={`${ymd}, ${filledSlots.length} planned ${filledSlots.length === 1 ? 'meal' : 'meals'}`}
                         onClick={() => setAnchorDate(ymd)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -2215,7 +2269,7 @@ export default function MealPlanner() {
                           </div>
                         ) : (
                           <div className="mp-month-compact-indicators">
-                            <div className="mp-month-slot-icons" title={`${dayMeals.length} planned`}>
+                            <div className="mp-month-slot-icons" title={`${filledSlots.length} planned ${filledSlots.length === 1 ? 'meal' : 'meals'} (${dayMeals.length} items)`}>
                               {filledSlots.map((slot) => (
                                 <span
                                   key={slot.id}
@@ -2228,7 +2282,7 @@ export default function MealPlanner() {
                             </div>
                             <div className="mp-month-compact-meta">
                               <span className="mp-month-meal-count-pill">
-                                {dayMeals.length} {dayMeals.length === 1 ? 'meal' : 'meals'}
+                                {filledSlots.length} {filledSlots.length === 1 ? 'meal' : 'meals'}
                               </span>
                               {dayStats?.calories > 0 && (
                                 <span className="mp-month-kcal-pill">
@@ -2311,118 +2365,163 @@ export default function MealPlanner() {
                   </div>
                 ) : (
                   <div className="mp-month-drawer-list">
-                    {MEAL_SLOTS.flatMap((slot) =>
-                      dayEntries
-                        .filter((m) => m.mealSlot === slot.id)
-                        .map((meal) => {
-                          const isUsda = meal.entryType === 'usda';
-                          const entryNutrition = computeEntryTotalNutrients(meal, resolvedDetailsMap);
-                          const { calories: mCal, protein: mPro, carbs: mCarb, fat: mFat, fiber: mFib } =
-                            entryNutrition.totalMacros;
-                          const addons = Array.isArray(meal.addons) ? meal.addons : [];
-                          return (
-                            <article
-                              key={meal.id}
-                              className={`mp-day-meal-row ${isUsda ? 'is-usda-clickable' : ''}`}
-                              onClick={(e) => {
-                                if (!isUsda) return;
-                                if (e.target.closest('button, a')) return;
-                                setUsdaDetailMeal(meal);
-                              }}
-                            >
-                              {isUsda ? (
-                                <div className="mp-day-meal-usda-thumb" aria-hidden="true">
-                                  {getUsdaFoodEmoji(meal.title)}
-                                </div>
-                              ) : (
-                                <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-img-link">
-                                  <img
-                                    src={resolveRecipeImageUrl(meal)}
-                                    alt={meal.title}
-                                    className="mp-day-meal-img"
-                                    onError={(e) => {
-                                      e.currentTarget.src = '/og-vault-preview.jpg';
-                                    }}
-                                  />
-                                </Link>
+                    {MEAL_SLOTS.map((slot) => {
+                      const slotMeals = dayEntries.filter((m) => m.mealSlot === slot.id);
+                      if (slotMeals.length === 0) return null;
+
+                      let sCal = 0;
+                      let sPro = 0;
+                      let sCarb = 0;
+                      let sFat = 0;
+                      let sFib = 0;
+                      const mealItems = slotMeals.map((meal) => {
+                        const entryNutrition = computeEntryTotalNutrients(meal, resolvedDetailsMap);
+                        const tm = entryNutrition.totalMacros;
+                        sCal += Number(tm.calories) || 0;
+                        sPro += Number(tm.protein) || 0;
+                        sCarb += Number(tm.carbs) || 0;
+                        sFat += Number(tm.fat) || 0;
+                        sFib += Number(tm.fiber) || 0;
+                        return { meal, entryNutrition };
+                      });
+
+                      const fmt1 = (n) => Math.round(n * 10) / 10;
+
+                      return (
+                        <section key={slot.id} className="mp-drawer-slot-group" aria-label={slot.label}>
+                          <div className="mp-drawer-slot-header">
+                            <div className="mp-drawer-slot-title-wrap">
+                              <span className="mp-drawer-slot-title">
+                                {slot.icon} {slot.label}
+                              </span>
+                              {slotMeals.length > 1 && (
+                                <span className="mp-drawer-slot-count">
+                                  {slotMeals.length} items
+                                </span>
                               )}
+                              <span className="mp-drawer-slot-macros">
+                                {Math.round(sCal)} kcal • {fmt1(sPro)}g P • {fmt1(sCarb)}g C • {fmt1(sFat)}g F • {fmt1(sFib)}g Fiber
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              className="mp-drawer-slot-add-btn"
+                              onClick={() => openPickerModal(anchorDate, slot.id, 'recipe')}
+                              title={`Add item to ${slot.label}`}
+                            >
+                              + Add
+                            </button>
+                          </div>
 
-                              <div className="mp-day-meal-info">
-                                <div className="mp-day-meal-badges">
-                                  <span className="mp-servings-pill">
-                                    {slot.icon} {slot.label}
-                                  </span>
+                          <div className="mp-drawer-slot-items">
+                            {mealItems.map(({ meal, entryNutrition }) => {
+                              const isUsda = meal.entryType === 'usda';
+                              const { calories: mCal, protein: mPro, carbs: mCarb, fat: mFat, fiber: mFib } =
+                                entryNutrition.totalMacros;
+                              const addons = Array.isArray(meal.addons) ? meal.addons : [];
+                              return (
+                                <article
+                                  key={meal.id}
+                                  className={`mp-day-meal-row mp-drawer-grouped-item ${isUsda ? 'is-usda-clickable' : ''}`}
+                                  onClick={(e) => {
+                                    if (!isUsda) return;
+                                    if (e.target.closest('button, a')) return;
+                                    setUsdaDetailMeal(meal);
+                                  }}
+                                >
                                   {isUsda ? (
-                                    <span className="mp-status-pill usda">USDA Database</span>
+                                    <div className="mp-day-meal-usda-thumb" aria-hidden="true">
+                                      {getUsdaFoodEmoji(meal.title)}
+                                    </div>
                                   ) : (
-                                    <span className={`mp-status-pill ${meal.isDraft ? 'draft' : 'published'}`}>
-                                      {meal.isDraft ? '🔒 Draft' : '🌟 Published'}
-                                    </span>
+                                    <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-img-link">
+                                      <img
+                                        src={resolveRecipeImageUrl(meal)}
+                                        alt={meal.title}
+                                        className="mp-day-meal-img"
+                                        onError={(e) => {
+                                          e.currentTarget.src = '/og-vault-preview.jpg';
+                                        }}
+                                      />
+                                    </Link>
                                   )}
-                                  <span className="mp-servings-pill">
-                                    {isUsda ? meal.yields || '1 serving' : `${Number(meal.servings)} serving${Number(meal.servings) === 1 ? '' : 's'}`}
-                                  </span>
-                                </div>
 
-                                <div className="mp-day-meal-title-row">
-                                  {isUsda ? (
-                                    <button
-                                      type="button"
-                                      className="mp-day-usda-title-btn"
-                                      onClick={() => setUsdaDetailMeal(meal)}
-                                    >
-                                      {meal.title} <span className="mp-day-usda-view-hint">View Nutrition →</span>
-                                    </button>
-                                  ) : (
-                                    <>
-                                      <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-title">
-                                        {meal.title}
-                                      </Link>
+                                  <div className="mp-day-meal-info">
+                                    <div className="mp-day-meal-badges">
+                                      {isUsda ? (
+                                        <span className="mp-status-pill usda">USDA Database</span>
+                                      ) : (
+                                        <span className={`mp-status-pill ${meal.isDraft ? 'draft' : 'published'}`}>
+                                          {meal.isDraft ? '🔒 Draft' : '🌟 Published'}
+                                        </span>
+                                      )}
+                                      <span className="mp-servings-pill">
+                                        {isUsda ? meal.yields || '1 serving' : `${Number(meal.servings)} serving${Number(meal.servings) === 1 ? '' : 's'}`}
+                                      </span>
+                                    </div>
+
+                                    <div className="mp-day-meal-title-row">
+                                      {isUsda ? (
+                                        <button
+                                          type="button"
+                                          className="mp-day-usda-title-btn"
+                                          onClick={() => setUsdaDetailMeal(meal)}
+                                        >
+                                          {meal.title} <span className="mp-day-usda-view-hint">View Nutrition →</span>
+                                        </button>
+                                      ) : (
+                                        <>
+                                          <Link to={`/recipe/${meal.recipeId}`} className="mp-day-meal-title">
+                                            {meal.title}
+                                          </Link>
+                                          <button
+                                            type="button"
+                                            className="mp-day-usda-view-hint mp-day-recipe-nutrition-btn"
+                                            onClick={() => setUsdaDetailMeal(meal)}
+                                            title="View nutrition scaled to your planned servings"
+                                          >
+                                            View Nutrition →
+                                          </button>
+                                        </>
+                                      )}
+                                    </div>
+
+                                    <div className="mp-day-meal-macro-line">
+                                      {mCal} kcal • {mPro}g P • {mCarb}g C • {mFat}g F • {mFib}g Fiber
+                                      {addons.length > 0 && ` (+${addons.length} side${addons.length === 1 ? '' : 's'})`}
+                                    </div>
+
+                                    <div className="mp-day-meal-actions">
                                       <button
                                         type="button"
-                                        className="mp-day-usda-view-hint mp-day-recipe-nutrition-btn"
-                                        onClick={() => setUsdaDetailMeal(meal)}
-                                        title="View nutrition scaled to your planned servings"
+                                        className="mp-meal-action-btn"
+                                        onClick={() => openEditModal(meal)}
                                       >
-                                        View Nutrition →
+                                        Edit / Move
                                       </button>
-                                    </>
-                                  )}
-                                </div>
-
-                                <div className="mp-day-meal-macro-line">
-                                  {mCal} kcal • {mPro}g P • {mCarb}g C • {mFat}g F • {mFib}g Fiber
-                                  {addons.length > 0 && ` (+${addons.length} side${addons.length === 1 ? '' : 's'})`}
-                                </div>
-
-                                <div className="mp-day-meal-actions">
-                                  <button
-                                    type="button"
-                                    className="mp-meal-action-btn"
-                                    onClick={() => openEditModal(meal)}
-                                  >
-                                    Edit / Move
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="mp-meal-action-btn addon-btn"
-                                    onClick={() => openEditModal(meal, true)}
-                                  >
-                                    + Sauce / Side
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="mp-meal-action-btn danger"
-                                    onClick={() => handleDeleteEntry(meal.id)}
-                                  >
-                                    Remove
-                                  </button>
-                                </div>
-                              </div>
-                            </article>
-                          );
-                        })
-                    )}
+                                      <button
+                                        type="button"
+                                        className="mp-meal-action-btn addon-btn"
+                                        onClick={() => openEditModal(meal, true)}
+                                      >
+                                        + Sauce / Side
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="mp-meal-action-btn danger"
+                                        onClick={() => handleDeleteEntry(meal.id)}
+                                      >
+                                        Remove
+                                      </button>
+                                    </div>
+                                  </div>
+                                </article>
+                              );
+                            })}
+                          </div>
+                        </section>
+                      );
+                    })}
                   </div>
                 )}
               </section>
@@ -3190,12 +3289,49 @@ export default function MealPlanner() {
                 />
               </label>
 
-              {pickerEntryMode === 'recipe' && (
-                <MealPlanAddonsBuilder
-                  addons={pickerAddons}
-                  onChange={setPickerAddons}
-                  plannableRecipes={plannableRecipes}
-                />
+              {(selectedRecipe || pickerUsdaItem) && (
+                <div className="mp-queue-add-row">
+                  <button
+                    type="button"
+                    className="mp-queue-add-btn"
+                    onClick={handleQueuePickerItem}
+                    disabled={pickerSaving}
+                  >
+                    + Add Another Item (keep window open)
+                  </button>
+                </div>
+              )}
+
+              {pickerQueue.length > 0 && (
+                <div className="mp-queue-tray" aria-label="Items staged to add">
+                  <div className="mp-queue-tray-header">
+                    <strong>Items to Add ({pickerQueue.length})</strong>
+                    <span>All saved to this slot together</span>
+                  </div>
+                  <ul className="mp-queue-list">
+                    {pickerQueue.map((item) => (
+                      <li key={item.id} className="mp-queue-item">
+                        <span className={`mp-queue-badge ${item.entry_type}`}>
+                          {item.entry_type === 'usda' ? 'USDA' : 'Recipe'}
+                        </span>
+                        <div className="mp-queue-item-body">
+                          <span className="mp-queue-item-title">{item.title}</span>
+                          {item.metaLabel && (
+                            <span className="mp-queue-item-meta">{item.metaLabel}</span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="mp-queue-remove-btn"
+                          onClick={() => handleRemoveQueuedItem(item.id)}
+                          aria-label={`Remove ${item.title} from queue`}
+                        >
+                          ✕
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               <div className="mp-modal-footer">
@@ -3211,18 +3347,21 @@ export default function MealPlanner() {
                   className="mp-save-btn"
                   disabled={
                     pickerSaving ||
-                    (pickerEntryMode === 'recipe' ? !selectedRecipe : !pickerUsdaItem)
+                    (pickerQueue.length === 0 &&
+                      (pickerEntryMode === 'recipe' ? !selectedRecipe : !pickerUsdaItem))
                   }
                 >
-                  {pickerSaving
-                    ? 'Saving...'
-                    : pickerEntryMode === 'usda'
-                      ? pickerUsdaItem
-                        ? `Add "${pickerUsdaItem.title}"`
-                        : 'Select a USDA Item Above'
-                      : selectedRecipe
-                        ? `Add "${selectedRecipe.title}"${pickerAddons.length > 0 ? ` (+${pickerAddons.length} side/sauce)` : ''}`
-                        : 'Select a Recipe Above'}
+                  {(() => {
+                    if (pickerSaving) return 'Saving...';
+                    const hasCurrent = pickerEntryMode === 'recipe' ? Boolean(selectedRecipe) : Boolean(pickerUsdaItem);
+                    const total = pickerQueue.length + (hasCurrent ? 1 : 0);
+                    if (total > 1) return `Add All ${total} Items to Plan`;
+                    if (pickerQueue.length === 1 && !hasCurrent) return `Add "${pickerQueue[0].title}"`;
+                    if (pickerEntryMode === 'usda') {
+                      return pickerUsdaItem ? `Add "${pickerUsdaItem.title}"` : 'Select a USDA Item Above';
+                    }
+                    return selectedRecipe ? `Add "${selectedRecipe.title}"` : 'Select a Recipe Above';
+                  })()}
                 </button>
               </div>
             </form>

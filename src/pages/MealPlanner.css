@@ -765,18 +765,36 @@
 .mp-month-cell-add {
   width: 24px;
   height: 24px;
-  border-radius: 6px;
-  border: 1px solid #cbd5e0;
-  background-color: #ffffff;
-  color: #2f855a;
+  border-radius: 7px;
+  border: 1.5px solid #16a34a;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
   font-weight: 800;
+  font-size: 0.92rem;
   cursor: pointer;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .mp-month-cell-add:hover {
-  background-color: #2f855a;
-  border-color: #2f855a;
+  background: #16a34a;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+html[data-theme='dark'] .mp-month-cell-add {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-month-cell-add:hover {
+  background: #16a34a;
+  border-color: #22c55e;
   color: #ffffff;
 }
 
@@ -3064,8 +3082,7 @@ html[data-theme='dark'] .mp-today-btn,
 html[data-theme='dark'] .mp-secondary-btn,
 html[data-theme='dark'] .mp-emma-mode-btn,
 html[data-theme='dark'] .mp-emma-chip-btn,
-html[data-theme='dark'] .mp-day-slot-add-btn,
-html[data-theme='dark'] .mp-month-cell-add {
+html[data-theme='dark'] .mp-day-slot-add-btn {
   background-color: #1e293b;
   border-color: #334155;
   color: #e2e8f0;
@@ -3098,6 +3115,21 @@ html[data-theme='dark'] .mp-week-day-num,
 html[data-theme='dark'] .mp-week-dow,
 html[data-theme='dark'] .mp-weekday-label {
   color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-month-day-num:hover {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-month-cell--compact.is-selected .mp-month-day-num {
+  background-color: rgba(124, 58, 237, 0.35);
+  color: #f5f3ff;
+}
+
+html[data-theme='dark'] .mp-month-cell.is-today .mp-month-day-num {
+  background-color: #16a34a;
+  color: #ffffff;
 }
 
 html[data-theme='dark'] .mp-month-meal-chip,
@@ -4161,13 +4193,14 @@ html[data-theme='dark'] .mp-nutrient-source-meta {
 }
 
 .mp-month-grid--compact .mp-month-cell--compact {
-  min-height: 84px;
-  aspect-ratio: 1 / 1;
+  min-height: 108px;
   padding: 0.42rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  overflow: hidden;
+  min-width: 0;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
@@ -4234,17 +4267,24 @@ html[data-theme='dark'] .mp-nutrient-source-meta {
 .mp-month-compact-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.2rem;
   align-items: center;
+  min-width: 0;
 }
 
 .mp-month-meal-count-pill {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
   color: #166534;
   background: #dcfce7;
-  padding: 0.1rem 0.38rem;
+  padding: 0.09rem 0.34rem;
   border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mp-month-cell--compact .mp-month-kcal-pill {
+  font-size: 0.64rem;
+  padding: 0.09rem 0.34rem;
   white-space: nowrap;
 }
 
@@ -4375,15 +4415,29 @@ html[data-theme='dark'] .mp-nutrient-source-meta {
 }
 
 /* Dark Mode for Compact Month Grid + Day Drawer */
+html[data-theme='dark'] .mp-month-cell--compact:hover {
+  background-color: #162033;
+  border-color: #475569;
+}
+
 html[data-theme='dark'] .mp-month-cell--compact.is-selected {
-  background-color: rgba(109, 40, 217, 0.22);
-  border-color: #a78bfa !important;
-  box-shadow: inset 0 0 0 2px #a78bfa;
+  background-color: rgba(59, 7, 100, 0.45);
+  border-color: #7c3aed !important;
+  box-shadow: inset 0 0 0 2px #7c3aed;
+}
+
+html[data-theme='dark'] .mp-month-cell--compact.is-selected:hover {
+  background-color: rgba(59, 7, 100, 0.6);
 }
 
 html[data-theme='dark'] .mp-month-cell--compact.is-today.is-selected {
-  border-color: #22c55e !important;
-  box-shadow: inset 0 0 0 2px #22c55e;
+  background-color: rgba(20, 83, 45, 0.38);
+  border-color: #16a34a !important;
+  box-shadow: inset 0 0 0 2px #16a34a;
+}
+
+html[data-theme='dark'] .mp-month-cell--compact.is-today.is-selected:hover {
+  background-color: rgba(20, 83, 45, 0.5);
 }
 
 html[data-theme='dark'] .mp-month-meal-count-pill {
@@ -4655,4 +4709,305 @@ html[data-theme='dark'] .mp-usda-prep-btn.active {
 
 .mp-emma-right-tools {
   margin-left: auto;
+}
+
+/* Multi-Item Queue Tray in Add Meal / Food Modal */
+.mp-queue-add-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.mp-queue-add-btn {
+  padding: 0.44rem 0.85rem;
+  border-radius: 9999px;
+  border: 1.5px dashed #16a34a;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-style 0.15s ease;
+}
+
+.mp-queue-add-btn:hover:not(:disabled) {
+  background: #dcfce7;
+  border-style: solid;
+}
+
+.mp-queue-tray {
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+}
+
+.mp-queue-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.mp-queue-tray-header span {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.mp-queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mp-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.mp-queue-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.42rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.mp-queue-badge.recipe {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.mp-queue-badge.usda {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.mp-queue-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.mp-queue-item-title {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-queue-item-meta {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.mp-queue-remove-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.mp-queue-remove-btn:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Dark Mode */
+html[data-theme='dark'] .mp-queue-add-btn {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-queue-add-btn:hover:not(:disabled) {
+  background: rgba(22, 163, 74, 0.24);
+}
+
+html[data-theme='dark'] .mp-queue-tray {
+  background: #0b1120;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-queue-tray-header {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-queue-tray-header span,
+html[data-theme='dark'] .mp-queue-item-meta {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-queue-item {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .mp-queue-item-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-queue-badge.recipe {
+  background: rgba(22, 163, 74, 0.22);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-queue-badge.usda {
+  background: rgba(14, 165, 233, 0.22);
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .mp-queue-remove-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+/* Grouped Meal Slot Cards in Month Day Drawer */
+.mp-drawer-slot-group {
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.mp-drawer-slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.mp-drawer-slot-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  min-width: 0;
+}
+
+.mp-drawer-slot-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mp-drawer-slot-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.48rem;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.mp-drawer-slot-macros {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.mp-drawer-slot-add-btn {
+  padding: 0.28rem 0.68rem;
+  border-radius: 9999px;
+  border: 1px solid #16a34a;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mp-drawer-slot-add-btn:hover {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.mp-drawer-slot-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-drawer-slot-items .mp-drawer-grouped-item {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.mp-drawer-slot-items .mp-drawer-grouped-item:last-child {
+  border-bottom: none !important;
+}
+
+/* Dark Mode */
+html[data-theme='dark'] .mp-drawer-slot-group {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-header {
+  background: #1e293b;
+  border-bottom-color: #334155;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-count {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-macros {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-add-btn {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-add-btn:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .mp-drawer-slot-items .mp-drawer-grouped-item {
+  border-bottom-color: #1e293b !important;
 }

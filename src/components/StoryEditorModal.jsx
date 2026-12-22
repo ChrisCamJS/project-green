@@ -159,6 +159,11 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
   const [showYoutubeInput, setShowYoutubeInput] = useState(false);
   const [youtubeUrlDraft, setYoutubeUrlDraft] = useState('');
   const [isHtmlSourceMode, setIsHtmlSourceMode] = useState(false);
+  const [showSliderBuilder, setShowSliderBuilder] = useState(false);
+  const [sliderDraftImages, setSliderDraftImages] = useState([]);
+  const [isUploadingSlider, setIsUploadingSlider] = useState(false);
+  const [hasActiveBlock, setHasActiveBlock] = useState(false);
+  const activeBlockRef = useRef(null);
 
   // Admin-only Emma Story Studio drawer state
   const [emmaOpen, setEmmaOpen] = useState(false);
@@ -310,6 +315,155 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
     } finally {
       setIsUploadingCover(false);
     }
+  };
+
+  const clearActiveBlockHighlight = () => {
+    if (editorRef.current) {
+      editorRef.current.querySelectorAll('.story-active-block').forEach((el) => {
+        el.classList.remove('story-active-block');
+      });
+    }
+    activeBlockRef.current = null;
+    setHasActiveBlock(false);
+  };
+
+  const resolveTopLevelBlock = (targetNode) => {
+    const editor = editorRef.current;
+    if (!editor || !targetNode) return null;
+    let node = targetNode.nodeType === 1 ? targetNode : targetNode.parentElement;
+    while (node && node !== editor && node.parentElement !== editor) {
+      node = node.parentElement;
+    }
+    if (!node || node === editor || node.parentElement !== editor) return null;
+    return node;
+  };
+
+  const selectBlockElement = (targetNode) => {
+    const block = resolveTopLevelBlock(targetNode);
+    if (!editorRef.current) return;
+    editorRef.current.querySelectorAll('.story-active-block').forEach((el) => {
+      if (el !== block) el.classList.remove('story-active-block');
+    });
+    if (block) {
+      block.classList.add('story-active-block');
+      activeBlockRef.current = block;
+      setHasActiveBlock(true);
+    } else {
+      activeBlockRef.current = null;
+      setHasActiveBlock(false);
+    }
+  };
+
+  const syncCleanEditorHtml = () => {
+    if (!editorRef.current) return '';
+    const clone = editorRef.current.cloneNode(true);
+    clone.querySelectorAll('.story-active-block').forEach((el) => {
+      el.classList.remove('story-active-block');
+      if (!el.getAttribute('class')?.trim()) el.removeAttribute('class');
+    });
+    const clean = clone.innerHTML;
+    setHtmlContent(clean);
+    return clean;
+  };
+
+  const handleMoveActiveBlock = (direction) => {
+    const editor = editorRef.current;
+    const block = activeBlockRef.current;
+    if (!editor || !block || !editor.contains(block)) return;
+    if (direction === 'up' && block.previousElementSibling) {
+      editor.insertBefore(block, block.previousElementSibling);
+      syncCleanEditorHtml();
+      block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (direction === 'down' && block.nextElementSibling) {
+      editor.insertBefore(block.nextElementSibling, block);
+      syncCleanEditorHtml();
+      block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  const handleRemoveActiveBlock = () => {
+    const editor = editorRef.current;
+    const block = activeBlockRef.current;
+    if (!editor || !block || !editor.contains(block)) return;
+    const nextFocus = block.nextElementSibling || block.previousElementSibling;
+    block.remove();
+    if (nextFocus) {
+      selectBlockElement(nextFocus);
+    } else {
+      activeBlockRef.current = null;
+      setHasActiveBlock(false);
+    }
+    syncCleanEditorHtml();
+  };
+
+  const handleSliderFilesUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    setError(null);
+    setIsUploadingSlider(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+          throw new Error(`"${file.name}" is not a supported JPG, PNG, WebP, or GIF image.`);
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error(`"${file.name}" must be 10 MB or smaller.`);
+        }
+        const dataUrl = await compressStoryImageFile(file);
+        const res = await api.uploadStoryImage(dataUrl, 'inline');
+        if (res?.success && res.imageUrl) {
+          uploaded.push({
+            id: `slide_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            url: resolveStoryAssetUrl(res.imageUrl),
+            alt: (title || recipe?.title || 'Story gallery photo').replace(/"/g, '&quot;'),
+          });
+        } else {
+          throw new Error(res?.message || `Could not upload "${file.name}".`);
+        }
+      }
+      setSliderDraftImages((prev) => [...prev, ...uploaded]);
+    } catch (err) {
+      setError(err?.message || 'One or more slider images could not be uploaded.');
+    } finally {
+      setIsUploadingSlider(false);
+    }
+  };
+
+  const handleMoveSliderDraft = (idx, dir) => {
+    setSliderDraftImages((prev) => {
+      const next = [...prev];
+      const swapIdx = idx + dir;
+      if (swapIdx < 0 || swapIdx >= next.length) return prev;
+      [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+      return next;
+    });
+  };
+
+  const handleInsertSlider = () => {
+    if (sliderDraftImages.length < 2) {
+      setError('Add at least 2 images to create an image slider.');
+      return;
+    }
+    const imgsMarkup = sliderDraftImages
+      .map((img) => `<img src="${img.url}" alt="${img.alt}" />`)
+      .join('');
+    const sliderMarkup = `<figure class="story-image-slider">${imgsMarkup}</figure><p><br></p>`;
+
+    if (editorRef.current) {
+      editorRef.current.focus();
+      restoreSelection();
+      const inserted = document.execCommand('insertHTML', false, sliderMarkup);
+      if (!inserted) {
+        editorRef.current.innerHTML += sliderMarkup;
+      }
+      syncCleanEditorHtml();
+    }
+    setSliderDraftImages([]);
+    setShowSliderBuilder(false);
+    setError(null);
   };
 
   const handleInlineImageUpload = async (e) => {
@@ -833,6 +987,24 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
 
                 <button
                   type="button"
+                  className={`story-tool-btn story-tool-slider-btn ${showSliderBuilder ? 'active' : ''}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    saveSelection();
+                  }}
+                  onClick={() => {
+                    setShowLinkInput(false);
+                    setShowYoutubeInput(false);
+                    setShowSliderBuilder((prev) => !prev);
+                  }}
+                  disabled={isHtmlSourceMode}
+                  title="Insert a multi-image slider / carousel"
+                >
+                  🎞️ Slider
+                </button>
+
+                <button
+                  type="button"
                   className={`story-tool-btn story-tool-youtube-btn ${showYoutubeInput ? 'active' : ''}`}
                   onMouseDown={(e) => {
                     e.preventDefault();
@@ -840,6 +1012,7 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
                   }}
                   onClick={() => {
                     setShowLinkInput(false);
+                    setShowSliderBuilder(false);
                     setShowYoutubeInput((prev) => !prev);
                   }}
                   disabled={isHtmlSourceMode}
@@ -847,6 +1020,42 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
                 >
                   ▶️ YouTube
                 </button>
+
+                {!isHtmlSourceMode && (
+                  <>
+                    <span className="story-tool-divider" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="story-tool-btn story-tool-block-btn"
+                      onClick={() => handleMoveActiveBlock('up')}
+                      disabled={!hasActiveBlock}
+                      title="Move selected block up"
+                      aria-label="Move selected section up"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className="story-tool-btn story-tool-block-btn"
+                      onClick={() => handleMoveActiveBlock('down')}
+                      disabled={!hasActiveBlock}
+                      title="Move selected block down"
+                      aria-label="Move selected section down"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      className="story-tool-btn story-tool-block-btn danger"
+                      onClick={handleRemoveActiveBlock}
+                      disabled={!hasActiveBlock}
+                      title="Remove selected block (heading, paragraph, image, or slider)"
+                      aria-label="Remove selected section"
+                    >
+                      🗑️
+                    </button>
+                  </>
+                )}
 
                 {isAdmin && (
                   <>
@@ -886,6 +1095,81 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
                   >
                     Cancel
                   </button>
+                </div>
+              )}
+
+              {showSliderBuilder && (
+                <div className="story-slider-builder-bar">
+                  <div className="story-slider-builder-top">
+                    <label className={`story-slider-upload-btn ${isUploadingSlider ? 'disabled' : ''}`}>
+                      {isUploadingSlider ? '⏳ Uploading...' : '➕ Add Images (2+)'}
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={handleSliderFilesUpload}
+                        disabled={isUploadingSlider || isSubmitting}
+                        hidden
+                      />
+                    </label>
+                    <div className="story-slider-builder-actions">
+                      <button
+                        type="button"
+                        className="story-link-apply-btn"
+                        onClick={handleInsertSlider}
+                        disabled={sliderDraftImages.length < 2 || isUploadingSlider}
+                      >
+                        Insert Slider ({sliderDraftImages.length})
+                      </button>
+                      <button
+                        type="button"
+                        className="story-link-cancel-btn"
+                        onClick={() => {
+                          setShowSliderBuilder(false);
+                          setSliderDraftImages([]);
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                  {sliderDraftImages.length > 0 && (
+                    <div className="story-slider-draft-strip">
+                      {sliderDraftImages.map((img, idx) => (
+                        <div key={img.id} className="story-slider-draft-item">
+                          <img src={img.url} alt={`Slide ${idx + 1}`} />
+                          <div className="story-slider-draft-controls">
+                            <button
+                              type="button"
+                              onClick={() => handleMoveSliderDraft(idx, -1)}
+                              disabled={idx === 0}
+                              aria-label="Move slide left"
+                            >
+                              ←
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveSliderDraft(idx, 1)}
+                              disabled={idx === sliderDraftImages.length - 1}
+                              aria-label="Move slide right"
+                            >
+                              →
+                            </button>
+                            <button
+                              type="button"
+                              className="remove"
+                              onClick={() =>
+                                setSliderDraftImages((prev) => prev.filter((item) => item.id !== img.id))
+                              }
+                              aria-label="Remove slide"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -940,10 +1224,23 @@ const StoryEditorInner = ({ recipe, initialStory, allowStandalone = false, onClo
                   className="story-richtext-canvas"
                   contentEditable={!isSubmitting}
                   suppressContentEditableWarning
-                  onInput={syncEditorState}
+                  onInput={() => {
+                    syncCleanEditorHtml();
+                    const sel = window.getSelection();
+                    if (sel?.anchorNode) selectBlockElement(sel.anchorNode);
+                  }}
+                  onClick={(e) => {
+                    selectBlockElement(e.target);
+                  }}
                   onPaste={handleEditorPaste}
-                  onKeyUp={saveSelection}
-                  onMouseUp={saveSelection}
+                  onKeyUp={() => {
+                    saveSelection();
+                    const sel = window.getSelection();
+                    if (sel?.anchorNode) selectBlockElement(sel.anchorNode);
+                  }}
+                  onMouseUp={() => {
+                    saveSelection();
+                  }}
                   onBlur={saveSelection}
                   aria-label="Story rich text body"
                 />

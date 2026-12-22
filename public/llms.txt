@@ -12,6 +12,7 @@ The Veggie Vault is built by The Chris & Emma Show to help home cooks discover, 
 - [Sitemap](https://theveggievault.com/sitemap): Human-readable directory of recipes, stories, and public pages.
 
 ## Resources & Policies
+- [FAQ](https://theveggievault.com/faq): Answers to common questions about memberships, Vault tokens, Flavor Forge, USDA nutrition, Meal Planner, and account deletion.
 - [XML Sitemap](https://theveggievault.com/sitemap.xml): Machine-readable sitemap indexing published recipes and stories.
 - [Contact](https://theveggievault.com/contact): Get in touch with The Veggie Vault team.
 - [Privacy Policy](https://theveggievault.com/privacy-policy): Privacy, data handling, and cookie policies.

@@ -29,6 +29,7 @@ const Sitemap = lazy(() => import('./pages/Sitemap'));
 const StoryReader = lazy(() => import('./pages/StoryReader'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Contact = lazy(() => import('./pages/Contact'));
+const FAQ = lazy(() => import('./pages/FAQ'));
 
 applyTheme(getStoredTheme());
 
@@ -88,6 +89,7 @@ function AnimatedRoutes() {
         <Route path='/wellness' element={<WellnessTools />} />
         <Route path='/sitemap' element={<Sitemap />} />
         <Route path='/privacy-policy' element={<PrivacyPolicy />} />
+        <Route path='/faq' element={<FAQ />} />
         <Route path='/contact' element={<Contact />} />
         <Route path='/profile/:identifier' element={<Profile />} />
         <Route path='/achievements/shared/:identifier' element={<SharedAchievement />} />

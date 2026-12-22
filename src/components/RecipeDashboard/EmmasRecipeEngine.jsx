@@ -409,6 +409,7 @@ const EmmasRecipeEngine = () => {
                 ...updatedHistory,
                 { 
                     role: 'model', 
+                    engineMode,
                     parts: [{ text: modelReplyText }], 
                     displayParts: { commentary: emmaCommentary, recipe: recipeMarkdown } 
                 }
@@ -599,7 +600,6 @@ const EmmasRecipeEngine = () => {
 
         setIsParsingFollowUpFile(true);
         setFollowUpFileError(null);
-        setShowFollowUpRef(true);
         try {
             const parsed = await parseReferenceFile(file);
             setFollowUpUploadedDoc(parsed);
@@ -771,6 +771,14 @@ const EmmasRecipeEngine = () => {
         if (nextMode === 'full' && engineMode !== 'full' && Number(user?.generation_tokens ?? 0) < 1) {
             await promptPurchaseTokens(1, 'Creating a Full Masterpiece Recipe');
         }
+        // Freeze existing model messages to their current display mode so switching the composer pill
+        // only affects the next turn — preventing scroll jumps & layout shift above the composer.
+        setChatHistory((prev) => {
+            if (prev.length === 0 || prev.every((m) => m.role !== 'model' || Boolean(m.engineMode))) {
+                return prev;
+            }
+            return prev.map((m) => (m.role === 'model' && !m.engineMode ? { ...m, engineMode } : m));
+        });
         setShowInlineLiveChat(false);
         setEngineMode(nextMode);
     };
@@ -1549,16 +1557,18 @@ const EmmasRecipeEngine = () => {
                                     </div>
                                 )}
                                 
-                                {cleanRecipeText && (
+                                {cleanRecipeText && (() => {
+                                const msgMode = msg.engineMode || (msg.isPublishedMasterpiece ? 'full' : engineMode);
+                                return (
                                 <RecipeResult 
                                     recipeMarkdown={cleanRecipeText} 
-                                    imageUrl={engineMode === 'full' ? recipeImage : null} 
-                                    isDraft={engineMode === 'draft'} 
-                                    isChat={engineMode === 'chat'}
+                                    imageUrl={msgMode === 'full' ? recipeImage : null} 
+                                    isDraft={msgMode === 'draft'} 
+                                    isChat={msgMode === 'chat'}
                                     dietaryPrefs={dietaryPrefs}
-                                    isGeneratingImage={engineMode === 'full' ? isGeneratingImage : false}
-                                    imageGenFailed={engineMode === 'full' ? imageGenFailed : false}
-                                    onRetryImage={engineMode === 'full' ? handleRetryMasterpieceImage : null}
+                                    isGeneratingImage={msgMode === 'full' ? isGeneratingImage : false}
+                                    imageGenFailed={msgMode === 'full' ? imageGenFailed : false}
+                                    onRetryImage={msgMode === 'full' ? handleRetryMasterpieceImage : null}
                                     imageStyleOptions={imageStyleOptions}
                                     onUpdateImageStyleOptions={setImageStyleOptions}
                                     onEditRecipe={handleFocusFollowUpInput}
@@ -1585,7 +1595,8 @@ const EmmasRecipeEngine = () => {
                                         });
                                     }}
                                 />
-                                )}
+                                );
+                                })()}
                                 {mergedIdeas.length > 0 && (
                                     <RecipeIdeaActions
                                         ideas={mergedIdeas}
@@ -1687,6 +1698,34 @@ const EmmasRecipeEngine = () => {
                                 className="follow-up-input"
                             />
                         </div>
+                        {(followUpUploadedDoc || followUpFileError) && (
+                            <div className="mobile-attached-bar">
+                                {followUpUploadedDoc && (
+                                    <>
+                                        <span className="reference-summary-pill">
+                                            📄 {followUpUploadedDoc.fileName} ({formatFileSize(followUpUploadedDoc.fileSize)})
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className="mobile-attached-remove-btn"
+                                            onClick={() => {
+                                                setFollowUpUploadedDoc(null);
+                                                setFollowUpFileError(null);
+                                            }}
+                                            disabled={isLoading}
+                                            aria-label="Remove attached file"
+                                        >
+                                            ✕
+                                        </button>
+                                    </>
+                                )}
+                                {followUpFileError && (
+                                    <div className="reference-error-msg" role="alert">
+                                        {followUpFileError}
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         <div className="forge-composer-action-row forge-composer-action-row--three-zone">
                             <div className="forge-composer-left-tools">
                                 <button
@@ -1711,17 +1750,21 @@ const EmmasRecipeEngine = () => {
                                 </button>
                             </div>
                             <div className="forge-composer-right-send">
-                                <button
-                                    type="button"
-                                    className={`forge-row-tool-btn ${(showFollowUpRef || hasFollowUpRef) ? 'has-ref' : ''}`}
-                                    onClick={() => setShowFollowUpRef((prev) => !prev)}
-                                    disabled={isLoading}
-                                    title="Attach a reference document or paste a base recipe"
-                                    aria-label="Attach reference document or recipe"
+                                <label
+                                    className={`forge-row-tool-btn ${hasFollowUpRef ? 'has-ref' : ''} ${(isLoading || isParsingFollowUpFile) ? 'disabled' : ''}`}
+                                    title="Attach a file or image for Emma"
+                                    aria-label="Attach a file or image for Emma"
                                 >
-                                    <span aria-hidden="true">📎</span>
+                                    <span aria-hidden="true">{isParsingFollowUpFile ? '⏳' : '📎'}</span>
                                     {hasFollowUpRef && <span className="mobile-attach-dot" aria-hidden="true" />}
-                                </button>
+                                    <input
+                                        type="file"
+                                        accept={ACCEPTED_REFERENCE_EXTENSIONS}
+                                        onChange={handleFollowUpFileChange}
+                                        disabled={isLoading || isParsingFollowUpFile}
+                                        hidden
+                                    />
+                                </label>
                                 <VoiceDictationButton
                                     value={followUpText}
                                     onChange={setFollowUpText}

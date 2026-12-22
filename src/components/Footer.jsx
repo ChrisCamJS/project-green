@@ -48,6 +48,8 @@ const Footer = () => {
           </div>
 
           <nav className="footer-compact-links" aria-label="Footer Links">
+            <Link to="/faq">FAQ</Link>
+            <span aria-hidden="true">&middot;</span>
             <Link to="/privacy-policy">Privacy Policy</Link>
             <span aria-hidden="true">&middot;</span>
             <Link to="/contact">Contact</Link>

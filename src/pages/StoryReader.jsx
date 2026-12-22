@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -39,6 +39,116 @@ const StoryReader = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isWriteNewModalOpen, setIsWriteNewModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const contentRef = useRef(null);
+
+  // Hydrate <figure class="story-image-slider"> blocks into interactive carousels
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container || !story) return;
+
+    const figures = Array.from(container.querySelectorAll('figure.story-image-slider'));
+    figures.forEach((figure) => {
+      if (figure.dataset.sliderHydrated === 'true') return;
+      const imgs = Array.from(figure.querySelectorAll('img'));
+      if (imgs.length < 2) return;
+
+      figure.dataset.sliderHydrated = 'true';
+      figure.classList.add('vv-slider-hydrated');
+
+      const viewport = document.createElement('div');
+      viewport.className = 'vv-slider-viewport';
+
+      const track = document.createElement('div');
+      track.className = 'vv-slider-track';
+
+      imgs.forEach((img) => {
+        const slide = document.createElement('div');
+        slide.className = 'vv-slider-slide';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        slide.appendChild(img);
+        track.appendChild(slide);
+      });
+
+      viewport.appendChild(track);
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'vv-slider-arrow prev';
+      prevBtn.setAttribute('aria-label', 'Previous image');
+      prevBtn.textContent = '‹';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'vv-slider-arrow next';
+      nextBtn.setAttribute('aria-label', 'Next image');
+      nextBtn.textContent = '›';
+
+      const counter = document.createElement('span');
+      counter.className = 'vv-slider-counter';
+
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'vv-slider-dots';
+
+      let currentIndex = 0;
+      const total = imgs.length;
+
+      const dotButtons = imgs.map((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'vv-slider-dot';
+        dot.setAttribute('aria-label', `Go to image ${idx + 1}`);
+        dot.addEventListener('click', () => {
+          currentIndex = idx;
+          updateSlider();
+        });
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      const updateSlider = () => {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        counter.textContent = `${currentIndex + 1} / ${total}`;
+        dotButtons.forEach((d, idx) => {
+          d.classList.toggle('active', idx === currentIndex);
+        });
+      };
+
+      prevBtn.addEventListener('click', () => {
+        currentIndex = (currentIndex - 1 + total) % total;
+        updateSlider();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % total;
+        updateSlider();
+      });
+
+      // Touch swipe support
+      let startX = 0;
+      viewport.addEventListener('touchstart', (e) => {
+        startX = e.touches[0]?.clientX || 0;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches[0]?.clientX || 0;
+        const delta = endX - startX;
+        if (Math.abs(delta) > 40) {
+          currentIndex = delta < 0
+            ? (currentIndex + 1) % total
+            : (currentIndex - 1 + total) % total;
+          updateSlider();
+        }
+      }, { passive: true });
+
+      figure.innerHTML = '';
+      viewport.appendChild(prevBtn);
+      viewport.appendChild(nextBtn);
+      viewport.appendChild(counter);
+      figure.appendChild(viewport);
+      figure.appendChild(dotsWrap);
+      updateSlider();
+    });
+  }, [story]);
 
   const fetchStory = useCallback(async () => {
     if (!slug) return;
@@ -425,6 +535,7 @@ const StoryReader = () => {
 
         {/* Sanitized Rich-Text Story Body */}
         <div
+          ref={contentRef}
           className="story-reader-content"
           dangerouslySetInnerHTML={{ __html: renderedHtml }}
         />
