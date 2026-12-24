@@ -80,7 +80,7 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
                     theme: isDark ? 'filled_black' : 'outline',
                     size: 'large',
                     text,
-                    shape: 'pill',
+                    shape: isDark ? 'rectangular' : 'pill',
                     width: buttonWidth,
                 });
                 setReady(true);
@@ -130,13 +130,14 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
             <div
                 ref={btnRef}
                 style={{
-                    display: 'flex',
+                    display: 'inline-flex',
                     justifyContent: 'center',
-                    width: '100%',
+                    alignItems: 'center',
                     maxWidth: '100%',
                     overflow: 'hidden',
                     background: 'transparent',
                     colorScheme: isDark ? 'dark' : 'light',
+                    clipPath: isDark ? 'inset(2px 2px 2px 2px round 5px)' : 'none',
                     minHeight: ready ? 'auto' : '40px',
                 }}
             />
