@@ -1,0 +1,454 @@
+/* src/components/IngredientChecker.css */
+.ing-checker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ing-checker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ing-checker-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.ing-checker-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.ing-checker-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ing-checker-input-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.7rem 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.ing-checker-input-wrap:focus-within {
+  border-color: #2f855a;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(47, 133, 90, 0.15);
+}
+
+.ing-checker-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.15rem 0.35rem 0.15rem 0;
+  border: none;
+  background: transparent;
+  color: #0f172a;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  resize: none;
+  min-height: 76px;
+  max-height: 220px;
+  overflow-y: hidden;
+  font-family: inherit;
+  outline: none;
+}
+
+.ing-checker-input-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  flex-shrink: 0;
+  padding-top: 0.1rem;
+}
+
+.ing-checker-clear-btn {
+  padding: 0.25rem 0.6rem;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.ing-checker-clear-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.ing-checker-examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ing-checker-examples-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.ing-checker-example-pill {
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ing-checker-example-pill:hover {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.ing-checker-examples-toggle {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+  opacity: 0.78;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.ing-checker-examples-toggle:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.ing-checker-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.ing-verdict-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.ing-verdict-banner.is-vegan {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.ing-verdict-banner.is-caution {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+
+.ing-verdict-banner.is-not-vegan {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.ing-verdict-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.ing-verdict-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.ing-verdict-copy strong {
+  font-size: 1rem;
+}
+
+.ing-verdict-copy span {
+  font-size: 0.84rem;
+  opacity: 0.9;
+}
+
+.ing-diet-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ing-diet-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.ing-diet-pill.is-clean {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.ing-diet-pill.is-flagged {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #9a3412;
+}
+
+.ing-flags-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.55rem;
+}
+
+.ing-flag-item {
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.ing-flag-item.is-not-vegan {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.ing-flag-item.is-caution {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.ing-flag-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.ing-flag-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #111827;
+  text-transform: capitalize;
+}
+
+.ing-flag-cat {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.07);
+  color: #334155;
+}
+
+.ing-flag-reason {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #374151;
+  line-height: 1.38;
+}
+
+.ing-checker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ing-checker-disclaimer {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.ing-ask-emma-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 7px;
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(16, 185, 129, 0.1));
+  color: #5b21b6;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ing-ask-emma-btn:hover {
+  border-color: rgba(124, 58, 237, 0.55);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(16, 185, 129, 0.16));
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.16);
+}
+
+/* ==========================================================================
+   Dark Mode
+   ========================================================================== */
+html[data-theme='dark'] .ing-checker-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .ing-checker-subtitle {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .ing-checker-badge {
+  background: rgba(20, 83, 45, 0.4);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .ing-checker-input-wrap {
+  background: #0b1120;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .ing-checker-input-wrap:focus-within {
+  background: #0f172a;
+  border-color: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+}
+
+html[data-theme='dark'] .ing-checker-textarea {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .ing-checker-clear-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .ing-checker-clear-btn:hover {
+  background: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .ing-checker-examples-label,
+html[data-theme='dark'] .ing-checker-disclaimer,
+html[data-theme='dark'] .ing-checker-examples-toggle {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .ing-checker-example-pill {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .ing-checker-example-pill:hover {
+  background: rgba(20, 83, 45, 0.4);
+  border-color: #16a34a;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .ing-verdict-banner.is-vegan {
+  background: rgba(20, 83, 45, 0.32);
+  border-color: #166534;
+  color: #bbf7d0;
+}
+
+html[data-theme='dark'] .ing-verdict-banner.is-caution {
+  background: rgba(120, 53, 15, 0.3);
+  border-color: #b45309;
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .ing-verdict-banner.is-not-vegan {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #991b1b;
+  color: #fecaca;
+}
+
+html[data-theme='dark'] .ing-diet-pill.is-clean {
+  background: rgba(20, 83, 45, 0.3);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .ing-diet-pill.is-flagged {
+  background: rgba(124, 45, 18, 0.35);
+  border-color: #c2410c;
+  color: #fdba74;
+}
+
+html[data-theme='dark'] .ing-flag-item.is-not-vegan {
+  background: rgba(127, 29, 29, 0.25);
+  border-color: #7f1d1d;
+}
+
+html[data-theme='dark'] .ing-flag-item.is-caution {
+  background: rgba(120, 53, 15, 0.22);
+  border-color: #92400e;
+}
+
+html[data-theme='dark'] .ing-flag-name {
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .ing-flag-cat {
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .ing-flag-reason {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .ing-checker-footer {
+  border-top-color: #1f2937;
+}
+
+html[data-theme='dark'] .ing-ask-emma-btn {
+  border-color: rgba(167, 139, 250, 0.4);
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.38), rgba(6, 78, 59, 0.32));
+  color: #ede9fe;
+}
+
+html[data-theme='dark'] .ing-ask-emma-btn:hover {
+  border-color: rgba(196, 181, 253, 0.65);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
+}

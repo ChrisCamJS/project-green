@@ -2349,121 +2349,20 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
         )}
 
         {user ? (
-            <>
-                {/* --- THE LIVE CHAT COMPONENT --- */}
-                {showLiveChat && (
-                    <div className="no-print" style={{ margin: '0 1.5rem 1rem 1.5rem' }}>
-                        <LiveChat
-                            compact={true}
-                            recipeContext={`The user is currently viewing the recipe: "${recipe.title}". Ingredients: ${recipe.ingredients?.map(i => i.ingredient_name).join(', ')}`}
-                            publishedRecipesContext={buildPublishedRecipesPromptSection(publishedCatalog, 120, { vocalMode: true, currentUser: user })}
-                            chatContext={
-                                chatHistory.length > 0
-                                    ? chatHistory
-                                        .slice(-10)
-                                        .map((m) => `${m.role === 'user' ? currentUserName : 'Emma'}: ${m.parts?.[0]?.text || ''}`)
-                                        .join('\n\n')
-                                    : null
-                            }
-                            onTranscriptTurn={handleLiveTranscriptTurn}
-                            preConfirmed={true}
-                            autoStart={true}
-                        />
-                    </div>
-                )}
-                {/* --- ASK EMMA CHATBOX --- */}
-                <div className="recipe-chat-container">
-                    <h3 className="recipe-chat-heading">
-                        💬 Ask Emma About This Dish
-                    </h3>
-
-                    {chatHistory.length > 0 && (
-                        <div ref={chatHistoryWindowRef} className="chat-history-window" style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem', paddingRight: '0.5rem' }}>
-                            {chatHistory.map((msg, idx) => {
-                                const rawText = msg.parts?.[0]?.text || '';
-                                const isModel = msg.role === 'model';
-                                const { cleanText, ideas } = isModel
-                                    ? extractRecipeIdeas(rawText)
-                                    : { cleanText: rawText, ideas: [] };
-
-                                return (
-                                    <div key={idx} className={`recipe-chat-msg-row ${msg.role === 'user' ? 'is-user' : 'is-model'}`}>
-                                        <div className={`recipe-chat-bubble ${msg.role === 'user' ? 'is-user' : 'is-model'}`}>
-                                            <EmmaMarkdown>{cleanText}</EmmaMarkdown>
-                                            {isModel && <RecipeIdeaActions ideas={ideas} compact />}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
-
-                    <form onSubmit={handleChatSubmit} className="recipe-chat-form">
-                        <div className="recipe-chat-input-wrap">
-                            <textarea
-                                ref={chatInputRef}
-                                rows={2}
-                                value={chatMessage}
-                                onChange={(e) => setChatMessage(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) {
-                                        e.preventDefault();
-                                        if (!isChatting && chatMessage.trim()) {
-                                            handleChatSubmit(e);
-                                        }
-                                    }
-                                }}
-                                placeholder="E.g., How much Vitamin C is in this? Can I substitute the mushrooms?"
-                                className="recipe-chat-input recipe-chat-input--full"
-                                disabled={isChatting}
-                            />
-                        </div>
-                        <div className="recipe-chat-actions recipe-chat-actions--sleek">
-                            <button
-                                type="button"
-                                onClick={handleToggleDetailsLiveChat}
-                                className={`forge-row-live-btn ${showLiveChat ? 'active' : ''}`}
-                                title={showLiveChat ? 'Close Live Audio' : 'Talk with Emma Live about this recipe (0.10 Tokens/min)'}
-                            >
-                                {showLiveChat ? '🛑 Close Live' : '🎙️ Live'}
-                            </button>
-                            <div className="recipe-chat-right-tools">
-                                <VoiceDictationButton
-                                    value={chatMessage}
-                                    onChange={setChatMessage}
-                                    disabled={isChatting}
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={isChatting || !chatMessage.trim()}
-                                    className="forge-sleek-send-btn"
-                                    aria-label={isChatting ? 'Sending...' : 'Ask Emma'}
-                                    title={isChatting ? 'Thinking...' : 'Send message'}
-                                >
-                                    {isChatting ? (
-                                        <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
-                                    ) : (
-                                        <svg
-                                            width="17"
-                                            height="17"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2.2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <line x1="22" y1="2" x2="11" y2="13" />
-                                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                                        </svg>
-                                    )}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </>
+            <div className="no-print recipe-emma-launcher">
+                <button
+                    type="button"
+                    data-open-emma-trigger
+                    className="recipe-emma-launcher-btn"
+                    onClick={() => window.dispatchEvent(new CustomEvent('veggie-vault:open-emma'))}
+                >
+                    <span className="recipe-emma-launcher-main">
+                        <span aria-hidden="true">💬</span>
+                        <span>Ask Emma About This Dish</span>
+                    </span>
+                    <span className="recipe-emma-launcher-hint">Text &amp; Live Voice</span>
+                </button>
+            </div>
         ) : (
             <div className="no-print recipe-chat-login-prompt">
                 <p>

@@ -881,7 +881,7 @@ const AdminDashboard = () => {
                   {!batchUsdaRunning ? (
                     <button
                       type="button"
-                      className={styles.publishBtn}
+                      className={styles.batchActionBtn}
                       onClick={handleStartBatchUsda}
                       disabled={recipes.length === 0}
                     >
@@ -890,7 +890,7 @@ const AdminDashboard = () => {
                   ) : (
                     <button
                       type="button"
-                      className={styles.deleteBtn}
+                      className={styles.batchStopBtn}
                       onClick={handleStopBatchUsda}
                     >
                       Stop Batch
@@ -1559,7 +1559,10 @@ const AdminDashboard = () => {
         )}
         {/* TAB 4: EMMA DB ASSISTANT (FREE ADMIN ACCESS) */}
         {activeTab === 'emma' && (
-          <AdminEmmaChat onRecipesUpdated={loadRecipes} />
+          <AdminEmmaChat
+            onRecipesUpdated={loadRecipes}
+            onClose={() => setActiveTab('manage')}
+          />
         )}
         {/* TAB 5: EMMA ADMIN PERSONAL CONTEXT DOCUMENT */}
         {activeTab === 'context' && (

@@ -64,6 +64,10 @@
     width: 100%;
 }
 
+.accent-checker {
+    background: linear-gradient(to right, #2f855a, #10b981, #eab308);
+}
+
 .accent-bmi {
     background: linear-gradient(to right, var(--primary-green, #10b981), #3b82f6);
 }

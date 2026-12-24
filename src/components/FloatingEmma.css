@@ -742,3 +742,101 @@ html[data-theme='dark'] .floating-emma-footer-links a {
   gap: 0.45rem;
   margin-left: auto;
 }
+
+/* ==========================================================================
+   Flavor Forge-Style Unified Sleek Upgrade
+   ========================================================================== */
+.floating-emma-drawer {
+  border-radius: 20px;
+  border-width: 1.5px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+}
+
+.floating-emma-composer-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem 0.6rem;
+  border-radius: 16px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.floating-emma-composer-shell:focus-within {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+}
+
+.floating-emma-composer-shell .floating-emma-textarea {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0.2rem 0.15rem !important;
+  min-height: 46px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  resize: none;
+  outline: none !important;
+}
+
+.floating-emma-left-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.floating-emma-new-chat-pill {
+  height: 36px;
+  padding: 0 0.75rem;
+  border-radius: 9999px;
+  border: 1.5px solid #f87171;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.floating-emma-new-chat-pill:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .floating-emma-drawer {
+  border-color: #334155;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.62);
+}
+
+html[data-theme='dark'] .floating-emma-composer-shell {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .floating-emma-composer-shell:focus-within {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+}
+
+html[data-theme='dark'] .floating-emma-new-chat-pill {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .floating-emma-new-chat-pill:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+@media (max-width: 540px) {
+  .floating-emma-new-chat-pill {
+    height: 32px;
+    padding: 0 0.62rem;
+    font-size: 0.74rem;
+  }
+}

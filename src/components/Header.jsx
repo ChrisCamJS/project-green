@@ -495,14 +495,15 @@ const Header = () => {
 
                 <div className="mobile-drawer-section">
                     <span className="mobile-section-label">Explore</span>
-                    <ul className="mobile-nav-list">
+                    <ul className="mobile-nav-grid">
                         <li>
                             <Link
                                 to="/"
                                 onClick={closeAllMenus}
                                 className={isActivePath('/') ? 'active' : ''}
                             >
-                                🏠 Home
+                                <span aria-hidden="true">🏠</span>
+                                <span>Home</span>
                             </Link>
                         </li>
                         {user && (
@@ -512,7 +513,8 @@ const Header = () => {
                                     onClick={closeAllMenus}
                                     className={isActivePath('/engine') ? 'active' : ''}
                                 >
-                                    ✨ Flavor Forge
+                                    <span aria-hidden="true">✨</span>
+                                    <span>Flavor Forge</span>
                                 </Link>
                             </li>
                         )}
@@ -523,7 +525,8 @@ const Header = () => {
                                     onClick={closeAllMenus}
                                     className={isActivePath('/meal-planner') ? 'active' : ''}
                                 >
-                                    📅 Meal Plan
+                                    <span aria-hidden="true">📅</span>
+                                    <span>Meal Plan</span>
                                 </Link>
                             </li>
                         )}
@@ -533,7 +536,8 @@ const Header = () => {
                                 onClick={closeAllMenus}
                                 className={isActivePath('/wellness') ? 'active' : ''}
                             >
-                                🌱 Wellness Tools
+                                <span aria-hidden="true">🌱</span>
+                                <span>Wellness</span>
                             </Link>
                         </li>
                         {user && (
@@ -543,7 +547,8 @@ const Header = () => {
                                     onClick={closeAllMenus}
                                     className={isActivePath('/favorites') ? 'active' : ''}
                                 >
-                                    💚 My Vault
+                                    <span aria-hidden="true">💚</span>
+                                    <span>My Vault</span>
                                 </Link>
                             </li>
                         )}
@@ -553,26 +558,19 @@ const Header = () => {
                 <div className="mobile-drawer-section">
                     <span className="mobile-section-label">Account</span>
                     {user ? (
-                        <ul className="mobile-nav-list">
-                            <li>
-                                <Link
-                                    to="/profile"
-                                    onClick={closeAllMenus}
-                                    className={isActivePath('/profile') ? 'active' : ''}
-                                >
-                                    👤 My Profile
-                                </Link>
-                            </li>
+                        <ul className="mobile-nav-grid">
                             <li>
                                 <Link
                                     to="/buy-tokens"
                                     onClick={closeAllMenus}
-                                    className={isActivePath('/buy-tokens') ? 'active' : ''}
-                                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                                    className={`mobile-tile-tokens ${isActivePath('/buy-tokens') ? 'active' : ''}`}
                                 >
-                                    <span>{isPremium || isAdmin ? '👑 Membership & Tokens' : '👑 Go Premium'}</span>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.82rem', opacity: 0.9 }}>
-                                        <TokenIcon style={{ width: '14px', height: '14px', color: '#f59e0b' }} />
+                                    <span className="mobile-tile-main">
+                                        <span aria-hidden="true">👑</span>
+                                        <span>{isPremium || isAdmin ? 'Tokens' : 'Go Premium'}</span>
+                                    </span>
+                                    <span className="mobile-tile-badge">
+                                        <TokenIcon style={{ width: '12px', height: '12px', color: '#f59e0b' }} />
                                         <span>{tokenBalance}</span>
                                     </span>
                                 </Link>
@@ -584,60 +582,66 @@ const Header = () => {
                                         onClick={closeAllMenus}
                                         className={isActivePath('/admin') ? 'active' : ''}
                                     >
-                                        🛡️ Admin Vault
+                                        <span aria-hidden="true">🛡️</span>
+                                        <span>Admin Vault</span>
                                     </Link>
                                 </li>
                             )}
-                            <li>
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className="mobile-logout-btn"
-                                >
-                                    🚪 Logout
-                                </button>
-                            </li>
                         </ul>
                     ) : (
-                        <ul className="mobile-nav-list">
+                        <ul className="mobile-nav-grid">
                             <li>
                                 <Link to="/login" onClick={closeAllMenus}>
-                                    🔑 Login
+                                    <span aria-hidden="true">🔑</span>
+                                    <span>Login</span>
                                 </Link>
                             </li>
                             <li>
                                 <Link to="/register" onClick={closeAllMenus} className="mobile-register-link">
-                                    ✨ Create Account
+                                    <span aria-hidden="true">✨</span>
+                                    <span>Register</span>
                                 </Link>
                             </li>
                         </ul>
                     )}
                 </div>
 
-                {betaTrackerEnabled && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            closeAllMenus();
-                            setIsBetaModalOpen(true);
-                        }}
-                        className="beta-feedback-header-btn mobile-drawer-beta-btn"
-                    >
-                        🐛 Beta Feedback &amp; Bug Tracker
-                    </button>
-                )}
-
-                {!isStandalone && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            closeAllMenus();
-                            handleInstallClick();
-                        }}
-                        className="install-app-btn mobile-drawer-install-btn"
-                    >
-                        📲 Install The Veggie Vault App
-                    </button>
+                {(betaTrackerEnabled || !isStandalone || user) && (
+                    <div className="mobile-drawer-footer">
+                        {betaTrackerEnabled && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    closeAllMenus();
+                                    setIsBetaModalOpen(true);
+                                }}
+                                className="beta-feedback-header-btn mobile-drawer-beta-btn"
+                            >
+                                🐛 Beta
+                            </button>
+                        )}
+                        {!isStandalone && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    closeAllMenus();
+                                    handleInstallClick();
+                                }}
+                                className="install-app-btn mobile-drawer-install-btn"
+                            >
+                                📲 Install App
+                            </button>
+                        )}
+                        {user && (
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="mobile-logout-btn"
+                            >
+                                🚪 Logout
+                            </button>
+                        )}
+                    </div>
                 )}
             </nav>
             <BetaFeedbackModal

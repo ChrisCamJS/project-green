@@ -19,7 +19,7 @@ const QUICK_PROMPTS = [
     'Check which recipes look gluten-free but lack the tag',
 ];
 
-const AdminEmmaChat = ({ onRecipesUpdated }) => {
+const AdminEmmaChat = ({ onRecipesUpdated, onClose }) => {
     const { user } = useAuth();
     const { addToast } = useToast();
 
@@ -128,6 +128,18 @@ const AdminEmmaChat = ({ onRecipesUpdated }) => {
                 <div className="admin-emma-header-actions">
                     <button
                         type="button"
+                        data-open-emma-trigger
+                        className="admin-emma-secondary-btn"
+                        onClick={() => {
+                            onClose?.();
+                            window.dispatchEvent(new CustomEvent('veggie-vault:open-emma'));
+                        }}
+                        title="Open Floating Emma for general site & recipe questions"
+                    >
+                        💬 Floating Emma
+                    </button>
+                    <button
+                        type="button"
                         className="admin-emma-secondary-btn"
                         onClick={loadCatalog}
                         disabled={loadingCatalog || busy}
@@ -222,27 +234,59 @@ const AdminEmmaChat = ({ onRecipesUpdated }) => {
                 <div ref={messagesEndRef} />
             </div>
 
-            <form className="admin-emma-form" onSubmit={handleSubmit}>
-                <input
-                    type="text"
-                    className="admin-emma-input"
+            <form className="admin-emma-composer-shell" onSubmit={handleSubmit}>
+                <textarea
+                    rows={2}
+                    className="admin-emma-composer-input"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            if (!busy && !loadingCatalog && input.trim()) {
+                                handleSubmit(e);
+                            }
+                        }
+                    }}
                     placeholder="Ask Emma to inspect or update recipes in the database..."
                     disabled={busy || loadingCatalog}
                 />
-                <VoiceDictationButton
-                    value={input}
-                    onChange={setInput}
-                    disabled={busy || loadingCatalog}
-                />
-                <button
-                    type="submit"
-                    className="admin-emma-send-btn"
-                    disabled={busy || loadingCatalog || !input.trim()}
-                >
-                    {busy ? 'Working...' : 'Ask Emma'}
-                </button>
+                <div className="admin-emma-composer-actions">
+                    <span className="admin-emma-composer-hint">Admin DB Mode · Enter to send</span>
+                    <div className="admin-emma-composer-right">
+                        <VoiceDictationButton
+                            value={input}
+                            onChange={setInput}
+                            disabled={busy || loadingCatalog}
+                        />
+                        <button
+                            type="submit"
+                            className="forge-sleek-send-btn"
+                            disabled={busy || loadingCatalog || !input.trim()}
+                            aria-label={busy ? 'Working...' : 'Send message'}
+                            title={busy ? 'Working...' : 'Send message'}
+                        >
+                            {busy ? (
+                                <span style={{ fontSize: '0.85rem', lineHeight: 1 }} aria-hidden="true">⏳</span>
+                            ) : (
+                                <svg
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <line x1="22" y1="2" x2="11" y2="13" />
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                                </svg>
+                            )}
+                        </button>
+                    </div>
+                </div>
             </form>
         </section>
     );

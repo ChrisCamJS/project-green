@@ -299,7 +299,7 @@ export default function MealPlanner() {
   const [shareCopied, setShareCopied] = useState(false);
 
   // Emma Meal Planning Concierge state (Text Chat + Live Audio Mode)
-  const [conciergeOpen, setConciergeOpen] = useState(true);
+  const [conciergeOpen, setConciergeOpen] = useState(false);
   const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
   const [conciergeMode, setConciergeMode] = useState('chat'); // 'chat' | 'live'
   const [emmaChatHistory, setEmmaChatHistory] = useState([]);
@@ -1828,6 +1828,19 @@ export default function MealPlanner() {
                 </p>
               </div>
             </div>
+            <button
+              type="button"
+              data-open-emma-trigger
+              className="mp-secondary-btn"
+              style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+              onClick={() => {
+                setConciergeOpen(false);
+                window.dispatchEvent(new CustomEvent('veggie-vault:open-emma'));
+              }}
+              title="Open Floating Emma for quick questions"
+            >
+              💬 Floating Emma
+            </button>
           </div>
 
           {conciergeMode === 'chat' ? (

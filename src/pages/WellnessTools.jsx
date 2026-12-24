@@ -7,6 +7,7 @@ import { SITE_URL } from '../utils/seoUtils';
 import BMICalculator from '../components/BMICalculator.jsx';
 import TDEECalculator from '../components/TDEECalculator.jsx';
 import MacroNutrientPlanner from '../components/MacroNutrientPlanner.jsx';
+import IngredientChecker from '../components/IngredientChecker.jsx';
 import UsdaFoodExplorerModal from '../components/UsdaFoodExplorerModal.jsx';
 import { showConfirm } from '../utils/alertModal';
 
@@ -149,6 +150,14 @@ const WellnessTools = () => {
             </Link>
           </div>
         )}
+
+        {/* 0. Instant Plant-Based Ingredient Checker */}
+        <section className="calculator-card" id="ingredient-checker">
+          <div className="card-accent accent-checker"></div>
+          <div className="calculator-content">
+            <IngredientChecker />
+          </div>
+        </section>
 
         {/* 1. Body Composition (BMI) */}
         <section className="calculator-card">

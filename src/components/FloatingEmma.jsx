@@ -88,6 +88,7 @@ export default function FloatingEmma() {
   useEffect(() => {
     if (uiState !== 'open') return undefined;
     const handleOutsideTap = (e) => {
+      if (e.target?.closest?.('[data-open-emma-trigger]')) return;
       if (drawerRef.current && !drawerRef.current.contains(e.target)) {
         setUiState('minimized');
       }
@@ -99,6 +100,22 @@ export default function FloatingEmma() {
       document.removeEventListener('touchstart', handleOutsideTap);
     };
   }, [uiState]);
+
+  // Allow any page/button to open Floating Emma (optionally prefilling a prompt)
+  useEffect(() => {
+    const handleOpenEmma = (e) => {
+      const prompt = e?.detail?.prompt;
+      setUiState('open');
+      if (typeof prompt === 'string' && prompt.trim()) {
+        setInputText(prompt);
+      }
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 80);
+    };
+    window.addEventListener('veggie-vault:open-emma', handleOpenEmma);
+    return () => window.removeEventListener('veggie-vault:open-emma', handleOpenEmma);
+  }, []);
 
   useEffect(() => {
     if (uiState !== 'open' || shouldHideWidget) return;
@@ -419,22 +436,12 @@ export default function FloatingEmma() {
     >
       <div className="floating-emma-header">
         <div className="floating-emma-title-wrap">
-          <span className="floating-emma-title">👩‍🍳 Emma Helper</span>
+          <span className="floating-emma-title">👩‍🍳 Emma · Vault Concierge</span>
           <span className="floating-emma-page-badge">
             📍 {pageMeta.label}
           </span>
         </div>
         <div className="floating-emma-header-actions">
-          {chatHistory.length > 0 && (
-            <button
-              type="button"
-              className="floating-emma-icon-btn"
-              onClick={handleResetChat}
-              title="Start a new chat"
-            >
-              New
-            </button>
-          )}
           <button
             type="button"
             className="floating-emma-icon-btn"
@@ -589,36 +596,47 @@ export default function FloatingEmma() {
           handleSend();
         }}
       >
-        <div className="floating-emma-input-row floating-emma-input-row--sleek">
-          <div className="floating-emma-input-wrap">
-            <textarea
-              ref={inputRef}
-              rows={2}
-              className="floating-emma-textarea floating-emma-textarea--full"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSend();
-                }
-              }}
-              placeholder="Ask Emma how to find recipes or use the site..."
-              disabled={isLoading}
-            />
-          </div>
+        <div className="floating-emma-composer-shell">
+          <textarea
+            ref={inputRef}
+            rows={2}
+            className="floating-emma-textarea floating-emma-textarea--full"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder={`Ask Emma about ${pageMeta.label} or anything in the Vault...`}
+            disabled={isLoading}
+          />
           <div className="floating-emma-action-row">
-            <button
-              type="button"
-              className={`forge-row-live-btn ${showLiveAudio ? 'active' : ''}`}
-              onClick={() => {
-                if (!showLiveAudio) stopSpeech();
-                setShowLiveAudio((prev) => !prev);
-              }}
-              title="Toggle Live Audio in this chat (0.10 Tokens/min)"
-            >
-              {showLiveAudio ? '🛑 Close Live' : '🎙️ Live'}
-            </button>
+            <div className="floating-emma-left-tools">
+              {chatHistory.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleResetChat}
+                  disabled={isLoading}
+                  className="floating-emma-new-chat-pill"
+                  title="Start a new chat"
+                >
+                  New Chat
+                </button>
+              )}
+              <button
+                type="button"
+                className={`forge-row-live-btn ${showLiveAudio ? 'active' : ''}`}
+                onClick={() => {
+                  if (!showLiveAudio) stopSpeech();
+                  setShowLiveAudio((prev) => !prev);
+                }}
+                title="Toggle Live Audio in this chat (0.10 Tokens/min)"
+              >
+                {showLiveAudio ? '🛑 Close Live' : '🎙️ Live'}
+              </button>
+            </div>
             <div className="floating-emma-right-tools">
               <VoiceDictationButton
                 value={inputText}
