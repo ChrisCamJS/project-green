@@ -30,11 +30,28 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
     const onCredentialRef = useRef(onCredential);
     const onErrorRef = useRef(onError);
     const [ready, setReady] = useState(false);
+    const [isDark, setIsDark] = useState(
+        () => document.documentElement.getAttribute('data-theme') === 'dark'
+    );
 
     onCredentialRef.current = onCredential;
     onErrorRef.current = onError;
 
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+    // Keep button theme synced live whenever user toggles light/dark mode
+    useEffect(() => {
+        const updateTheme = () => {
+            setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
+        };
+        updateTheme();
+        const observer = new MutationObserver(updateTheme);
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme'],
+        });
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         if (!clientId) return undefined;
@@ -43,7 +60,6 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
         loadGoogleScript()
             .then(() => {
                 if (cancelled || !btnRef.current || !window.google?.accounts?.id) return;
-                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
                 window.google.accounts.id.initialize({
                     client_id: clientId,
@@ -56,13 +72,16 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
                     },
                 });
 
+                const containerWidth = btnRef.current.parentElement?.offsetWidth || btnRef.current.offsetWidth || 280;
+                const buttonWidth = Math.min(340, Math.max(220, containerWidth - 4));
+
                 btnRef.current.innerHTML = '';
                 window.google.accounts.id.renderButton(btnRef.current, {
                     theme: isDark ? 'filled_black' : 'outline',
                     size: 'large',
                     text,
                     shape: 'pill',
-                    width: Math.min(340, Math.max(240, btnRef.current.offsetWidth || 300)),
+                    width: buttonWidth,
                 });
                 setReady(true);
             })
@@ -75,7 +94,7 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
         return () => {
             cancelled = true;
         };
-    }, [clientId, text]);
+    }, [clientId, text, isDark]);
 
     if (!clientId) return null;
 
@@ -87,6 +106,8 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
                 alignItems: 'center',
                 width: '100%',
                 marginTop: '12px',
+                background: 'transparent',
+                colorScheme: isDark ? 'dark' : 'light',
                 opacity: disabled ? 0.6 : 1,
                 pointerEvents: disabled ? 'none' : 'auto',
             }}
@@ -99,12 +120,12 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
                     width: '100%',
                     marginBottom: '12px',
                     fontSize: '0.8rem',
-                    opacity: 0.7,
+                    color: isDark ? '#94a3b8' : '#64748b',
                 }}
             >
-                <span style={{ flex: 1, height: '1px', background: 'currentColor', opacity: 0.25 }} />
+                <span style={{ flex: 1, height: '1px', background: isDark ? '#334155' : '#cbd5e1' }} />
                 <span>OR</span>
-                <span style={{ flex: 1, height: '1px', background: 'currentColor', opacity: 0.25 }} />
+                <span style={{ flex: 1, height: '1px', background: isDark ? '#334155' : '#cbd5e1' }} />
             </div>
             <div
                 ref={btnRef}
@@ -112,6 +133,10 @@ export default function GoogleSignInButton({ onCredential, onError, text = 'cont
                     display: 'flex',
                     justifyContent: 'center',
                     width: '100%',
+                    maxWidth: '100%',
+                    overflow: 'hidden',
+                    background: 'transparent',
+                    colorScheme: isDark ? 'dark' : 'light',
                     minHeight: ready ? 'auto' : '40px',
                 }}
             />
