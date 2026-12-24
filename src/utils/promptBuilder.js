@@ -114,7 +114,7 @@ export const getSystemInstructions = (
     **Cook Time:** [Number] mins
 
     ## Ingredients
-    * [List ingredients with exact measurements]
+    * [List ingredients with exact measurements using standard culinary fractions like 1/4, 1/3, 1/2, 2/3, 3/4, 1 1/2 — NEVER use decimals like 0.33, .33, 0.5, or 0.25]
 
     ## Instructions
     1. [Clear, step-by-step instructions]

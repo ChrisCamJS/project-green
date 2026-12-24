@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import SEOHead from '../components/SEOHead';
 import { SITE_URL, DEFAULT_OG_IMAGE, cleanSeoText, toIsoDuration } from '../utils/seoUtils';
 import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
+import { formatIngredientQuantity } from '../utils/fractionUtils';
 import { navigateToLogin } from '../utils/authRedirect';
 import LiveChat from '../components/LiveChat';
 import ImageStyleOptions from '../components/RecipeDashboard/ImageStyleOptions';
@@ -2123,7 +2124,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                           const hasQty = Number(ing.quantity) !== 0 && Number(ing.quantity) !== 1;
                           const hasUnit = ing.unit && ing.unit !== 'serving' && ing.unit !== '';
                           return [
-                            hasQty ? Number(ing.quantity) : '',
+                            hasQty ? formatIngredientQuantity(ing.quantity) : '',
                             hasUnit ? ing.unit : '',
                             ing.ingredient_name || '',
                           ]
@@ -2189,7 +2190,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                           <span className="recipe-ingredient-bullet">&#10003;</span>
                         )}
                         <div className="recipe-ingredient-text">
-                          {hasRealQuantity && <span className="recipe-ingredient-highlight">{Number(ing.quantity)}</span>}
+                          {hasRealQuantity && <span className="recipe-ingredient-highlight">{formatIngredientQuantity(ing.quantity)}</span>}
                           {hasRealUnit && <span className="recipe-ingredient-highlight"> {ing.unit}</span>}
                           <span className="recipe-ingredient-name"> <EmmaMarkdown inline>{ing.ingredient_name}</EmmaMarkdown></span>
                         </div>

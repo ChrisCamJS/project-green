@@ -11,6 +11,8 @@ THE VEGGIE VAULT SITE NAVIGATION & FEATURES (link using Markdown like [Page Name
 - [Buy Tokens](/buy-tokens): Top up tokens for Full Masterpiece recipes (1 token), Live Audio (0.10 tokens/min), and Meal Planner Concierge (0.10 tokens/msg).
 - [Sitemap](/sitemap): Quick directory of all pages and published recipes.
 - [Privacy Policy](/privacy-policy): Information on how The Veggie Vault handles account data, cookies, and privacy.
+- [Terms of Service](/terms): Terms covering accounts, memberships, Vault tokens, community content, and AI/nutrition disclaimers.
+- [FAQ](/faq): Searchable answers to common questions about recipes, tokens, Premium membership, Emma AI, nutrition, and deleting accounts.
 - [Contact](/contact): Ways to reach The Veggie Vault team for support or feedback.
 `.trim();
 
@@ -74,6 +76,18 @@ export function getPageMeta(pathname = '/', currentRecipe = null) {
     return {
       label: 'Privacy Policy',
       summary: 'The user is viewing The Veggie Vault Privacy Policy page, which explains how account data, sessions, AI interactions, and privacy preferences are handled.',
+    };
+  }
+  if (pathname.startsWith('/terms')) {
+    return {
+      label: 'Terms of Service',
+      summary: 'The user is viewing The Veggie Vault Terms of Service page, covering accounts, community content, Premium memberships, Vault tokens, AI/nutrition disclaimers, and account deletion.',
+    };
+  }
+  if (pathname.startsWith('/faq')) {
+    return {
+      label: 'FAQ',
+      summary: 'The user is viewing the Frequently Asked Questions (FAQ) page with searchable answers about memberships, Vault tokens, Flavor Forge, USDA nutrition, Meal Planner, and account privacy.',
     };
   }
   if (pathname.startsWith('/contact')) {

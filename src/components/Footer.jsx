@@ -52,6 +52,8 @@ const Footer = () => {
             <span aria-hidden="true">&middot;</span>
             <Link to="/privacy-policy">Privacy Policy</Link>
             <span aria-hidden="true">&middot;</span>
+            <Link to="/terms">Terms</Link>
+            <span aria-hidden="true">&middot;</span>
             <Link to="/contact">Contact</Link>
             <span aria-hidden="true">&middot;</span>
             <Link to="/sitemap">Site Map</Link>

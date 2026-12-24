@@ -26,7 +26,7 @@ export const buildAdminEmmaSystemPrompt = (recipes = [], adminUsername = 'Admin'
         notes: (r.notes || '').slice(0, 180),
         ingredient_count: Array.isArray(r.ingredients) ? r.ingredients.length : 0,
         ingredients_preview: Array.isArray(r.ingredients)
-            ? r.ingredients.slice(0, 12).map((i) => `${i.quantity || ''} ${i.unit || ''} ${i.ingredient_name || ''}`.trim())
+            ? r.ingredients.map((i) => `${i.quantity || ''} ${i.unit || ''} ${i.ingredient_name || ''}`.trim())
             : [],
         instruction_count: Array.isArray(r.instructions) ? r.instructions.length : 0,
     }));
@@ -76,9 +76,11 @@ Whenever the admin asks you to update, fix, tag, publish, unpublish, or modify o
 
 RULES:
 1. Only output \`<ADMIN_RECIPE_ACTIONS>\` when the admin asks to make changes (or confirms a proposed batch change). For read-only queries, audits, or questions, do NOT output \`<ADMIN_RECIPE_ACTIONS>\`.
-2. Never invent recipe IDs—only use \`id\` values from the catalog below.
-3. If an instruction is ambiguous (e.g., multiple recipes match a name), ask for clarification before emitting \`<ADMIN_RECIPE_ACTIONS>\`.
-4. Keep your tone helpful, concise, and unmistakably Emma.
+2. CRITICAL: Never tell the admin that you have updated or fixed a recipe unless you actually include the \`<ADMIN_RECIPE_ACTIONS>[...]</ADMIN_RECIPE_ACTIONS>\` block at the very end of that exact reply.
+3. When updating \`ingredients\`, always include the COMPLETE ingredient list for that recipe so no ingredients are accidentally dropped.
+4. Never invent recipe IDs—only use \`id\` values from the catalog below.
+5. If an instruction is ambiguous (e.g., multiple recipes match a name), ask for clarification before emitting \`<ADMIN_RECIPE_ACTIONS>\`.
+6. Keep your tone helpful, concise, and unmistakably Emma.
 
 CURRENT RECIPE DATABASE CATALOG (JSON):
 ${JSON.stringify(compactCatalog)}`;

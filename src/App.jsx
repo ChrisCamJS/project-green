@@ -28,6 +28,7 @@ const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const Sitemap = lazy(() => import('./pages/Sitemap'));
 const StoryReader = lazy(() => import('./pages/StoryReader'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const Contact = lazy(() => import('./pages/Contact'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 
@@ -89,6 +90,7 @@ function AnimatedRoutes() {
         <Route path='/wellness' element={<WellnessTools />} />
         <Route path='/sitemap' element={<Sitemap />} />
         <Route path='/privacy-policy' element={<PrivacyPolicy />} />
+        <Route path='/terms' element={<TermsOfService />} />
         <Route path='/faq' element={<FAQ />} />
         <Route path='/contact' element={<Contact />} />
         <Route path='/profile/:identifier' element={<Profile />} />
