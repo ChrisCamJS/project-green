@@ -840,3 +840,15 @@ html[data-theme='dark'] .floating-emma-new-chat-pill:hover:not(:disabled) {
     font-size: 0.74rem;
   }
 }
+
+@media (max-width: 600px) {
+  .floating-emma-drawer.expanded .floating-emma-composer-shell {
+    padding: 0.85rem 0.85rem 0.72rem;
+    gap: 0.65rem;
+  }
+
+  .floating-emma-drawer.expanded .floating-emma-composer-shell .floating-emma-textarea {
+    min-height: 120px;
+    font-size: 0.96rem;
+  }
+}

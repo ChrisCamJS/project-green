@@ -1164,7 +1164,7 @@ const AdminDashboard = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className={styles.publishBtn}
+                  className={styles.batchActionBtn}
                   onClick={() => {
                     setEditingStory(null);
                     setIsWritingStandaloneStory(true);
@@ -1281,6 +1281,8 @@ const AdminDashboard = () => {
                     const authorLabel = story.authorDisplayName || story.authorName || 'Vault Chef';
                     const readTime = Math.max(1, Number(story.readTimeMinutes || 1));
                     const likeCount = Number(story.likeCount || 0);
+                    const commentCount = Number(story.commentCount ?? story.comment_count ?? 0);
+                    const viewCount = Number(story.viewCount ?? story.view_count ?? 0);
                     const dateLabel = formatStoryDate(story.createdAt);
 
                     return (
@@ -1292,6 +1294,12 @@ const AdminDashboard = () => {
                               {isPublished ? '● Published' : '○ Draft'}
                             </span>
                             <span className={styles.recipeMetaChip}>📖 {readTime} min read</span>
+                            <span className={styles.recipeMetaChip} title="Story visits">
+                              👁️ {viewCount.toLocaleString()} {viewCount === 1 ? 'visit' : 'visits'}
+                            </span>
+                            <span className={styles.recipeMetaChip} title="Story comments">
+                              💬 {commentCount.toLocaleString()} {commentCount === 1 ? 'comment' : 'comments'}
+                            </span>
                             {likeCount > 0 && (
                               <span className={styles.recipeMetaChip}>❤️ {likeCount}</span>
                             )}

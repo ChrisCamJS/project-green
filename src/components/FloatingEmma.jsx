@@ -615,6 +615,17 @@ export default function FloatingEmma() {
             );
           })
         )}
+        {isLoading && (
+          <div className="emma-typing-bubble" role="status" aria-live="polite">
+            <span aria-hidden="true">👩‍🍳</span>
+            <span>Emma is typing</span>
+            <span className="emma-typing-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </div>
+        )}
       </div>
 
       {showLiveAudio && (

@@ -73,6 +73,11 @@
   overflow-y: hidden;
   font-family: inherit;
   outline: none;
+  transition: height 0.22s ease, min-height 0.22s ease;
+}
+
+.ing-checker-input-wrap.has-actions .ing-checker-textarea {
+  min-height: 104px;
 }
 
 .ing-checker-input-actions {
@@ -99,6 +104,135 @@
 .ing-checker-clear-btn:hover {
   background: #f1f5f9;
   color: #0f172a;
+}
+
+.ing-checker-camera-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.6rem;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ing-checker-camera-btn:hover:not(:disabled) {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.ing-checker-camera-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ing-checker-clear-btn,
+.ing-ask-emma-btn {
+  animation: ingFadeSlideIn 0.2s ease both;
+}
+
+.ing-photo-scan-status {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #166534;
+}
+
+.ing-photo-scan-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  color: #b91c1c;
+}
+
+.ing-photo-scan-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ing-photo-scan-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ing-photo-scan-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #86efac;
+  flex-shrink: 0;
+}
+
+.ing-photo-scan-head-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.86rem;
+  color: #14532d;
+}
+
+.ing-photo-scan-head-meta span {
+  font-size: 0.74rem;
+  color: #166534;
+  opacity: 0.85;
+}
+
+.ing-photo-scan-reply {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.ing-photo-scan-reply p:first-child {
+  margin-top: 0;
+}
+
+.ing-photo-scan-reply p:last-child {
+  margin-bottom: 0;
+}
+
+html[data-theme='dark'] .ing-checker-camera-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .ing-checker-camera-btn:hover:not(:disabled) {
+  background: rgba(20, 83, 45, 0.4);
+  border-color: #16a34a;
+}
+
+html[data-theme='dark'] .ing-photo-scan-card {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .ing-photo-scan-status,
+html[data-theme='dark'] .ing-photo-scan-head-meta span {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .ing-photo-scan-head-meta {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .ing-photo-scan-reply {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .ing-photo-scan-error {
+  color: #fca5a5;
 }
 
 .ing-checker-examples {
@@ -155,6 +289,26 @@
   flex-direction: column;
   gap: 0.75rem;
   padding-top: 0.25rem;
+  animation: ingFadeSlideIn 0.24s ease both;
+}
+
+.ing-photo-scan-card {
+  border-radius: 12px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  padding: 0.85rem 0.95rem;
+  animation: ingFadeSlideIn 0.24s ease both;
+}
+
+@keyframes ingFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .ing-verdict-banner {

@@ -7,6 +7,7 @@ import { SITE_URL } from '../utils/seoUtils';
 import StoryCard from '../components/StoryCard';
 import { resolveStoryAssetUrl, formatStoryDate } from '../utils/storyUtils';
 import StoryEditorModal from '../components/StoryEditorModal';
+import CommentSection from '../components/CommentSection';
 import VariantBadge from '../components/VariantBadge';
 import { showAlert } from '../utils/alertModal';
 import { navigateToLogin } from '../utils/authRedirect';
@@ -628,6 +629,14 @@ const StoryReader = () => {
           </div>
         )}
       </article>
+
+      {/* Community Comments on this Story */}
+      <section className="no-print" style={{ marginTop: '1.75rem' }} aria-label="Story comments">
+        <CommentSection
+          storyId={story.id}
+          storyOwnerId={story.user_id || story.authorId}
+        />
+      </section>
 
       {/* Related Stories About the Same Recipe */}
       {relatedStories.length > 0 && (

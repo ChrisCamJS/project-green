@@ -22,7 +22,7 @@ const decodeHtmlEntities = (text) => {
   return el.value;
 };
 
-const CommentForm = ({ recipeId, parentId = null, onCommentAdded, onCancel, currentUser }) => {
+const CommentForm = ({ recipeId, storyId = null, parentId = null, onCommentAdded, onCancel, currentUser }) => {
   const { user: authUser } = useAuth();
   const activeUser = currentUser || authUser;
   const [body, setBody] = useState('');
@@ -54,12 +54,19 @@ const CommentForm = ({ recipeId, parentId = null, onCommentAdded, onCancel, curr
     setSubmitError(null);
 
     try {
-      const response = await api.addComment({
-        recipe_id: recipeId,
-        parent_id: parentId,
-        body,
-        image,
-      });
+      const response = storyId
+        ? await api.addStoryComment({
+            story_id: storyId,
+            parent_id: parentId,
+            body,
+            image,
+          })
+        : await api.addComment({
+            recipe_id: recipeId,
+            parent_id: parentId,
+            body,
+            image,
+          });
       if (response.success) {
         setBody('');
         setImage(null);
@@ -168,7 +175,7 @@ const CommentForm = ({ recipeId, parentId = null, onCommentAdded, onCancel, curr
   );
 };
 
-const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user }) => {
+const CommentThread = ({ comment, recipeId, storyId = null, recipeOwnerId, refreshComments, user }) => {
   const [isReplying, setIsReplying] = useState(false);
   const [hasVoted, setHasVoted] = useState(false); // Prevents spam-clicking visually
   const [isDeleting, setIsDeleting] = useState(false);
@@ -186,7 +193,11 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
   const handleVote = async (type) => {
     if (hasVoted) return;
     try {
-      await api.voteComment(comment.id, type);
+      if (storyId) {
+        await api.voteStoryComment(comment.id, type);
+      } else {
+        await api.voteComment(comment.id, type);
+      }
       setHasVoted(true);
       refreshComments();
     } catch (error) {
@@ -204,7 +215,9 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
 
     setIsDeleting(true);
     try {
-      const res = await api.deleteComment(comment.id);
+      const res = storyId
+        ? await api.deleteStoryComment(comment.id)
+        : await api.deleteComment(comment.id);
       if (res?.success) {
         refreshComments();
       }
@@ -229,7 +242,9 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
     setIsSavingEdit(true);
     setEditError(null);
     try {
-      const res = await api.updateComment(comment.id, editBody.trim());
+      const res = storyId
+        ? await api.updateStoryComment(comment.id, editBody.trim())
+        : await api.updateComment(comment.id, editBody.trim());
       if (res?.success) {
         setIsEditing(false);
         refreshComments();
@@ -309,7 +324,12 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
           </div>
         </form>
       ) : (
-        <p className="comment-body">{decodeHtmlEntities(comment.body)}</p>
+        <p className="comment-body">
+          {comment.replyToAuthor && (
+            <span className="comment-reply-mention">@{comment.replyToAuthor} </span>
+          )}
+          {decodeHtmlEntities(comment.body)}
+        </p>
       )}
       
       {comment.image_url && (
@@ -353,6 +373,7 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
         <div className="reply-form-wrapper">
           <CommentForm 
             recipeId={recipeId} 
+            storyId={storyId}
             parentId={comment.id} 
             onCommentAdded={refreshComments} 
             onCancel={() => setIsReplying(false)}
@@ -368,6 +389,7 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
               key={child.id} 
               comment={child} 
               recipeId={recipeId} 
+              storyId={storyId}
               recipeOwnerId={recipeOwnerId}
               refreshComments={refreshComments} 
               user={user} 
@@ -379,7 +401,9 @@ const CommentThread = ({ comment, recipeId, recipeOwnerId, refreshComments, user
   );
 };
 
-export default function CommentSection({ recipeId, recipeOwnerId = null }) {
+export default function CommentSection({ recipeId = null, storyId = null, recipeOwnerId = null, storyOwnerId = null }) {
+  const effectiveOwnerId = storyId ? storyOwnerId : recipeOwnerId;
+  const targetId = storyId || recipeId;
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -388,19 +412,39 @@ export default function CommentSection({ recipeId, recipeOwnerId = null }) {
 
   const fetchComments = useCallback(async () => {
     try {
-      const data = await api.getComments(recipeId);
+      const rawRes = storyId
+        ? await api.getStoryComments(storyId)
+        : await api.getComments(recipeId);
+      const data = Array.isArray(rawRes) ? rawRes : (rawRes?.comments || []);
 
-      // Build a nested tree from the flat array
-      const tree = [];
-      const lookup = {};
+      // Build a 1-level flat reply list per top-level comment (avoids Russian-doll nesting)
+      const byId = {};
       data.forEach((c) => {
-        lookup[c.id] = { ...c, children: [] };
+        byId[c.id] = { ...c, children: [] };
       });
+
+      const findRootId = (comment) => {
+        let current = comment;
+        const visited = new Set([comment.id]);
+        while (current.parent_id && byId[current.parent_id] && !visited.has(current.parent_id)) {
+          visited.add(current.parent_id);
+          current = byId[current.parent_id];
+        }
+        return current.id;
+      };
+
+      const tree = [];
       data.forEach((c) => {
-        if (c.parent_id && lookup[c.parent_id]) {
-          lookup[c.parent_id].children.push(lookup[c.id]);
+        const node = byId[c.id];
+        if (c.parent_id && byId[c.parent_id]) {
+          const rootId = findRootId(c);
+          const parentComment = byId[c.parent_id];
+          if (rootId !== c.parent_id && parentComment?.author_name) {
+            node.replyToAuthor = parentComment.author_name;
+          }
+          byId[rootId].children.push(node);
         } else {
-          tree.push(lookup[c.id]);
+          tree.push(node);
         }
       });
 
@@ -410,17 +454,17 @@ export default function CommentSection({ recipeId, recipeOwnerId = null }) {
     } finally {
       setLoading(false);
     }
-  }, [recipeId]);
+  }, [recipeId, storyId]);
 
   useEffect(() => {
-    if (recipeId) fetchComments();
-  }, [recipeId, fetchComments]);
+    if (targetId) fetchComments();
+  }, [targetId, fetchComments]);
 
   return (
     <div className="comment-section">
       <h3>Community Notes</h3>
       {user ? (
-        <CommentForm recipeId={recipeId} onCommentAdded={fetchComments} currentUser={user} />
+        <CommentForm recipeId={recipeId} storyId={storyId} onCommentAdded={fetchComments} currentUser={user} />
       ) : (
         <div className="login-prompt">
           <p>You must be <Link to="/login">logged in</Link> to join the conversation, darling.</p>
@@ -436,7 +480,8 @@ export default function CommentSection({ recipeId, recipeOwnerId = null }) {
               key={comment.id} 
               comment={comment} 
               recipeId={recipeId} 
-              recipeOwnerId={recipeOwnerId}
+              storyId={storyId}
+              recipeOwnerId={effectiveOwnerId}
               refreshComments={fetchComments} 
               user={user} 
             />

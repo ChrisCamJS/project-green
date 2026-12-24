@@ -454,13 +454,22 @@ const EmmasRecipeEngine = () => {
         }
     };
 
-    const requestRecipeBlueprint = async (userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId) => {
+    const requestRecipeBlueprint = async (
+        userRequest,
+        formPrefs,
+        referenceData,
+        resolvedStyleOpts,
+        newSessionId,
+        options = {}
+    ) => {
         setPendingForgeRequest({
             userRequest,
             formPrefs,
             referenceData,
             resolvedStyleOpts,
             newSessionId,
+            isFollowUp: Boolean(options.isFollowUp),
+            baseHistory: Array.isArray(options.baseHistory) ? options.baseHistory : [],
         });
         setBlueprintData(null);
         setBlueprintError(null);
@@ -512,7 +521,15 @@ const EmmasRecipeEngine = () => {
 
     const handleConfirmBlueprint = (approved) => {
         if (!pendingForgeRequest) return;
-        const { userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId } = pendingForgeRequest;
+        const {
+            userRequest,
+            formPrefs,
+            referenceData,
+            resolvedStyleOpts,
+            newSessionId,
+            isFollowUp,
+            baseHistory,
+        } = pendingForgeRequest;
         setBlueprintModalOpen(false);
         setPendingForgeRequest(null);
 
@@ -532,36 +549,62 @@ const EmmasRecipeEngine = () => {
 
         const enrichedPrompt = parts.join('\n');
 
-        setPrefillPrompt('');
-        setCurrentSessionId(newSessionId);
-        setShowRecentChats(false);
-        setChatHistory([]);
-        setRecipeImage(null);
-        setIsGeneratingImage(false);
-        setImageGenFailed(false);
-        setLastImagePrompt('');
-        setImageStyleOptions(resolvedStyleOpts);
+        if (!isFollowUp) {
+            setPrefillPrompt('');
+            setCurrentSessionId(newSessionId);
+            setShowRecentChats(false);
+            setChatHistory([]);
+            setRecipeImage(null);
+            setIsGeneratingImage(false);
+            setImageGenFailed(false);
+            setLastImagePrompt('');
+            setImageStyleOptions(resolvedStyleOpts);
+        }
 
-        processChatTurn(enrichedPrompt, formPrefs, [], newSessionId, referenceData, resolvedStyleOpts);
+        processChatTurn(
+            enrichedPrompt,
+            formPrefs,
+            isFollowUp ? baseHistory : [],
+            newSessionId,
+            referenceData,
+            resolvedStyleOpts
+        );
     };
 
     const handleSkipBlueprintToDirect = () => {
         if (!pendingForgeRequest) return;
-        const { userRequest, formPrefs, referenceData, resolvedStyleOpts, newSessionId } = pendingForgeRequest;
+        const {
+            userRequest,
+            formPrefs,
+            referenceData,
+            resolvedStyleOpts,
+            newSessionId,
+            isFollowUp,
+            baseHistory,
+        } = pendingForgeRequest;
         setBlueprintModalOpen(false);
         setPendingForgeRequest(null);
 
-        setPrefillPrompt('');
-        setCurrentSessionId(newSessionId);
-        setShowRecentChats(false);
-        setChatHistory([]);
-        setRecipeImage(null);
-        setIsGeneratingImage(false);
-        setImageGenFailed(false);
-        setLastImagePrompt('');
-        setImageStyleOptions(resolvedStyleOpts);
+        if (!isFollowUp) {
+            setPrefillPrompt('');
+            setCurrentSessionId(newSessionId);
+            setShowRecentChats(false);
+            setChatHistory([]);
+            setRecipeImage(null);
+            setIsGeneratingImage(false);
+            setImageGenFailed(false);
+            setLastImagePrompt('');
+            setImageStyleOptions(resolvedStyleOpts);
+        }
 
-        processChatTurn(userRequest, formPrefs, [], newSessionId, referenceData, resolvedStyleOpts);
+        processChatTurn(
+            userRequest,
+            formPrefs,
+            isFollowUp ? baseHistory : [],
+            newSessionId,
+            referenceData,
+            resolvedStyleOpts
+        );
     };
 
     const handleCancelBlueprint = () => {
@@ -631,6 +674,18 @@ const EmmasRecipeEngine = () => {
         setFollowUpUploadedDoc(null);
         setFollowUpFileError(null);
         setShowFollowUpRef(false);
+
+        if (engineMode === 'draft' || engineMode === 'full') {
+            requestRecipeBlueprint(
+                messageToSend,
+                dietaryPrefs,
+                refData,
+                imageStyleOptions,
+                currentSessionId,
+                { isFollowUp: true, baseHistory: chatHistory }
+            );
+            return;
+        }
 
         processChatTurn(messageToSend, dietaryPrefs, chatHistory, currentSessionId, refData);
     };
@@ -1607,6 +1662,28 @@ const EmmasRecipeEngine = () => {
                         );
                     }
                 })}
+                {(isLoading || isGeneratingImage) && (
+                    <div
+                        className={`emma-typing-bubble ${engineMode === 'full' || isGeneratingImage ? 'is-masterpiece' : ''}`}
+                        role="status"
+                        aria-live="polite"
+                    >
+                        <span>
+                            {isGeneratingImage
+                                ? '🎨 Emma is painting your Masterpiece photo'
+                                : engineMode === 'full'
+                                  ? '✨ Emma is crafting your Masterpiece'
+                                  : engineMode === 'draft'
+                                    ? '📝 Emma is drafting your recipe'
+                                    : '👩‍🍳 Emma is thinking'}
+                        </span>
+                        <span className="emma-typing-dots" aria-hidden="true">
+                            <span />
+                            <span />
+                            <span />
+                        </span>
+                    </div>
+                )}
             </div>
 
             {showInlineLiveChat && engineMode !== 'live' && (

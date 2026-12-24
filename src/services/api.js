@@ -152,6 +152,40 @@ export const api = {
         });
     },
 
+    getStoryComments: (storyId) => {
+        return fetchWrapper(`/stories/comments?story_id=${storyId}`, {
+            method: 'GET',
+            cache: 'no-store',
+        });
+    },
+
+    addStoryComment: (commentData) => {
+        return fetchWrapper('/stories/comments', {
+            method: 'POST',
+            body: JSON.stringify(commentData),
+        });
+    },
+
+    voteStoryComment: (commentId, voteType) => {
+        return fetchWrapper('/stories/comments/vote', {
+            method: 'POST',
+            body: JSON.stringify({ comment_id: commentId, vote_type: voteType }),
+        });
+    },
+
+    deleteStoryComment: (commentId) => {
+        return fetchWrapper(`/stories/comments?id=${encodeURIComponent(commentId)}`, {
+            method: 'DELETE',
+        });
+    },
+
+    updateStoryComment: (commentId, body) => {
+        return fetchWrapper('/stories/comments', {
+            method: 'PUT',
+            body: JSON.stringify({ comment_id: commentId, body }),
+        });
+    },
+
     // RECIPE MANAGEMENT & EXTRAS
     toggleDraft: async (id, isPublicStatus) => {
         const response = await fetch(`${API_BASE_URL}/recipes/draft`, {

@@ -4,12 +4,47 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibility';
 import { showConfirm } from '../utils/alertModal';
+import { sendChatMessage } from '../services/geminiApi';
+import EmmaMarkdown from './EmmaMarkdown';
 import {
   checkIngredientsText,
   buildEmmaCheckPrompt,
   EXAMPLE_LABELS,
 } from '../utils/ingredientChecker';
 import './IngredientChecker.css';
+
+async function compressImageForScan(file, maxDim = 1280, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const base64 = dataUrl.split(',')[1] || '';
+        resolve({ dataUrl, base64, mimeType: 'image/jpeg' });
+      };
+      img.onerror = () => reject(new Error('Could not load selected image.'));
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 const VERDICT_META = {
   vegan: {
@@ -59,7 +94,11 @@ export default function IngredientChecker() {
   const navigate = useNavigate();
   const [input, setInput] = useState('');
   const [showExamples, toggleExamples] = useEmmaSuggestionsVisibility();
+  const [isScanningPhoto, setIsScanningPhoto] = useState(false);
+  const [photoScanResult, setPhotoScanResult] = useState(null); // { dataUrl, reply }
+  const [photoScanError, setPhotoScanError] = useState(null);
   const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const isUnlimitedUser = Boolean(user?.is_admin || user?.account_tier === 'premium');
   const dailyFreeLimit = Number.isFinite(Number(user?.tier_privileges?.basic_daily_ingredient_check_limit))
@@ -70,18 +109,83 @@ export default function IngredientChecker() {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
+    const minH = input ? 104 : 76;
     const nextHeight = Math.min(el.scrollHeight, 220);
-    el.style.height = `${Math.max(nextHeight, 76)}px`;
+    el.style.height = `${Math.max(nextHeight, minH)}px`;
     el.style.overflowY = el.scrollHeight > 220 ? 'auto' : 'hidden';
   }, [input]);
 
   const result = useMemo(() => checkIngredientsText(input), [input]);
   const verdict = result ? VERDICT_META[result.status] : null;
 
-  const handleAskEmma = async () => {
+  const consumeIngredientCheckQuota = async () => {
     if (!user) {
       const goLogin = await showConfirm(
-        'Sign in or create a free account to ask Emma for deeper ingredient checks and whole-food swaps!',
+        'Sign in or create a free account to ask Emma for deeper ingredient checks, photo label scans, and whole-food swaps!',
+        { title: 'Free Account Required', okLabel: 'Log In', cancelLabel: 'Not Now' }
+      );
+      if (goLogin) {
+        navigate('/login');
+      }
+      return false;
+    }
+
+    if (isUnlimitedUser) return true;
+
+    const usedToday = getCheckTimestamps(user.id).length;
+    if (usedToday < dailyFreeLimit) {
+      recordCheckTimestamp(user.id);
+      return true;
+    }
+
+    const balance = Number(user?.generation_tokens ?? 0);
+    if (balance >= OVER_LIMIT_TOKEN_COST) {
+      const useTokens = await showConfirm(
+        `You've used all ${dailyFreeLimit} free Emma ingredient checks for today.\n\nEach extra check costs ${OVER_LIMIT_TOKEN_COST.toFixed(2)} tokens (your balance: ${balance.toFixed(2)}).\n\nWant to continue with tokens now? You can also upgrade to Premium for unlimited free checks, or come back after 24 hours.`,
+        {
+          title: 'Daily Free Limit Reached',
+          variant: 'premium',
+          okLabel: `Use ${OVER_LIMIT_TOKEN_COST.toFixed(2)} Tokens`,
+          cancelLabel: 'Maybe Later',
+        }
+      );
+      if (!useTokens) return false;
+      const spendRes = await spendToken(OVER_LIMIT_TOKEN_COST, {
+        actionLabel: 'Ingredient Check (Emma)',
+        skipConfirm: true,
+      });
+      return Boolean(spendRes?.success);
+    }
+
+    const goPremium = await showConfirm(
+      `You've used all ${dailyFreeLimit} free Emma ingredient checks for today.\n\nGo Premium for unlimited free ingredient checks, or return after 24 hours when your free limit resets. (Extra checks also cost ${OVER_LIMIT_TOKEN_COST.toFixed(2)} tokens each.)`,
+      {
+        title: 'Daily Free Limit Reached',
+        variant: 'premium',
+        okLabel: 'Go Premium',
+        cancelLabel: 'Come Back Later',
+      }
+    );
+    if (goPremium) {
+      navigate('/buy-tokens');
+    }
+    return false;
+  };
+
+  const handleAskEmma = async () => {
+    const allowed = await consumeIngredientCheckQuota();
+    if (!allowed) return;
+    const prompt = buildEmmaCheckPrompt(result);
+    window.dispatchEvent(
+      new CustomEvent('veggie-vault:open-emma', { detail: { prompt } })
+    );
+  };
+
+  const handleCameraClick = async () => {
+    if (isScanningPhoto) return;
+    if (!user) {
+      const goLogin = await showConfirm(
+        'Sign in or create a free account to snap a photo of an ingredients label for Emma to review!',
         { title: 'Free Account Required', okLabel: 'Log In', cancelLabel: 'Not Now' }
       );
       if (goLogin) {
@@ -89,55 +193,48 @@ export default function IngredientChecker() {
       }
       return;
     }
+    fileInputRef.current?.click();
+  };
 
-    if (!isUnlimitedUser) {
-      const usedToday = getCheckTimestamps(user.id).length;
-      if (usedToday >= dailyFreeLimit) {
-        const balance = Number(user?.generation_tokens ?? 0);
-        if (balance >= OVER_LIMIT_TOKEN_COST) {
-          const useTokens = await showConfirm(
-            `You've used all ${dailyFreeLimit} free Emma ingredient checks for today.\n\nEach extra check costs ${OVER_LIMIT_TOKEN_COST.toFixed(2)} tokens (your balance: ${balance.toFixed(2)}).\n\nWant to continue with tokens now? You can also upgrade to Premium for unlimited free checks, or come back after 24 hours.`,
-            {
-              title: 'Daily Free Limit Reached',
-              variant: 'premium',
-              okLabel: `Use ${OVER_LIMIT_TOKEN_COST.toFixed(2)} Tokens`,
-              cancelLabel: 'Maybe Later',
-            }
-          );
-          if (!useTokens) {
-            return;
-          }
-          const spendRes = await spendToken(OVER_LIMIT_TOKEN_COST, {
-            actionLabel: 'Ingredient Check (Emma)',
-            skipConfirm: true,
-          });
-          if (!spendRes?.success) {
-            return;
-          }
-        } else {
-          const goPremium = await showConfirm(
-            `You've used all ${dailyFreeLimit} free Emma ingredient checks for today.\n\nGo Premium for unlimited free ingredient checks, or return after 24 hours when your free limit resets. (Extra checks also cost ${OVER_LIMIT_TOKEN_COST.toFixed(2)} tokens each.)`,
-            {
-              title: 'Daily Free Limit Reached',
-              variant: 'premium',
-              okLabel: 'Go Premium',
-              cancelLabel: 'Come Back Later',
-            }
-          );
-          if (goPremium) {
-            navigate('/buy-tokens');
-          }
-          return;
-        }
-      } else {
-        recordCheckTimestamp(user.id);
-      }
+  const handlePhotoSelected = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const allowed = await consumeIngredientCheckQuota();
+    if (!allowed) return;
+
+    setIsScanningPhoto(true);
+    setPhotoScanError(null);
+    setPhotoScanResult(null);
+
+    try {
+      const { dataUrl, base64, mimeType } = await compressImageForScan(file);
+      const sysPrompt =
+        'You are Emma, a warm, concise Whole-Food Plant-Based nutritionist. The user snapped a photo of a grocery product ingredients label. ' +
+        'Start with a clear verdict line (**✅ Appears Plant-Based**, **⚠️ Verify Source**, or **❌ Not Plant-Based**). ' +
+        'Then list: (1) any non-vegan or ambiguous ingredients spotted (e.g. whey, gelatin, carmine, natural flavors, mono- & diglycerides, vitamin D3), ' +
+        '(2) quick Oil-Free / Refined Sugar-Free / Gluten-Free flags, and (3) a brief whole-food swap tip if needed. If the label is blurry or unreadable, politely ask for a clearer shot.';
+
+      const reply = await sendChatMessage(
+        [
+          {
+            role: 'user',
+            parts: [
+              { text: 'Please inspect the ingredients list in this photo and tell me if it is vegan and whole-food plant-based.' },
+              { inlineData: { mimeType, data: base64 } },
+            ],
+          },
+        ],
+        sysPrompt,
+        { purpose: 'free_chat' }
+      );
+      setPhotoScanResult({ dataUrl, reply: reply || 'Sorry, I could not read that label clearly.' });
+    } catch (err) {
+      setPhotoScanError(err?.message || 'Could not scan that photo right now. Please try again.');
+    } finally {
+      setIsScanningPhoto(false);
     }
-
-    const prompt = buildEmmaCheckPrompt(result);
-    window.dispatchEvent(
-      new CustomEvent('veggie-vault:open-emma', { detail: { prompt } })
-    );
   };
 
   return (
@@ -162,27 +259,92 @@ export default function IngredientChecker() {
           placeholder="Paste ingredients (e.g., water, wheat flour, whey, natural flavors, carmine)..."
           aria-label="Ingredient or label text to check"
         />
-        {input && (
-          <div className="ing-checker-input-actions">
-            <button
-              type="button"
-              className="ing-checker-clear-btn"
-              onClick={() => setInput('')}
-              aria-label="Clear ingredient text"
-            >
-              Clear
-            </button>
-            <button
-              type="button"
-              data-open-emma-trigger
-              className="ing-ask-emma-btn"
-              onClick={handleAskEmma}
-            >
-              Ask Emma
-            </button>
-          </div>
-        )}
+        <div className="ing-checker-input-actions">
+          <button
+            type="button"
+            className="ing-checker-camera-btn"
+            onClick={handleCameraClick}
+            disabled={isScanningPhoto}
+            aria-label="Snap or upload label photo"
+            title="Snap or upload an ingredients label photo for Emma to review"
+          >
+            {isScanningPhoto ? '⏳' : '📷'}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handlePhotoSelected}
+            hidden
+          />
+          {input && (
+            <>
+              <button
+                type="button"
+                className="ing-checker-clear-btn"
+                onClick={() => setInput('')}
+                aria-label="Clear ingredient text"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                data-open-emma-trigger
+                className="ing-ask-emma-btn"
+                onClick={handleAskEmma}
+              >
+                Ask Emma
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
+      {(isScanningPhoto || photoScanError || photoScanResult) && (
+        <div className="ing-photo-scan-card" role="status" aria-live="polite">
+          {isScanningPhoto && (
+            <p className="ing-photo-scan-status">📷 Emma is reading your ingredients photo...</p>
+          )}
+          {photoScanError && (
+            <div className="ing-photo-scan-error">
+              <span>⚠️ {photoScanError}</span>
+              <button
+                type="button"
+                className="ing-checker-clear-btn"
+                onClick={() => setPhotoScanError(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          {photoScanResult && (
+            <div className="ing-photo-scan-body">
+              <div className="ing-photo-scan-head">
+                <img
+                  src={photoScanResult.dataUrl}
+                  alt="Scanned ingredients label"
+                  className="ing-photo-scan-thumb"
+                />
+                <div className="ing-photo-scan-head-meta">
+                  <strong>Emma&apos;s Photo Label Review</strong>
+                  <span>Counts toward your daily free ingredient checks</span>
+                </div>
+                <button
+                  type="button"
+                  className="ing-checker-clear-btn"
+                  onClick={() => setPhotoScanResult(null)}
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="ing-photo-scan-reply">
+                <EmmaMarkdown>{photoScanResult.reply}</EmmaMarkdown>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="ing-checker-examples">
         {showExamples && (
