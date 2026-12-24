@@ -1742,6 +1742,38 @@ export default function MealPlanner() {
     });
   };
 
+  // Expose live Meal Planner context & action executor so Floating Emma can read/update the calendar
+  useEffect(() => {
+    window.__vvMealPlannerBridge = {
+      getPromptContext: async () => {
+        const activeRecipes = await ensurePlannableRecipes();
+        return {
+          viewMode,
+          visibleRange,
+          todayYmd,
+          entries: entriesRef.current,
+          plannableRecipes: activeRecipes,
+          dailyNutrientSummary: dayNutritionTotals,
+          focusedDateYmd: anchorDate,
+          wellnessProfile: user,
+        };
+      },
+      executeActions: async (actions) => executeMealPlanActions(actions),
+    };
+    return () => {
+      delete window.__vvMealPlannerBridge;
+    };
+  }, [
+    ensurePlannableRecipes,
+    viewMode,
+    visibleRange,
+    todayYmd,
+    dayNutritionTotals,
+    anchorDate,
+    user,
+    executeMealPlanActions,
+  ]);
+
   const handleResetMealChat = () => {
     setEmmaChatHistory([]);
     setMealChatSessionId(null);

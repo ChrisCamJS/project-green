@@ -15,9 +15,11 @@
 
 .variant-modal-card {
   width: 100%;
-  max-width: 680px;
+  max-width: 640px;
   max-height: 92vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #ffffff;
   border-radius: 16px;
   border: 1px solid #e2e8f0;
@@ -26,11 +28,12 @@
 }
 
 .variant-modal-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  padding: 1.4rem 1.6rem 1.15rem;
+  gap: 0.75rem;
+  padding: 0.95rem 1.25rem 0.85rem;
   background: linear-gradient(135deg, #581c87 0%, #312e81 100%);
   color: #ffffff;
   border-top-left-radius: 15px;
@@ -79,10 +82,131 @@
 }
 
 .variant-modal-form {
-  padding: 1.4rem 1.6rem 1.6rem;
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.variant-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.95rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.variant-modal-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 0.72rem 1.25rem;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+html[data-theme='dark'] .variant-modal-actions {
+  background: #0f172a;
+  border-top-color: #334155;
+}
+
+/* Dark mode for Customize Photo (ImageStyleOptions) inside CreateVariantModal */
+html[data-theme='dark'] .variant-modal-card .image-style-studio {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-studio-bar {
+  border-bottom-color: #1e293b;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-studio-toggle {
+  background: #1e293b;
+  border-color: #334155;
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-studio-toggle:hover:not(:disabled) {
+  background: #273449;
+  border-color: #475569;
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-studio-body {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-field-block label,
+html[data-theme='dark'] .variant-modal-card .style-studio-body label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-studio-body select,
+html[data-theme='dark'] .variant-modal-card .style-studio-body input,
+html[data-theme='dark'] .variant-modal-card .style-studio-body textarea {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-studio-body textarea::placeholder,
+html[data-theme='dark'] .variant-modal-card .style-studio-body input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] .variant-modal-card .style-reset-btn {
+  background: #1e293b;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+@media (max-width: 600px) {
+  .variant-modal-backdrop {
+    padding: 0.55rem;
+  }
+
+  .variant-modal-card {
+    max-height: 94vh;
+    border-radius: 14px;
+  }
+
+  .variant-modal-header {
+    padding: 0.8rem 0.95rem 0.72rem;
+  }
+
+  .variant-modal-heading {
+    font-size: 1.15rem;
+  }
+
+  .variant-modal-body {
+    padding: 0.78rem 0.95rem;
+    gap: 0.75rem;
+  }
+
+  .variant-modal-actions {
+    padding: 0.65rem 0.95rem;
+  }
+
+  .variant-modal-actions .variant-cancel-btn {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.86rem;
+    flex: 0 0 auto;
+  }
+
+  .variant-modal-actions .variant-submit-btn {
+    padding: 0.62rem 0.85rem;
+    font-size: 0.86rem;
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
 }
 
 .variant-form-group {
@@ -523,14 +647,6 @@
   color: #b91c1c;
   font-size: 0.85rem;
   font-weight: 600;
-}
-
-.variant-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.75rem;
-  padding-top: 0.35rem;
 }
 
 .variant-cancel-btn {

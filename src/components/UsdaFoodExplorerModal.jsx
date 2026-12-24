@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -76,6 +76,7 @@ export default function UsdaFoodExplorerModal({
         user.is_premium === true)
   );
   const [query, setQuery] = useState('');
+  const searchInputRef = useRef(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
   const [results, setResults] = useState([]);
@@ -318,14 +319,31 @@ export default function UsdaFoodExplorerModal({
         </div>
 
         <form className="usda-explorer-search-form" onSubmit={handleSearchSubmit}>
-          <input
-            type="text"
-            className="usda-explorer-search-input"
-            placeholder='Try "1 medium orange", "2 cups cooked quinoa", or "raw kale"...'
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoFocus
-          />
+          <div className="usda-explorer-search-input-wrap">
+            <input
+              ref={searchInputRef}
+              type="text"
+              className="usda-explorer-search-input"
+              placeholder='Try "1 medium orange", "2 cups cooked quinoa", or "raw kale"...'
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoFocus
+            />
+            {query && (
+              <button
+                type="button"
+                className="usda-explorer-clear-btn"
+                onClick={() => {
+                  setQuery('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                title="Clear search"
+              >
+                ×
+              </button>
+            )}
+          </div>
           <button
             type="submit"
             className="usda-explorer-search-btn"

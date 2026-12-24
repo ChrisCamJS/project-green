@@ -29,12 +29,42 @@ const VERDICT_META = {
   },
 };
 
+const OVER_LIMIT_TOKEN_COST = 0.25;
+const ROLLING_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function getCheckTimestamps(userId) {
+  if (!userId) return [];
+  try {
+    const raw = localStorage.getItem(`vv_ingredient_emma_checks_${userId}`);
+    const list = raw ? JSON.parse(raw) : [];
+    const cutoff = Date.now() - ROLLING_WINDOW_MS;
+    return Array.isArray(list) ? list.filter((ts) => typeof ts === 'number' && ts > cutoff) : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordCheckTimestamp(userId) {
+  if (!userId) return;
+  try {
+    const next = [...getCheckTimestamps(userId), Date.now()];
+    localStorage.setItem(`vv_ingredient_emma_checks_${userId}`, JSON.stringify(next));
+  } catch {
+    // Ignore storage failures
+  }
+}
+
 export default function IngredientChecker() {
-  const { user } = useAuth();
+  const { user, spendToken } = useAuth();
   const navigate = useNavigate();
   const [input, setInput] = useState('');
   const [showExamples, toggleExamples] = useEmmaSuggestionsVisibility();
   const textareaRef = useRef(null);
+
+  const isUnlimitedUser = Boolean(user?.is_admin || user?.account_tier === 'premium');
+  const dailyFreeLimit = Number.isFinite(Number(user?.tier_privileges?.basic_daily_ingredient_check_limit))
+    ? Math.max(0, Number(user.tier_privileges.basic_daily_ingredient_check_limit))
+    : 5;
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -59,6 +89,51 @@ export default function IngredientChecker() {
       }
       return;
     }
+
+    if (!isUnlimitedUser) {
+      const usedToday = getCheckTimestamps(user.id).length;
+      if (usedToday >= dailyFreeLimit) {
+        const balance = Number(user?.generation_tokens ?? 0);
+        if (balance >= OVER_LIMIT_TOKEN_COST) {
+          const useTokens = await showConfirm(
+            `You've used all ${dailyFreeLimit} free Emma ingredient checks for today.\n\nEach extra check costs ${OVER_LIMIT_TOKEN_COST.toFixed(2)} tokens (your balance: ${balance.toFixed(2)}).\n\nWant to continue with tokens now? You can also upgrade to Premium for unlimited free checks, or come back after 24 hours.`,
+            {
+              title: 'Daily Free Limit Reached',
+              variant: 'premium',
+              okLabel: `Use ${OVER_LIMIT_TOKEN_COST.toFixed(2)} Tokens`,
+              cancelLabel: 'Maybe Later',
+            }
+          );
+          if (!useTokens) {
+            return;
+          }
+          const spendRes = await spendToken(OVER_LIMIT_TOKEN_COST, {
+            actionLabel: 'Ingredient Check (Emma)',
+            skipConfirm: true,
+          });
+          if (!spendRes?.success) {
+            return;
+          }
+        } else {
+          const goPremium = await showConfirm(
+            `You've used all ${dailyFreeLimit} free Emma ingredient checks for today.\n\nGo Premium for unlimited free ingredient checks, or return after 24 hours when your free limit resets. (Extra checks also cost ${OVER_LIMIT_TOKEN_COST.toFixed(2)} tokens each.)`,
+            {
+              title: 'Daily Free Limit Reached',
+              variant: 'premium',
+              okLabel: 'Go Premium',
+              cancelLabel: 'Come Back Later',
+            }
+          );
+          if (goPremium) {
+            navigate('/buy-tokens');
+          }
+          return;
+        }
+      } else {
+        recordCheckTimestamp(user.id);
+      }
+    }
+
     const prompt = buildEmmaCheckPrompt(result);
     window.dispatchEvent(
       new CustomEvent('veggie-vault:open-emma', { detail: { prompt } })

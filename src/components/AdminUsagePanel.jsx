@@ -52,6 +52,7 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
   const [savingSignupTokens, setSavingSignupTokens] = useState(false);
   const [dailyFreeChatLimit, setDailyFreeChatLimit] = useState('20');
   const [dailyFreeDraftLimit, setDailyFreeDraftLimit] = useState('10');
+  const [dailyFreeIngredientLimit, setDailyFreeIngredientLimit] = useState('5');
   const [savingAiLimits, setSavingAiLimits] = useState(false);
   const [tierPrivileges, setTierPrivileges] = useState({
     premium_monthly_tokens: 20,
@@ -115,6 +116,9 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
           }
           if (res.daily_free_draft_limit !== undefined) {
             setDailyFreeDraftLimit(String(res.daily_free_draft_limit));
+          }
+          if (res.daily_free_ingredient_checks_limit !== undefined) {
+            setDailyFreeIngredientLimit(String(res.daily_free_ingredient_checks_limit));
           }
         }
       })
@@ -274,9 +278,11 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
     e.preventDefault();
     const chatNum = Number(dailyFreeChatLimit);
     const draftNum = Number(dailyFreeDraftLimit);
+    const ingNum = Number(dailyFreeIngredientLimit);
     if (
       !Number.isInteger(chatNum) || chatNum < 0 || chatNum > 10000 ||
-      !Number.isInteger(draftNum) || draftNum < 0 || draftNum > 10000
+      !Number.isInteger(draftNum) || draftNum < 0 || draftNum > 10000 ||
+      !Number.isInteger(ingNum) || ingNum < 0 || ingNum > 10000
     ) {
       addToast?.('Daily limits must be whole numbers between 0 and 10,000.', 'error');
       return;
@@ -286,10 +292,14 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
       const res = await api.saveAdminAiLimitsSetting({
         dailyFreeChatLimit: chatNum,
         dailyFreeDraftLimit: draftNum,
+        dailyFreeIngredientChecksLimit: ingNum,
       });
       if (res?.success) {
         setDailyFreeChatLimit(String(res.daily_free_chat_limit));
         setDailyFreeDraftLimit(String(res.daily_free_draft_limit));
+        if (res.daily_free_ingredient_checks_limit !== undefined) {
+          setDailyFreeIngredientLimit(String(res.daily_free_ingredient_checks_limit));
+        }
         addToast?.(res.message || 'Daily free AI limits updated!', 'success');
       }
     } catch (err) {
@@ -527,6 +537,20 @@ export default function AdminUsagePanel({ onUserDeleted, addToast }) {
               value={dailyFreeDraftLimit}
               onChange={(e) => setDailyFreeDraftLimit(e.target.value)}
               aria-label="Daily free recipe draft limit"
+              required
+            />
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span>Free Ingredient Checks/Day:</span>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              max="10000"
+              className="usage-grant-amount"
+              value={dailyFreeIngredientLimit}
+              onChange={(e) => setDailyFreeIngredientLimit(e.target.value)}
+              aria-label="Daily free ingredient check limit"
               required
             />
           </label>

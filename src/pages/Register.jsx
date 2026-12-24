@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import styles from './Login.module.css'; // Borrowing the login styles to keep things tidy!
 
 export default function Register() {
@@ -114,6 +115,26 @@ export default function Register() {
             setError(err.message || 'Could not resend verification email.');
         } finally {
             setResendBusy(false);
+        }
+    };
+
+    const handleGoogleCredential = async (credential) => {
+        setError(null);
+        setSuccessMsg(null);
+        setIsSubmitting(true);
+        try {
+            const data = await api.googleAuth(credential, inviteCode.trim());
+            if (data.success && data.user) {
+                login(data.user);
+                setSuccessMsg(data.message || "Welcome to The Veggie Vault!");
+                setTimeout(() => navigate('/'), 900);
+            } else {
+                setError(data.message || 'Google sign-up failed.');
+            }
+        } catch (err) {
+            setError(err.message || 'Google sign-up failed.');
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -286,6 +307,12 @@ export default function Register() {
                         {isSubmitting ? 'Creating Account...' : 'Create Account'}
                     </button>
                 </form>
+                <GoogleSignInButton
+                    text="signup_with"
+                    onCredential={handleGoogleCredential}
+                    onError={(msg) => setError(msg)}
+                    disabled={isSubmitting}
+                />
                 <p className={styles.toggleText} style={{ marginTop: '15px', marginBottom: 0 }}>
                     Already have an account? <span onClick={() => navigate('/login')}>Log in here</span>.
                 </p>

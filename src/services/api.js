@@ -192,6 +192,13 @@ export const api = {
         });
     },
 
+    googleAuth: (credential, inviteCode = '') => {
+        return fetchWrapper('/auth/google', {
+            method: 'POST',
+            body: JSON.stringify({ credential, inviteCode }),
+        });
+    },
+
     logout: () => {
         return fetchWrapper('/logout', { method: 'POST' });
     },
@@ -787,12 +794,15 @@ export const api = {
         return fetchWrapper('/admin/settings/ai-limits');
     },
 
-    saveAdminAiLimitsSetting: ({ dailyFreeChatLimit, dailyFreeDraftLimit }) => {
+    saveAdminAiLimitsSetting: ({ dailyFreeChatLimit, dailyFreeDraftLimit, dailyFreeIngredientChecksLimit }) => {
         return fetchWrapper('/admin/settings/ai-limits', {
             method: 'PUT',
             body: JSON.stringify({
                 daily_free_chat_limit: Number(dailyFreeChatLimit),
                 daily_free_draft_limit: Number(dailyFreeDraftLimit),
+                ...(dailyFreeIngredientChecksLimit !== undefined
+                    ? { daily_free_ingredient_checks_limit: Number(dailyFreeIngredientChecksLimit) }
+                    : {}),
             }),
         });
     },

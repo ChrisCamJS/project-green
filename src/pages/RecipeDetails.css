@@ -2608,3 +2608,105 @@ html[data-theme='dark'] .recipe-chat-bubble.is-model {
 html[data-theme='dark'] .recipe-chat-bubble.is-model a {
   color: #4ade80;
 }
+
+/* --- Dark Mode: Draft-to-Masterpiece Workshop --- */
+html[data-theme='dark'] .draft-workshop-card {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(23, 37, 84, 0.88) 100%);
+  border-color: rgba(74, 222, 128, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+
+html[data-theme='dark'] .draft-workshop-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .draft-workshop-header p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .workshop-status-pill.draft {
+  background-color: rgba(120, 53, 15, 0.45);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+html[data-theme='dark'] .workshop-status-pill.published {
+  background-color: rgba(20, 83, 45, 0.48);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+html[data-theme='dark'] .workshop-check {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .workshop-check strong {
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .workshop-check.done {
+  background-color: rgba(20, 83, 45, 0.38);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .workshop-feedback {
+  background-color: rgba(20, 83, 45, 0.4);
+  border-color: #166534;
+  color: #bbf7d0;
+}
+
+html[data-theme='dark'] .workshop-style-section .image-style-studio {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .workshop-style-section .style-studio-toggle {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .workshop-style-section .style-studio-toggle:hover:not(:disabled) {
+  background-color: #273449;
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .workshop-style-section .style-studio-body {
+  background-color: rgba(15, 23, 42, 0.9);
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .workshop-style-section .style-reset-btn {
+  background-color: #1e293b;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+/* --- Dark Mode: Gallery Action Buttons (New AI Image / Add Dish Photos) --- */
+html[data-theme='dark'] .recipe-gallery-ai-btn {
+  background-color: rgba(88, 28, 135, 0.35);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #e9d5ff;
+}
+
+html[data-theme='dark'] .recipe-gallery-ai-btn:hover:not(:disabled) {
+  background-color: rgba(107, 33, 168, 0.5);
+  border-color: rgba(196, 181, 253, 0.65);
+  color: #f5f3ff;
+}
+
+html[data-theme='dark'] .recipe-gallery-upload-btn {
+  background-color: rgba(20, 83, 45, 0.38);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #bbf7d0;
+}
+
+html[data-theme='dark'] .recipe-gallery-upload-btn:hover:not(.disabled) {
+  background-color: rgba(22, 101, 52, 0.55);
+  border-color: rgba(134, 239, 172, 0.65);
+  color: #dcfce7;
+}

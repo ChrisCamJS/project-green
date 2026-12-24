@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { consumeLoginRedirect } from '../utils/authRedirect';
 import { showAlert } from '../utils/alertModal';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 const Login = () => {
     // Grabbing the login dispatcher from AuthContext
@@ -97,6 +98,28 @@ const Login = () => {
         }
     };
 
+    const handleGoogleCredential = async (credential) => {
+        setError('');
+        setUnverifiedEmail('');
+        setResendMsg('');
+        try {
+            const response = await api.googleAuth(credential);
+            if (response.success && response.user) {
+                login(response.user);
+                const isAdmin = response.user.is_admin === 1 || response.user.is_admin === '1' || response.user.is_admin === true;
+                await showAlert(
+                    response.message || `Welcome to The Veggie Vault, ${response.user.username}!`
+                );
+                const redirectTarget = consumeLoginRedirect(location);
+                navigate(redirectTarget || (isAdmin ? '/admin' : '/'), { replace: true });
+            } else {
+                setError(response.message || 'Google sign-in failed.');
+            }
+        } catch (err) {
+            setError(err.message || 'Google sign-in failed.');
+        }
+    };
+
     return (
         <div className={styles.loginContainer}>
             <div className={styles.loginCard}>
@@ -181,6 +204,11 @@ const Login = () => {
                     <button type="submit" className={styles.loginBtn}>
                         Unlock Vault
                     </button>
+                    <GoogleSignInButton
+                        text="signin_with"
+                        onCredential={handleGoogleCredential}
+                        onError={(msg) => setError(msg)}
+                    />
                     <p className={styles.toggleText} style={{ marginTop: '14px', marginBottom: '6px' }}>
                         New to The Veggie Vault? <span onClick={() => navigate('/register', { state: location.state })}>Create an account</span>.
                     </p>

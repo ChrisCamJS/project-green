@@ -10,6 +10,8 @@ import { tryAnswerNutritionFromUsda } from '../utils/emmaUsdaQa';
 import {
   fetchPublishedRecipesCatalog,
   buildPublishedRecipesPromptSection,
+  buildMealPlannerEmmaSystemPrompt,
+  extractMealPlanActions,
 } from '../utils/emmaRecipeContext';
 import {
   getPageMeta,
@@ -320,6 +322,55 @@ export default function FloatingEmma() {
           {
             role: 'model',
             parts: [{ text: usdaReply }],
+          },
+        ]);
+        return;
+      }
+
+      const mpBridge = pathname.startsWith('/meal-planner') ? window.__vvMealPlannerBridge : null;
+
+      if (mpBridge) {
+        const ctx = await mpBridge.getPromptContext();
+        const mpSystemInstructions = buildMealPlannerEmmaSystemPrompt({
+          ...ctx,
+          userName: currentUserName,
+          wellnessProfile: ctx?.wellnessProfile || user,
+          vocalMode: false,
+        });
+
+        const rawReply = await sendChatMessage(apiHistory, mpSystemInstructions, {
+          purpose: 'free_chat',
+          confirmTokenUsage,
+          promptPurchaseTokens,
+          syncTokenBalance,
+        });
+
+        const { cleanText: afterActionsText, actions } = extractMealPlanActions(rawReply);
+        let finalReply = (afterActionsText || '').trim();
+
+        if (actions.length > 0) {
+          const execRes = await mpBridge.executeActions(actions);
+          const statusLines = [
+            ...(execRes?.summaries || []).map((s) => `- ✅ ${s}`),
+            ...(execRes?.errors || []).map((errStr) => `- ⚠️ ${errStr}`),
+          ];
+          if (statusLines.length > 0) {
+            finalReply = [
+              finalReply || 'Sorted! I updated your meal plan calendar.',
+              statusLines.join('\n'),
+            ].join('\n\n');
+          } else if (!finalReply) {
+            finalReply = 'Sorted! I updated your meal plan calendar.';
+          }
+        } else if (!finalReply) {
+          finalReply = rawReply;
+        }
+
+        setChatHistory([
+          ...updatedHistory,
+          {
+            role: 'model',
+            parts: [{ text: finalReply }],
           },
         ]);
         return;

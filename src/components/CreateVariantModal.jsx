@@ -7,6 +7,7 @@ import { DEFAULT_IMAGE_STYLE_OPTIONS, sendChatMessage } from '../services/gemini
 import { cleanRecipeTitle } from '../utils/promptBuilder';
 import VoiceDictationButton from './VoiceDictationButton';
 import ImageStyleOptions from './RecipeDashboard/ImageStyleOptions';
+import RecipeBlueprintModal from './RecipeDashboard/RecipeBlueprintModal';
 import './CreateVariantModal.css';
 
 const QUICK_TWIST_CHIPS = [
@@ -41,6 +42,12 @@ export default function CreateVariantModal({
   const [showModeInfo, setShowModeInfo] = useState({ upload: false, ai: false });
   const [showMasterpieceInfo, setShowMasterpieceInfo] = useState(false);
 
+  // Pre-generation ingredient preview (Blueprint) state
+  const [blueprintModalOpen, setBlueprintModalOpen] = useState(false);
+  const [blueprintLoading, setBlueprintLoading] = useState(false);
+  const [blueprintData, setBlueprintData] = useState(null);
+  const [blueprintError, setBlueprintError] = useState(null);
+
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -57,6 +64,10 @@ export default function CreateVariantModal({
     setIsSuggestingTitle(false);
     setShowModeInfo({ upload: false, ai: false });
     setShowMasterpieceInfo(false);
+    setBlueprintModalOpen(false);
+    setBlueprintLoading(false);
+    setBlueprintData(null);
+    setBlueprintError(null);
   }, [isOpen, parentRecipe]);
 
   useEffect(() => {
@@ -146,6 +157,121 @@ export default function CreateVariantModal({
     }
   };
 
+  const executeCreateVariant = async (approvedBlueprint = null) => {
+    const trimmedChanges = changesRequested.trim();
+    let finalChanges = trimmedChanges;
+    let finalTitle = variantTitle.trim();
+
+    if (approvedBlueprint) {
+      const keptList = (approvedBlueprint.keptIngredients || [])
+        .map((i) => `${i.amount ? `${i.amount} ` : ''}${i.name}`)
+        .join(', ');
+      const removedList = (approvedBlueprint.removedIngredients || [])
+        .map((i) => i.name)
+        .join(', ');
+
+      const parts = [trimmedChanges];
+      if (approvedBlueprint.title) {
+        finalTitle = approvedBlueprint.title;
+        parts.push(`\nApproved variant title: ${approvedBlueprint.title}`);
+      }
+      if (approvedBlueprint.method) parts.push(`Cooking method: ${approvedBlueprint.method}`);
+      if (keptList) parts.push(`Approved ingredients to use: ${keptList}`);
+      if (removedList) parts.push(`STRICTLY EXCLUDE these removed ingredients: ${removedList}`);
+      if (approvedBlueprint.extraNotes) parts.push(`Additional user requests: ${approvedBlueprint.extraNotes}`);
+      finalChanges = parts.join('\n');
+    }
+
+    setBlueprintModalOpen(false);
+    setIsSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await api.createRecipeVariant({
+        parent_recipe_id: parentRecipe.id,
+        changes_requested: finalChanges,
+        title: finalTitle,
+        image_mode: imageMode,
+        uploaded_image: imageMode === 'upload' ? uploadedImageDataUrl : '',
+        image_style_options: imageMode === 'ai' ? imageStyleOptions : {},
+        include_micros: includeMicros,
+      });
+
+      if (res?.success) {
+        if (typeof res.tokensRemaining === 'number' && updateUser && user) {
+          updateUser({
+            ...user,
+            generation_tokens: res.tokensRemaining,
+          });
+        }
+        if (onVariantCreated) {
+          onVariantCreated(res);
+        }
+      }
+    } catch (err) {
+      setErrorMsg(
+        err?.message || 'Emma hit a snag while forging your variant. No tokens were deducted.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const requestVariantBlueprint = async () => {
+    const trimmedChanges = changesRequested.trim();
+    setBlueprintData(null);
+    setBlueprintError(null);
+    setBlueprintLoading(true);
+    setBlueprintModalOpen(true);
+
+    const parentIngList = Array.isArray(parentRecipe?.ingredients)
+      ? parentRecipe.ingredients
+          .map((ing) => `${ing.quantity ? `${ing.quantity} ` : ''}${ing.unit ? `${ing.unit} ` : ''}${ing.ingredient_name || ing.name || ''}`.trim())
+          .filter(Boolean)
+          .join(', ')
+      : '';
+
+    const allergiesNote = user?.allergies ? `Strictly AVOID allergens: ${user.allergies}.` : '';
+
+    const sysPrompt =
+      'You are Emma, a Whole-Food Plant-Based chef creating a recipe VARIANT. Output ONLY valid JSON with no markdown fences or extra commentary. Schema: ' +
+      '{"title":"string","method":"brief cooking method overview (e.g. Baked at 350°F, ~25 mins)","ingredients":[{"name":"ingredient name","amount":"quantity","substitutes":["sub1","sub2","sub3"]}]} ' +
+      'Apply the requested changes to the original recipe ingredients and provide 2-3 practical WFPB substitutes per ingredient.';
+
+    const userPrompt = [
+      `Original recipe: "${parentRecipe.title || 'Recipe'}"`,
+      parentIngList ? `Original ingredients: ${parentIngList}` : '',
+      variantTitle.trim() ? `Suggested variant title: "${variantTitle.trim()}"` : '',
+      `Requested changes: "${trimmedChanges}"`,
+      allergiesNote,
+    ].filter(Boolean).join('\n');
+
+    try {
+      const raw = await sendChatMessage(
+        [{ role: 'user', parts: [{ text: userPrompt }] }],
+        sysPrompt,
+        { purpose: 'free_chat' }
+      );
+      const cleaned = String(raw || '')
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('Could not parse the variant ingredient preview.');
+      }
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (!parsed || !Array.isArray(parsed.ingredients) || parsed.ingredients.length === 0) {
+        throw new Error('Preview returned no ingredients.');
+      }
+      setBlueprintData(parsed);
+    } catch (err) {
+      setBlueprintError(err?.message || 'Unable to generate ingredient preview right now.');
+    } finally {
+      setBlueprintLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -173,38 +299,7 @@ export default function CreateVariantModal({
       return;
     }
 
-    setIsSubmitting(true);
-    setErrorMsg(null);
-
-    try {
-      const res = await api.createRecipeVariant({
-        parent_recipe_id: parentRecipe.id,
-        changes_requested: trimmedChanges,
-        title: variantTitle.trim(),
-        image_mode: imageMode,
-        uploaded_image: imageMode === 'upload' ? uploadedImageDataUrl : '',
-        image_style_options: imageMode === 'ai' ? imageStyleOptions : {},
-        include_micros: includeMicros,
-      });
-
-      if (res?.success) {
-        if (typeof res.tokensRemaining === 'number' && updateUser && user) {
-          updateUser({
-            ...user,
-            generation_tokens: res.tokensRemaining,
-          });
-        }
-        if (onVariantCreated) {
-          onVariantCreated(res);
-        }
-      }
-    } catch (err) {
-      setErrorMsg(
-        err?.message || 'Emma hit a snag while forging your variant. No tokens were deducted.'
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    await requestVariantBlueprint();
   };
 
   return (
@@ -241,6 +336,7 @@ export default function CreateVariantModal({
         </div>
 
         <form onSubmit={handleSubmit} className="variant-modal-form">
+          <div className="variant-modal-body">
           {/* 1. What's different about this version? */}
           <div className="variant-form-group">
             <label htmlFor="variant-changes-input" className="variant-form-label">
@@ -555,6 +651,7 @@ export default function CreateVariantModal({
               ⚠️ {errorMsg}
             </div>
           )}
+          </div>
 
           <div className="variant-modal-actions">
             <button
@@ -577,13 +674,28 @@ export default function CreateVariantModal({
             >
               {isSubmitting
                 ? imageMode === 'ai'
-                  ? '🧪 Emma is Forging & Painting Variant...'
-                  : '🧪 Emma is Forging Variant & USDA Math...'
-                : `🔀 Create ${includeMicros ? 'Masterpiece ' : ''}Variant (${requiredCost.toFixed(1)} ${requiredCost === 1 ? 'Token' : 'Tokens'})`}
+                  ? 'Forging & Painting...'
+                  : 'Forging Variant...'
+                : `Preview & Forge (${requiredCost.toFixed(1)} ${requiredCost === 1 ? 'Token' : 'Tokens'})`}
             </button>
           </div>
         </form>
       </div>
+
+      <RecipeBlueprintModal
+        isOpen={blueprintModalOpen}
+        isLoadingPreview={blueprintLoading}
+        blueprint={blueprintData}
+        engineMode={imageMode === 'ai' ? 'full' : 'draft'}
+        previewError={blueprintError}
+        onCancel={() => {
+          setBlueprintModalOpen(false);
+          setBlueprintLoading(false);
+          setBlueprintError(null);
+        }}
+        onConfirm={(approved) => executeCreateVariant(approved)}
+        onSkipToDirect={() => executeCreateVariant(null)}
+      />
     </div>
   );
 }
