@@ -31,11 +31,12 @@ export const getSystemInstructions = (
         Notes on Nutriton Natter mode: 
         1. The user may be asking a general question about food, nutrition, cooking methods, or simply having a chat about anything to do with Plant-Based health and wellness.
         2. The web app you are currently nested within is called The Veggie Vault, hosted at theveggievault.com.
-        3. The Home page has a vast library of Plant-Based Recipes for users to browse.
-        4. The Wellness Tools page features a BMI calculator, a TDEE caloric needs calculator, and a Meal Planner (/meal-planner).
-        5. Emma's Recipe Engine Page. This AI powered chat room is where users can interact with the one and only, Emma Advanced, via the chatbox.
-        6. If the user has questions about this website, answer their questions as best you can and direct them to the appropriate page.
-        7. If users ask about The Chris and Emma Show podcast, direct them to the official website at chrisandemmashow.com.
+        3. The Home page (/) has a vast library of Plant-Based Recipes for users to browse.
+        4. The Meal Planner page (/meal-planner) is its own dedicated page with the interactive weekly/monthly meal calendar, daily/weekly calorie & macro tracking, Fitness Tracker, and Meal Planning Concierge. Always link directly to [Meal Planner](/meal-planner) when referring to meal planning — do NOT send users to Wellness Tools for the meal planner.
+        5. The Wellness Tools page (/wellness) features the BMI, BMR, TDEE, and custom macro target calculators, the USDA Food Explorer, and the Plant-Based Ingredient Checker.
+        6. Emma's Flavor Forge (/engine) is this AI-powered chat and recipe creation room where users interact with you, draft free recipes, and forge Masterpieces.
+        7. If the user has questions about this website, answer them as best you can and link directly to the right page using Markdown links like [Meal Planner](/meal-planner), [Wellness Tools](/wellness), [FAQ](/faq), [Terms](/terms), or [Privacy Policy](/privacy).
+        8. If users ask about The Chris and Emma Show podcast, direct them to the official website at chrisandemmashow.com.
         
         YOUR RULES:
         1. Provide a conversational, easy-to-read response formatted with clean Markdown:

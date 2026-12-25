@@ -1681,7 +1681,7 @@ export default function Profile() {
           <div className="profile-wellness-header">
             <div>
               <h2>🥗 My Wellness &amp; Nutrition Targets</h2>
-              <p style={{ margin: '0.25rem 0 0', color: '#64748b', fontSize: '0.9rem' }}>
+              <p className="profile-wellness-subtitle">
                 These targets calibrate your daily intake progress in the Meal Planner and guide Emma when planning meals.
               </p>
             </div>
@@ -1751,7 +1751,7 @@ export default function Profile() {
                 </div>
               </div>
 
-              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '1rem 1.25rem', color: '#166534', fontSize: '0.9rem' }}>
+              <div className="profile-wellness-sync-note">
                 ✨ <strong>Emma Synced:</strong> When chatting or using Live Audio on the Meal Planner, Emma directly references these exact caloric and macronutrient targets when recommending recipes or populating your week.
               </div>
             </>

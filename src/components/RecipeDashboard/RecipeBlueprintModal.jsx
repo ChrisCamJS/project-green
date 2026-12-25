@@ -10,6 +10,7 @@ const RecipeBlueprintModal = ({
   onCancel,
   onConfirm,
   onSkipToDirect = null,
+  inline = false,
 }) => {
   const [title, setTitle] = useState('');
   const [method, setMethod] = useState('');
@@ -46,13 +47,13 @@ const RecipeBlueprintModal = ({
   }, [isOpen, blueprint]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || inline) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onCancel?.();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onCancel]);
+  }, [isOpen, inline, onCancel]);
 
   if (!isOpen) return null;
 
@@ -121,33 +122,24 @@ const RecipeBlueprintModal = ({
 
   const keptCount = ingredients.filter((i) => !i.removed).length;
 
-  return (
-    <div
-      className="blueprint-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="blueprint-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isLoadingPreview) onCancel?.();
-      }}
-    >
-      <div className="blueprint-modal-card">
-        <div className="blueprint-modal-header">
-          <div>
-            <span className="blueprint-modal-kicker">
-              {isMasterpiece ? '✨ Masterpiece Blueprint · 1 Token' : '📝 Recipe Blueprint · Free Draft'}
-            </span>
-            <h3 id="blueprint-modal-title">Review Before Emma Cooks</h3>
-          </div>
-          <button
-            type="button"
-            className="blueprint-close-btn"
-            onClick={onCancel}
-            aria-label="Close preview"
-          >
-            ✕
-          </button>
+  const cardContent = (
+    <div className={`blueprint-modal-card${inline ? ' is-inline-card' : ''}`}>
+      <div className="blueprint-modal-header">
+        <div>
+          <span className="blueprint-modal-kicker">
+            {isMasterpiece ? '✨ Masterpiece Blueprint · 1 Token' : '📝 Recipe Blueprint · Free Draft'}
+          </span>
+          <h3 id={inline ? undefined : 'blueprint-modal-title'}>Review Before Emma Cooks</h3>
         </div>
+        <button
+          type="button"
+          className="blueprint-close-btn"
+          onClick={onCancel}
+          aria-label="Close preview"
+        >
+          ✕
+        </button>
+      </div>
 
         <div className="blueprint-modal-body">
           {isLoadingPreview ? (
@@ -379,6 +371,23 @@ const RecipeBlueprintModal = ({
           )}
         </div>
       </div>
+  );
+
+  if (inline) {
+    return <div className="blueprint-inline-wrapper">{cardContent}</div>;
+  }
+
+  return (
+    <div
+      className="blueprint-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="blueprint-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isLoadingPreview) onCancel?.();
+      }}
+    >
+      {cardContent}
     </div>
   );
 };

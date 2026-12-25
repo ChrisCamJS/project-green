@@ -453,7 +453,30 @@ const Home = () => {
         };
     }, [recipes]);
 
-    if (loading) return <div className={styles.loadingState}>Unlocking the Vault...</div>;
+    if (loading) {
+        return (
+            <div className={styles.homeContainer} aria-busy="true" aria-label="Loading recipes">
+                <div className={styles.skeletonToolbar} />
+                <div className={styles.recipeGrid}>
+                    {Array.from({ length: 6 }).map((_, idx) => (
+                        <div key={idx} className={styles.skeletonCard}>
+                            <div className={styles.skeletonImage} />
+                            <div className={styles.skeletonBody}>
+                                <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
+                                <div className={`${styles.skeletonLine} ${styles.skeletonMeta}`} />
+                                <div className={`${styles.skeletonLine} ${styles.skeletonDesc}`} />
+                                <div className={`${styles.skeletonLine} ${styles.skeletonDescShort}`} />
+                                <div className={styles.skeletonBtnRow}>
+                                    <div className={styles.skeletonBtn} />
+                                    <div className={styles.skeletonBtnSmall} />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    }
     if (error) return <div className={styles.errorState}>{error}</div>;
 
     const activeFeedList = isStoriesFeed ? filteredStories : filteredRecipes;
@@ -655,8 +678,8 @@ const Home = () => {
                             <StoryCard key={story.id || story.slug} story={story} showRecipeTag />
                         ))
                     ) : (
-                        currentItems.map((recipe) => (
-                            <RecipeCard key={recipe.id} recipe={recipe} />
+                        currentItems.map((recipe, index) => (
+                            <RecipeCard key={recipe.id} recipe={recipe} priority={index === 0} />
                         ))
                     )
                 ) : (

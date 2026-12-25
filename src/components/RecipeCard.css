@@ -293,7 +293,7 @@ article.recipe-card {
 }
 
 .sugar-free-badge {
-  background: #b7791f;
+  background: #92400e;
 }
 
 @media (max-width: 639px) {
@@ -382,12 +382,42 @@ html[data-theme='dark'] .recipe-card .recipe-card-content .recipe-title {
   color: #f8fafc;
 }
 
+html[data-theme='dark'] .recipe-description,
 html[data-theme='dark'] .recipe-card-description,
 html[data-theme='dark'] .recipe-card-meta,
+html[data-theme='dark'] .recipe-author,
 html[data-theme='dark'] .recipe-card-author,
+html[data-theme='dark'] .recipe-macros,
 html[data-theme='dark'] .prep-time,
 html[data-theme='dark'] .cook-time {
-  color: #cbd5e1;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme='dark'] .recipe-author-link {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .recipe-author-link:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .recipe-inspired-author {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .recipe-inspired-author-link {
+  color: #a78bfa;
+}
+
+html[data-theme='dark'] .view-recipe-btn {
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .view-recipe-btn:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
 }
 
 html[data-theme='dark'] .recipe-card-connection-pill {

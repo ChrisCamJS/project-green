@@ -47,6 +47,34 @@ export const resolveRecipeImageUrl = (recipeOrPath, apiBaseUrl = import.meta.env
   return `${cleanBase}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
 };
 
+/**
+ * Derives the lightweight *_thumb.webp URL for a resolved recipe image URL.
+ * Returns the original URL unchanged for placeholders, external hosts, data URIs,
+ * OG preview images, or already-thumbnailed paths.
+ */
+export const deriveThumbUrl = (resolvedUrl) => {
+  const url = String(resolvedUrl || '').trim();
+  if (!url || url.startsWith('data:') || url.includes('default-veggie-vault-placeholder') || url.includes('/og-vault-preview.jpg')) {
+    return url;
+  }
+
+  const qIdx = url.indexOf('?');
+  const hIdx = url.indexOf('#');
+  const cut = [qIdx, hIdx].filter((i) => i !== -1).sort((a, b) => a - b)[0];
+  const base = cut !== undefined ? url.slice(0, cut) : url;
+  const suffix = cut !== undefined ? url.slice(cut) : '';
+
+  const match = base.match(/^(.*\/images\/)([^/?#]+)\.(jpg|jpeg|png|webp|gif)$/i);
+  if (!match) return url;
+
+  const [, prefix, stem] = match;
+  if (/_thumb$/i.test(stem) || /^og_/i.test(stem)) {
+    return url;
+  }
+
+  return `${prefix}${stem}_thumb.webp${suffix}`;
+};
+
 const USDA_FOOD_EMOJI_RULES = [
   // Fruits (specific first)
   [/\bbananas?\b/i, '🍌'],

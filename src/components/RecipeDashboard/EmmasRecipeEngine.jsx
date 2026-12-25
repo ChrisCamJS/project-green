@@ -165,6 +165,35 @@ const EmmasRecipeEngine = () => {
     const [imageStyleOptions, setImageStyleOptions] = useState({ ...DEFAULT_IMAGE_STYLE_OPTIONS });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
+    const chatContainerRef = useRef(null);
+    const shouldAutoScrollRef = useRef(true);
+
+    const handleChatScroll = () => {
+        const el = chatContainerRef.current;
+        if (!el) return;
+        const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+        shouldAutoScrollRef.current = distanceFromBottom < 120;
+    };
+
+    useEffect(() => {
+        const isActive = chatHistory.length > 0;
+        document.body.classList.toggle('forge-chat-active', isActive);
+        return () => {
+            document.body.classList.remove('forge-chat-active');
+        };
+    }, [chatHistory.length]);
+
+    useEffect(() => {
+        if (chatHistory.length === 0) {
+            shouldAutoScrollRef.current = true;
+            return;
+        }
+        const el = chatContainerRef.current;
+        if (!el || !shouldAutoScrollRef.current) return;
+        requestAnimationFrame(() => {
+            el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+        });
+    }, [chatHistory.length, isLoading, isGeneratingImage]);
     
     const [followUpText, setFollowUpText] = useState('');
     const [showFollowUpRef, setShowFollowUpRef] = useState(false);
@@ -334,8 +363,15 @@ const EmmasRecipeEngine = () => {
             { role: 'user', parts: apiParts, displayParts }
         ];
 
-        // Clean payload for the Gemini API (strips UI-only displayParts)
-        const apiHistory = updatedHistory.map(({ role, parts }) => ({ role, parts }));
+        // Show the user's message immediately so Emma's typing bubble appears inside the chat thread
+        shouldAutoScrollRef.current = true;
+        setChatHistory(updatedHistory);
+        setCurrentSessionId(activeSessionId);
+
+        // Clean payload for the Gemini API (strips UI-only displayParts and inline blueprint cards)
+        const apiHistory = updatedHistory
+            .filter((msg) => msg.type !== 'blueprint')
+            .map(({ role, parts }) => ({ role, parts }));
 
         try {
             const isChatActive = engineMode === 'chat';
@@ -446,11 +482,107 @@ const EmmasRecipeEngine = () => {
         } catch (err) {
             console.error("Dashboard caught an error:", err);
             setIsGeneratingImage(false);
+            setChatHistory(baseHistory);
             if (!err?.cancelled) {
                 setError(err.message || "Something went wrong. Try again.");
             }
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const buildBlueprintConversationContext = (history = []) => {
+        if (!Array.isArray(history) || history.length === 0) return '';
+
+        const recentTurns = history
+            .filter((msg) => msg && msg.type !== 'blueprint')
+            .slice(-8)
+            .map((msg) => {
+                if (msg.role === 'user') {
+                    const userTextParts = (msg.parts || [])
+                        .filter((part) => part && typeof part.text === 'string')
+                        .map((part) => part.text.trim())
+                        .filter(Boolean);
+                    const fullUserTurn =
+                        userTextParts.join('\n') || msg.displayParts?.userText || '';
+                    if (!fullUserTurn) return null;
+                    const clipped =
+                        fullUserTurn.length > 1200
+                            ? `${fullUserTurn.slice(0, 1200).trim()}... [truncated]`
+                            : fullUserTurn;
+                    return `${currentUserName}: ${clipped}`;
+                }
+
+                const emmaText = (
+                    msg.parts?.[0]?.text ||
+                    msg.displayParts?.recipe ||
+                    msg.displayParts?.commentary ||
+                    ''
+                ).trim();
+                if (!emmaText) return null;
+                const clipped =
+                    emmaText.length > 1200
+                        ? `${emmaText.slice(0, 1200).trim()}... [truncated]`
+                        : emmaText;
+                return `Emma: ${clipped}`;
+            })
+            .filter(Boolean);
+
+        return recentTurns.length > 0
+            ? `\nRecent conversation context (use this if the user refers to what you just discussed):\n${recentTurns.join('\n\n')}`
+            : '';
+    };
+
+    const appendClarificationToChat = async (
+        userRequest,
+        question,
+        formPrefs,
+        baseHistory,
+        sessionId
+    ) => {
+        const activeSessionId =
+            sessionId || currentSessionId || `chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const cleanUserText = String(userRequest || '').trim();
+        const userTurn = cleanUserText
+            ? {
+                  role: 'user',
+                  parts: [{ text: cleanUserText }],
+                  displayParts: { userText: cleanUserText },
+              }
+            : null;
+        const emmaTurn = {
+            role: 'model',
+            engineMode,
+            parts: [{ text: question }],
+            displayParts: { commentary: question, recipe: '' },
+        };
+
+        const nextHistory = [
+            ...(Array.isArray(baseHistory) ? baseHistory : []),
+            ...(userTurn ? [userTurn] : []),
+            emmaTurn,
+        ];
+
+        setBlueprintModalOpen(false);
+        setBlueprintLoading(false);
+        setBlueprintError(null);
+        setPendingForgeRequest(null);
+        setPrefillPrompt('');
+        setShowRecentChats(false);
+        setCurrentSessionId(activeSessionId);
+        setDietaryPrefs(formPrefs);
+        setChatHistory(nextHistory);
+
+        try {
+            const { chats } = await saveChatSession(user?.id, {
+                id: activeSessionId,
+                engineMode,
+                dietaryPrefs: formPrefs,
+                chatHistory: nextHistory,
+            });
+            setRecentChats(chats);
+        } catch (saveErr) {
+            console.warn('Could not save clarification chat turn:', saveErr);
         }
     };
 
@@ -462,19 +594,76 @@ const EmmasRecipeEngine = () => {
         newSessionId,
         options = {}
     ) => {
+        const baseHistory = Array.isArray(options.baseHistory) ? options.baseHistory : [];
+        const cleanRequest = String(userRequest || '').trim();
+        const hasRef = Boolean(
+            String(referenceData?.pastedReference || '').trim() || referenceData?.uploadedDoc
+        );
+        const conversationContext = buildBlueprintConversationContext(baseHistory);
+
+        // Catch completely blank requests with no reference or prior chat context before hitting the API
+        if (!cleanRequest && !hasRef && !conversationContext) {
+            await appendClarificationToChat(
+                '',
+                "I'd love to whip something up for you! What dish, flavor profile, or ingredients are you in the mood for?",
+                formPrefs,
+                baseHistory,
+                newSessionId
+            );
+            return;
+        }
+
+        const blueprintId = `bp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const activeSessionId =
+            newSessionId || currentSessionId || `chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
         setPendingForgeRequest({
+            blueprintId,
             userRequest,
             formPrefs,
             referenceData,
             resolvedStyleOpts,
-            newSessionId,
+            newSessionId: activeSessionId,
             isFollowUp: Boolean(options.isFollowUp),
-            baseHistory: Array.isArray(options.baseHistory) ? options.baseHistory : [],
+            baseHistory,
         });
         setBlueprintData(null);
         setBlueprintError(null);
         setBlueprintLoading(true);
-        setBlueprintModalOpen(true);
+        setBlueprintModalOpen(false);
+
+        const userTurnPreview = {
+            role: 'user',
+            parts: [{ text: cleanRequest || 'Attached reference' }],
+            displayParts: { userText: cleanRequest || 'Attached reference' },
+        };
+        const loadingCard = {
+            role: 'model',
+            type: 'blueprint',
+            blueprintId,
+            engineMode,
+            status: 'loading',
+            blueprint: null,
+            error: null,
+            summary: null,
+            parts: [{ text: 'Sketching recipe blueprint preview...' }],
+            displayParts: { commentary: '', recipe: '' },
+        };
+
+        // Transition immediately into the chat view with the inline blueprint card
+        shouldAutoScrollRef.current = true;
+        setPrefillPrompt('');
+        setShowRecentChats(false);
+        setCurrentSessionId(activeSessionId);
+        setDietaryPrefs(formPrefs);
+        if (!options.isFollowUp) {
+            setRecipeImage(null);
+            setIsGeneratingImage(false);
+            setImageGenFailed(false);
+            setLastImagePrompt('');
+            setImageStyleOptions(resolvedStyleOpts);
+        }
+        setChatHistory([...baseHistory, userTurnPreview, loadingCard]);
 
         const prefFlags = [
             formPrefs?.oilFree ? '100% Oil-Free' : null,
@@ -487,11 +676,17 @@ const EmmasRecipeEngine = () => {
             : '';
 
         const sysPrompt =
-            'You are Emma, a Whole-Food Plant-Based chef. Output ONLY valid JSON with no markdown fences or extra commentary. Schema: ' +
+            'You are Emma, a Whole-Food Plant-Based chef. Output ONLY valid JSON with no markdown fences or extra commentary. ' +
+            'If the user request is blank, gibberish, meaningless, or too vague to know what dish to make — AND there is no clear dish or recipe idea in the recent conversation context or reference text — do NOT invent a random recipe. Instead output: ' +
+            '{"needsClarification":true,"question":"A warm, concise 1-2 sentence question asking what dish or ingredients they would like to make."} ' +
+            'Otherwise, if a dish can be determined from the user request, the recent conversation context, or the reference text, output: ' +
             '{"title":"string","method":"brief cooking method overview (e.g. One-pot stovetop simmer, ~25 mins)","ingredients":[{"name":"ingredient name","amount":"quantity","substitutes":["sub1","sub2","sub3"]}]} ' +
             'Include 6-12 core plant-based ingredients and 2-3 practical WFPB substitutes per ingredient.';
 
-        const userPrompt = `User request: "${userRequest}"\nDietary rules: ${prefFlags || 'Whole-Food Plant-Based'}. ${allergiesNote}${refSnippet}`;
+        const userPrompt =
+            `User request: "${cleanRequest || '(empty)'}"\n` +
+            `Dietary rules: ${prefFlags || 'Whole-Food Plant-Based'}. ${allergiesNote}` +
+            `${refSnippet}${conversationContext}`;
 
         try {
             const raw = await sendChatMessage(
@@ -508,12 +703,40 @@ const EmmasRecipeEngine = () => {
                 throw new Error('Could not parse the recipe preview.');
             }
             const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed?.needsClarification) {
+                const question =
+                    String(parsed.question || '').trim() ||
+                    "I'm not quite sure what you'd like me to make yet! Tell me a dish name, flavor, or a couple of ingredients to get started.";
+                await appendClarificationToChat(
+                    cleanRequest,
+                    question,
+                    formPrefs,
+                    baseHistory,
+                    activeSessionId
+                );
+                return;
+            }
             if (!parsed || !Array.isArray(parsed.ingredients) || parsed.ingredients.length === 0) {
                 throw new Error('Preview returned no ingredients.');
             }
             setBlueprintData(parsed);
+            setChatHistory((prev) =>
+                prev.map((msg) =>
+                    msg.blueprintId === blueprintId
+                        ? { ...msg, status: 'ready', blueprint: parsed, error: null }
+                        : msg
+                )
+            );
         } catch (err) {
-            setBlueprintError(err?.message || 'Unable to generate ingredient preview right now.');
+            const errMsg = err?.message || 'Unable to generate ingredient preview right now.';
+            setBlueprintError(errMsg);
+            setChatHistory((prev) =>
+                prev.map((msg) =>
+                    msg.blueprintId === blueprintId
+                        ? { ...msg, status: 'error', error: errMsg }
+                        : msg
+                )
+            );
         } finally {
             setBlueprintLoading(false);
         }
@@ -522,6 +745,7 @@ const EmmasRecipeEngine = () => {
     const handleConfirmBlueprint = (approved) => {
         if (!pendingForgeRequest) return;
         const {
+            blueprintId,
             userRequest,
             formPrefs,
             referenceData,
@@ -532,6 +756,24 @@ const EmmasRecipeEngine = () => {
         } = pendingForgeRequest;
         setBlueprintModalOpen(false);
         setPendingForgeRequest(null);
+
+        const keptCount = (approved.keptIngredients || []).length;
+        const summaryText = approved.title
+            ? `Approved ${keptCount} ingredient${keptCount === 1 ? '' : 's'} for "${approved.title}"`
+            : `Approved ${keptCount} ingredient${keptCount === 1 ? '' : 's'}`;
+
+        const collapsedCard = {
+            role: 'model',
+            type: 'blueprint',
+            blueprintId,
+            engineMode,
+            status: 'confirmed',
+            blueprint: null,
+            error: null,
+            summary: summaryText,
+            parts: [{ text: summaryText }],
+            displayParts: { commentary: '', recipe: '' },
+        };
 
         const keptList = (approved.keptIngredients || [])
             .map((i) => `${i.amount ? `${i.amount} ` : ''}${i.name}`)
@@ -553,7 +795,6 @@ const EmmasRecipeEngine = () => {
             setPrefillPrompt('');
             setCurrentSessionId(newSessionId);
             setShowRecentChats(false);
-            setChatHistory([]);
             setRecipeImage(null);
             setIsGeneratingImage(false);
             setImageGenFailed(false);
@@ -561,10 +802,11 @@ const EmmasRecipeEngine = () => {
             setImageStyleOptions(resolvedStyleOpts);
         }
 
+        const nextBaseHistory = [...baseHistory, collapsedCard];
         processChatTurn(
             enrichedPrompt,
             formPrefs,
-            isFollowUp ? baseHistory : [],
+            nextBaseHistory,
             newSessionId,
             referenceData,
             resolvedStyleOpts
@@ -574,6 +816,7 @@ const EmmasRecipeEngine = () => {
     const handleSkipBlueprintToDirect = () => {
         if (!pendingForgeRequest) return;
         const {
+            blueprintId,
             userRequest,
             formPrefs,
             referenceData,
@@ -585,11 +828,23 @@ const EmmasRecipeEngine = () => {
         setBlueprintModalOpen(false);
         setPendingForgeRequest(null);
 
+        const collapsedCard = {
+            role: 'model',
+            type: 'blueprint',
+            blueprintId,
+            engineMode,
+            status: 'cancelled',
+            blueprint: null,
+            error: null,
+            summary: 'Skipped preview — generating directly',
+            parts: [{ text: 'Skipped preview — generating directly' }],
+            displayParts: { commentary: '', recipe: '' },
+        };
+
         if (!isFollowUp) {
             setPrefillPrompt('');
             setCurrentSessionId(newSessionId);
             setShowRecentChats(false);
-            setChatHistory([]);
             setRecipeImage(null);
             setIsGeneratingImage(false);
             setImageGenFailed(false);
@@ -597,10 +852,11 @@ const EmmasRecipeEngine = () => {
             setImageStyleOptions(resolvedStyleOpts);
         }
 
+        const nextBaseHistory = [...baseHistory, collapsedCard];
         processChatTurn(
             userRequest,
             formPrefs,
-            isFollowUp ? baseHistory : [],
+            nextBaseHistory,
             newSessionId,
             referenceData,
             resolvedStyleOpts
@@ -608,10 +864,28 @@ const EmmasRecipeEngine = () => {
     };
 
     const handleCancelBlueprint = () => {
+        const bpId = pendingForgeRequest?.blueprintId;
         setBlueprintModalOpen(false);
         setBlueprintLoading(false);
         setBlueprintError(null);
         setPendingForgeRequest(null);
+
+        if (bpId) {
+            setChatHistory((prev) =>
+                prev.map((msg) =>
+                    msg.blueprintId === bpId
+                        ? {
+                              ...msg,
+                              status: 'cancelled',
+                              blueprint: null,
+                              error: null,
+                              summary: 'Blueprint preview cancelled',
+                              parts: [{ text: 'Blueprint preview cancelled' }],
+                          }
+                        : msg
+                )
+            );
+        }
     };
 
     const handleInitialGenerate = (userRequest, formPrefs, referenceData = null, formImageOptions = DEFAULT_IMAGE_STYLE_OPTIONS) => {
@@ -1089,17 +1363,7 @@ const EmmasRecipeEngine = () => {
     }, [filteredRecentChats]);
 
     return (
-        <div className="recipe-dashboard-container">
-            <RecipeBlueprintModal
-                isOpen={blueprintModalOpen}
-                isLoadingPreview={blueprintLoading}
-                blueprint={blueprintData}
-                engineMode={engineMode}
-                previewError={blueprintError}
-                onCancel={handleCancelBlueprint}
-                onConfirm={handleConfirmBlueprint}
-                onSkipToDirect={handleSkipBlueprintToDirect}
-            />
+        <div className={`recipe-dashboard-container${chatHistory.length > 0 ? ' has-active-chat' : ''}`}>
 
             {/* Welcome Modal Restored */}
             {showWelcomeModal && (
@@ -1165,17 +1429,54 @@ const EmmasRecipeEngine = () => {
             )}
 
             <header className="dashboard-header forge-dashboard-header">
-                <button
-                    type="button"
-                    className={`forge-history-trigger-btn ${showRecentChats ? 'active' : ''}`}
-                    onClick={() => setShowRecentChats(true)}
-                    aria-label="Open chat history drawer"
-                    title="Open saved chat history (30-day retention)"
-                >
-                    <span aria-hidden="true">🕒</span>
-                    <span>History</span>
-                    <span className="forge-history-count">{recentChats.length}</span>
-                </button>
+                <div className="forge-header-pill-row">
+                    <button
+                        type="button"
+                        className={`forge-history-trigger-btn forge-compact-pill ${showRecentChats ? 'active' : ''}`}
+                        onClick={() => setShowRecentChats(true)}
+                        aria-label="Open chat history drawer"
+                        title="Open saved chat history (30-day retention)"
+                    >
+                        <span>History</span>
+                        <span className="forge-history-count">{recentChats.length}</span>
+                    </button>
+                    {chatHistory.length > 0 && engineMode !== 'live' && (
+                        <button
+                            type="button"
+                            onClick={handleExportCurrentPdf}
+                            disabled={isLoading}
+                            className="forge-history-trigger-btn forge-compact-pill forge-save-pdf-pill"
+                            title="Download this chat as a formatted PDF (.pdf) file"
+                        >
+                            <span>PDF</span>
+                        </button>
+                    )}
+                    {chatHistory.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={handleResetEngine}
+                            disabled={isLoading}
+                            className="forge-history-trigger-btn forge-compact-pill forge-new-chat-pill"
+                            title="Start a new chat"
+                            aria-label="Start a new chat"
+                        >
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                            </svg>
+                        </button>
+                    )}
+                </div>
                 <h2>Emma's Flavor Forge</h2>
                 <p>Plant-based masterpieces, custom-forged for your exact cravings and dietary quirks.</p>
                 {user?.allergies && (
@@ -1296,36 +1597,6 @@ const EmmasRecipeEngine = () => {
             {error && (
                 <div className="error-banner">
                     <p><strong>Oi!</strong> {error}</p>
-                </div>
-            )}
-
-            {chatHistory.length > 0 && engineMode !== 'live' && (
-                <div className="action-row top-action">
-                    <button
-                        type="button"
-                        onClick={handleExportCurrentPdf}
-                        disabled={isLoading}
-                        className="chat-tool-btn export-pdf-btn"
-                        title="Download this chat as a formatted PDF (.pdf) file"
-                    >
-                        <span className="top-action-btn-icon" aria-hidden="true">📕 </span>Save PDF
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setShowRecentChats((prev) => !prev)}
-                        disabled={isLoading}
-                        className={`chat-tool-btn recent-chats-btn ${showRecentChats ? 'active' : ''}`}
-                        title="Browse recent chats saved in your account for 30 days"
-                    >
-                        <span className="top-action-btn-icon" aria-hidden="true">🕒 </span>Recent Chats ({recentChats.length})
-                    </button>
-                    <button 
-                        onClick={handleResetEngine}
-                        disabled={isLoading}
-                        className="new-chat-btn"
-                    >
-                        New Chat
-                    </button>
                 </div>
             )}
 
@@ -1501,8 +1772,43 @@ const EmmasRecipeEngine = () => {
             </aside>
 
             {/* Chat Container Restored! */}
-            <div className="chat-container">
+            <div
+                ref={chatContainerRef}
+                onScroll={handleChatScroll}
+                className="chat-container"
+            >
                 {chatHistory.map((msg, index) => {
+                    if (msg.type === 'blueprint') {
+                        const isActiveCard =
+                            pendingForgeRequest?.blueprintId === msg.blueprintId &&
+                            (msg.status === 'loading' || msg.status === 'ready' || msg.status === 'error');
+                        if (isActiveCard) {
+                            return (
+                                <RecipeBlueprintModal
+                                    key={msg.blueprintId || index}
+                                    inline={true}
+                                    isOpen={true}
+                                    isLoadingPreview={msg.status === 'loading'}
+                                    blueprint={msg.blueprint}
+                                    engineMode={msg.engineMode || engineMode}
+                                    previewError={msg.status === 'error' ? msg.error : null}
+                                    onCancel={handleCancelBlueprint}
+                                    onConfirm={handleConfirmBlueprint}
+                                    onSkipToDirect={handleSkipBlueprintToDirect}
+                                />
+                            );
+                        }
+                        const isConfirmed = msg.status === 'confirmed';
+                        return (
+                            <div
+                                key={msg.blueprintId || index}
+                                className={`blueprint-collapsed-chip ${isConfirmed ? 'is-confirmed' : 'is-cancelled'}`}
+                            >
+                                <span aria-hidden="true">{isConfirmed ? '✅' : '✕'}</span>
+                                <span>{msg.summary || (isConfirmed ? 'Blueprint approved' : 'Blueprint preview closed')}</span>
+                            </div>
+                        );
+                    }
                     if (msg.role === 'user') {
                         const userDisplayText = msg.displayParts?.userText || msg.parts?.[0]?.text || '';
                         const rawBadges = msg.displayParts?.referenceBadges || [];
@@ -1807,17 +2113,6 @@ const EmmasRecipeEngine = () => {
                             <div className="forge-composer-left-tools">
                                 <button
                                     type="button"
-                                    onClick={handleResetEngine}
-                                    disabled={isLoading}
-                                    className="forge-row-new-chat-btn"
-                                    title="Start a new chat"
-                                >
-                                    New Chat
-                                </button>
-                            </div>
-                            <div className="forge-composer-center-tools">
-                                <button
-                                    type="button"
                                     className={`forge-row-live-btn ${showInlineLiveChat ? 'active' : ''}`}
                                     onClick={handleToggleInlineLiveChat}
                                     disabled={isLoading}
@@ -1826,6 +2121,7 @@ const EmmasRecipeEngine = () => {
                                     {showInlineLiveChat ? '🛑 Close Live' : '🎙️ Live'}
                                 </button>
                             </div>
+                            <div className="forge-composer-center-tools" />
                             <div className="forge-composer-right-send">
                                 <label
                                     className={`forge-row-tool-btn ${hasFollowUpRef ? 'has-ref' : ''} ${(isLoading || isParsingFollowUpFile) ? 'disabled' : ''}`}

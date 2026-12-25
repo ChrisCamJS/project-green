@@ -83,6 +83,23 @@ const AdminDashboard = () => {
   });
   const batchUsdaCancelRef = useRef(false);
 
+  // --- Batch Image Optimization (WebP Thumbnails) State ---
+  const [batchImgScope, setBatchImgScope] = useState('all'); // 'all' | 'public' | 'masterpieces'
+  const [batchImgForce, setBatchImgForce] = useState(false);
+  const [batchImgRunning, setBatchImgRunning] = useState(false);
+  const [batchImgProgress, setBatchImgProgress] = useState({
+    total: 0,
+    completed: 0,
+    created: 0,
+    skipped: 0,
+    failed: 0,
+    savedBytes: 0,
+    currentLabel: '',
+    errors: [],
+  });
+  const batchImgCancelRef = useRef(false);
+  const [avatarOptRunning, setAvatarOptRunning] = useState(false);
+
   const loadAdminStories = useCallback(async () => {
     try {
       const data = await api.getAdminStories();
@@ -206,6 +223,138 @@ const AdminDashboard = () => {
 
   const handleStopBatchUsda = () => {
     batchUsdaCancelRef.current = true;
+  };
+
+  const formatSavedBytes = (bytes) => {
+    const num = Number(bytes) || 0;
+    if (num >= 1024 * 1024) {
+      return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+    }
+    return `${Math.round(num / 1024)} KB`;
+  };
+
+  const handleStartBatchImageOptimize = async () => {
+    if (batchImgRunning || recipes.length === 0) return;
+
+    const targetRecipes = recipes.filter((r) => {
+      if (batchImgScope === 'public') {
+        return Boolean(r.is_public ?? r.isPublic);
+      }
+      if (batchImgScope === 'masterpieces') {
+        return Boolean(r.isMasterpiece || r.is_masterpiece);
+      }
+      return true;
+    });
+
+    if (targetRecipes.length === 0) {
+      addToast('No recipes match that scope.', 'error');
+      return;
+    }
+
+    batchImgCancelRef.current = false;
+    setBatchImgRunning(true);
+    setBatchImgProgress({
+      total: targetRecipes.length,
+      completed: 0,
+      created: 0,
+      skipped: 0,
+      failed: 0,
+      savedBytes: 0,
+      currentLabel: '',
+      errors: [],
+    });
+
+    let created = 0;
+    let skipped = 0;
+    let failed = 0;
+    let savedBytes = 0;
+    const errors = [];
+
+    for (let i = 0; i < targetRecipes.length; i++) {
+      if (batchImgCancelRef.current) break;
+      const r = targetRecipes[i];
+      const label = `#${r.id} ${r.title || 'Recipe'}`;
+
+      setBatchImgProgress({
+        total: targetRecipes.length,
+        completed: i,
+        created,
+        skipped,
+        failed,
+        savedBytes,
+        currentLabel: label,
+        errors: [...errors],
+      });
+
+      try {
+        const res = await api.optimizeAdminRecipeImage(r.id, batchImgForce);
+        if (!res?.success) {
+          failed++;
+          errors.push(`${label}: ${res?.message || 'Optimization failed'}`);
+        } else if (res.status === 'created') {
+          created++;
+          savedBytes += Number(res.saved_bytes) || 0;
+        } else if (res.status === 'skipped') {
+          skipped++;
+        } else if (res.status === 'missing') {
+          skipped++;
+        } else {
+          failed++;
+          errors.push(`${label}: ${res.message || res.status || 'Optimization failed'}`);
+        }
+      } catch (err) {
+        failed++;
+        errors.push(`${label}: ${err?.message || 'Request failed'}`);
+      }
+
+      setBatchImgProgress({
+        total: targetRecipes.length,
+        completed: i + 1,
+        created,
+        skipped,
+        failed,
+        savedBytes,
+        currentLabel: i + 1 >= targetRecipes.length ? '' : label,
+        errors: [...errors],
+      });
+
+      if (!batchImgCancelRef.current && i + 1 < targetRecipes.length) {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+    }
+
+    setBatchImgRunning(false);
+    const wasCancelled = batchImgCancelRef.current;
+    addToast(
+      wasCancelled
+        ? `Image optimization stopped (${created} created, ${skipped} skipped, ${failed} failed).`
+        : `Image optimization complete! ${created} WebP thumbnails created (${formatSavedBytes(savedBytes)} saved), ${skipped} skipped${failed > 0 ? `, ${failed} failed` : ''}.`,
+      failed > 0 && created === 0 && skipped === 0 ? 'error' : 'success'
+    );
+  };
+
+  const handleStopBatchImageOptimize = () => {
+    batchImgCancelRef.current = true;
+  };
+
+  const handleOptimizeAvatars = async () => {
+    if (avatarOptRunning) return;
+    setAvatarOptRunning(true);
+    try {
+      const res = await api.optimizeAdminAvatars();
+      if (res?.success) {
+        addToast(
+          `Avatars optimized: ${res.optimized} converted (${formatSavedBytes(res.saved_bytes)} saved), ${res.skipped} skipped${res.failed > 0 ? `, ${res.failed} failed` : ''}.`,
+          res.failed > 0 && res.optimized === 0 ? 'error' : 'success'
+        );
+      } else {
+        addToast(res?.message || 'Avatar optimization failed.', 'error');
+      }
+    } catch (err) {
+      addToast(err?.message || 'Avatar optimization failed.', 'error');
+    } finally {
+      setAvatarOptRunning(false);
+    }
   };
 
   const loadInvites = useCallback(async () => {
@@ -936,6 +1085,129 @@ const AdminDashboard = () => {
                       </summary>
                       <ul style={{ margin: '0.35rem 0 0 1rem', maxHeight: '140px', overflowY: 'auto' }}>
                         {batchUsdaProgress.errors.map((errLine, idx) => (
+                          <li key={idx}>{errLine}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Batch Optimize Recipe Images Bar */}
+            <div
+              className={styles.manageFilterToolbar}
+              style={{ marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem' }}>
+                <div>
+                  <strong style={{ fontSize: '0.95rem' }}>🖼️ Batch Optimize Recipe Images (WebP)</strong>
+                  <div style={{ fontSize: '0.8rem', opacity: 0.78 }}>
+                    Generates 640px <code>_thumb.webp</code> card thumbnails while keeping full-size originals for recipe pages &amp; zoom.
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontSize: '0.8rem',
+                      opacity: 0.85,
+                      cursor: batchImgRunning ? 'not-allowed' : 'pointer',
+                    }}
+                    title="Regenerate thumbnails even if they already exist"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={batchImgForce}
+                      onChange={(e) => setBatchImgForce(e.target.checked)}
+                      disabled={batchImgRunning}
+                    />
+                    Force rebuild
+                  </label>
+                  <ThemedSelect
+                    value={batchImgScope}
+                    onChange={(e) => setBatchImgScope(e.target.value)}
+                    disabled={batchImgRunning}
+                    aria-label="Batch image optimization scope"
+                    style={{ minWidth: '175px' }}
+                  >
+                    <option value="all">All Recipes ({recipes.length})</option>
+                    <option value="public">
+                      Public Only ({recipes.filter((r) => Boolean(r.is_public ?? r.isPublic)).length})
+                    </option>
+                    <option value="masterpieces">
+                      Masterpieces Only ({recipes.filter((r) => Boolean(r.isMasterpiece || r.is_masterpiece)).length})
+                    </option>
+                  </ThemedSelect>
+                  {!batchImgRunning ? (
+                    <button
+                      type="button"
+                      className={styles.batchActionBtn}
+                      onClick={handleStartBatchImageOptimize}
+                      disabled={recipes.length === 0}
+                    >
+                      Optimize All
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.batchStopBtn}
+                      onClick={handleStopBatchImageOptimize}
+                    >
+                      Stop Batch
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={styles.batchActionBtn}
+                    onClick={handleOptimizeAvatars}
+                    disabled={avatarOptRunning || batchImgRunning}
+                    title="Compress all existing user avatars to 256px WebP"
+                  >
+                    {avatarOptRunning ? 'Optimizing Avatars...' : 'Optimize Avatars'}
+                  </button>
+                </div>
+              </div>
+
+              {(batchImgRunning || batchImgProgress.total > 0) && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 600 }}>
+                    <span>
+                      {batchImgRunning
+                        ? `Optimizing ${batchImgProgress.currentLabel}...`
+                        : `Finished (${batchImgProgress.created} created, ${batchImgProgress.skipped} skipped, ${batchImgProgress.failed} failed${batchImgProgress.savedBytes > 0 ? ` · ${formatSavedBytes(batchImgProgress.savedBytes)} saved` : ''})`}
+                    </span>
+                    <span>
+                      {batchImgProgress.completed} / {batchImgProgress.total}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '8px',
+                      borderRadius: '999px',
+                      background: 'rgba(148, 163, 184, 0.25)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${batchImgProgress.total > 0 ? Math.round((batchImgProgress.completed / batchImgProgress.total) * 100) : 0}%`,
+                        height: '100%',
+                        background: batchImgProgress.failed > 0 && batchImgProgress.created === 0 && batchImgProgress.skipped === 0 ? '#ef4444' : '#22c55e',
+                        transition: 'width 0.2s ease',
+                      }}
+                    />
+                  </div>
+                  {batchImgProgress.errors.length > 0 && (
+                    <details style={{ fontSize: '0.78rem', marginTop: '0.2rem' }}>
+                      <summary style={{ cursor: 'pointer', color: '#f87171', fontWeight: 600 }}>
+                        View {batchImgProgress.errors.length} failed item(s)
+                      </summary>
+                      <ul style={{ margin: '0.35rem 0 0 1rem', maxHeight: '140px', overflowY: 'auto' }}>
+                        {batchImgProgress.errors.map((errLine, idx) => (
                           <li key={idx}>{errLine}</li>
                         ))}
                       </ul>

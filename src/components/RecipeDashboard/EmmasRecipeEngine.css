@@ -13,6 +13,182 @@
   min-height: calc(100svh - 96px);
 }
 
+/* Phase 1: Locked viewport chat shell when a conversation is active */
+html:has(body.forge-chat-active),
+body.forge-chat-active {
+  overflow: hidden;
+}
+
+body.forge-chat-active .vault-footer {
+  display: none !important;
+}
+
+.recipe-dashboard-container.has-active-chat {
+  box-sizing: border-box;
+  height: calc(100dvh - 76px);
+  max-height: calc(100dvh - 76px);
+  min-height: 460px;
+  margin-bottom: 0;
+  padding-bottom: 0.75rem;
+  overflow: hidden;
+}
+
+.recipe-dashboard-container.has-active-chat .dashboard-header {
+  flex-shrink: 0;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+}
+
+.recipe-dashboard-container.has-active-chat .dashboard-header h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.forge-header-pill-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.forge-header-pill-row .forge-history-trigger-btn {
+  position: static;
+  margin: 0;
+}
+
+.forge-compact-pill {
+  padding: 0.28rem 0.7rem !important;
+  font-size: 0.78rem !important;
+  gap: 0.35rem !important;
+  min-height: 28px;
+}
+
+.forge-new-chat-pill {
+  padding: 0.28rem 0.55rem !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.forge-new-chat-pill:hover:not(:disabled) {
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.forge-save-pdf-pill:hover:not(:disabled) {
+  border-color: #8b5cf6;
+  color: #6d28d9;
+}
+
+.forge-save-pdf-pill:disabled,
+.forge-new-chat-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html[data-theme='dark'] .forge-save-pdf-pill:hover:not(:disabled) {
+  border-color: #a78bfa;
+  color: #ddd6fe;
+}
+
+html[data-theme='dark'] .forge-new-chat-pill:hover:not(:disabled) {
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+.recipe-dashboard-container.has-active-chat .action-row.top-action {
+  flex-shrink: 0;
+  margin-bottom: 0.25rem;
+}
+
+.recipe-dashboard-container.has-active-chat .chat-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.25rem 1rem 0.1rem;
+  overscroll-behavior: contain;
+  /* Sleek slim scrollbar (Firefox) */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+.recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+.recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.6);
+}
+
+.recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+html[data-theme='dark'] .recipe-dashboard-container.has-active-chat .chat-container {
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+html[data-theme='dark'] .recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.28);
+}
+
+html[data-theme='dark'] .recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.5);
+}
+
+.recipe-dashboard-container.has-active-chat .follow-up-form-wrapper {
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .recipe-dashboard-container.has-active-chat {
+    height: calc(100dvh - 68px);
+    max-height: calc(100dvh - 68px);
+    margin: 0.25rem auto 0;
+    padding: 0.75rem 0.75rem 0.6rem;
+    border-radius: 10px 10px 0 0;
+  }
+
+  /* Native app feel on mobile: hide scrollbar while keeping smooth touch scrolling */
+  .recipe-dashboard-container.has-active-chat .chat-container {
+    padding-right: 0.1rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .recipe-dashboard-container.has-active-chat .chat-container::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .recipe-dashboard-container.has-active-chat .dashboard-header {
+    margin-bottom: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+
+  .recipe-dashboard-container.has-active-chat .dashboard-header h2 {
+    font-size: 1.25rem;
+  }
+}
+
 .dashboard-header {
   text-align: center;
   margin-bottom: 2rem;
@@ -2077,6 +2253,108 @@ html[data-theme='dark'] .follow-up-inline-ref-btn.active {
 
 .gdrive-open-drive-link:hover {
   text-decoration: underline;
+}
+
+.gdrive-picker-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.78rem 1rem;
+  margin-bottom: 0.55rem;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.gdrive-picker-btn:hover:not(:disabled) {
+  border-color: #2f855a;
+  background: #f0fdf4;
+  transform: translateY(-1px);
+}
+
+.gdrive-picker-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.gdrive-config-note {
+  margin: 0 0 0.55rem;
+  font-size: 0.76rem;
+  color: #64748b;
+  text-align: center;
+}
+
+.gdrive-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.35rem 0 0.75rem;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gdrive-divider::before,
+.gdrive-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+html[data-theme='dark'] .gdrive-picker-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .gdrive-picker-btn:hover:not(:disabled) {
+  background: rgba(20, 83, 45, 0.35);
+  border-color: #22c55e;
+}
+
+html[data-theme='dark'] .gdrive-config-note,
+html[data-theme='dark'] .gdrive-divider {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .gdrive-divider::before,
+html[data-theme='dark'] .gdrive-divider::after {
+  background: #334155;
+}
+
+/* Ensure Google Drive Picker always renders above headers, modals, and Floating Emma */
+.picker-dialog-bg {
+  z-index: 9998 !important;
+}
+
+.picker-dialog {
+  z-index: 9999 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+html[data-theme='dark'] .picker-dialog-bg {
+  background-color: rgba(2, 6, 23, 0.72) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 1 !important;
+}
+
+html[data-theme='dark'] .picker-dialog {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
 }
 
 /* --- Mobile Extra Context Modal --- */

@@ -40,7 +40,7 @@ async function fetchWrapper(endpoint, options = {}) {
             const isBackgroundCheck =
                 endpoint === '/notifications' ||
                 endpoint === '/users/following' ||
-                endpoint === '/meal-plans/recipes';
+                endpoint.startsWith('/meal-plans/recipes');
             if (response.status === 401 && endpoint !== '/login' && endpoint !== '/register' && !isBackgroundCheck) {
                 localStorage.removeItem('vault_user');
                 const currentPath =
@@ -415,8 +415,8 @@ export const api = {
         });
     },
 
-    getPlannableRecipes: () => {
-        return fetchWrapper('/meal-plans/recipes', {
+    getPlannableRecipes: ({ lite = false } = {}) => {
+        return fetchWrapper(lite ? '/meal-plans/recipes?lite=1' : '/meal-plans/recipes', {
             method: 'GET',
             cache: 'no-store',
         });
@@ -660,6 +660,19 @@ export const api = {
         });
     },
 
+    optimizeAdminRecipeImage: (recipeId, force = false) => {
+        return fetchWrapper('/admin/recipes/optimize-image', {
+            method: 'POST',
+            body: JSON.stringify({ recipe_id: recipeId, force: Boolean(force) }),
+        });
+    },
+
+    optimizeAdminAvatars: () => {
+        return fetchWrapper('/admin/avatars/optimize', {
+            method: 'POST',
+        });
+    },
+
     calculateNutritionFromIngredients: (ingredients, yields = '4 servings', title = '') => {
         return fetchWrapper('/recipes/calculate-nutrition', {
             method: 'POST',
@@ -771,10 +784,13 @@ export const api = {
         });
     },
 
-    fetchGoogleDriveFile: (url) => {
+    fetchGoogleDriveFile: (urlOrPayload) => {
+        const body = typeof urlOrPayload === 'string'
+            ? { url: urlOrPayload }
+            : (urlOrPayload || {});
         return fetchWrapper('/ai/google-drive-fetch', {
             method: 'POST',
-            body: JSON.stringify({ url }),
+            body: JSON.stringify(body),
         });
     },
 

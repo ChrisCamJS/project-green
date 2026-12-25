@@ -5,7 +5,7 @@ import StarRating from './StarRating';
 import FavoriteButton from './FavoriteButton';
 import UserHoverFollow from './UserHoverFollow';
 import VariantBadge from './VariantBadge';
-import { resolveRecipeImageUrl } from '../utils/mealPlanUtils';
+import { resolveRecipeImageUrl, deriveThumbUrl } from '../utils/mealPlanUtils';
 import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
 
 /**
@@ -14,7 +14,7 @@ import { getRecipeDietaryFlags } from '../utils/dietaryUtils';
  * @param {Object} recipe - The recipe data object
  */
 
-const RecipeCard = ({ recipe }) => {
+const RecipeCard = ({ recipe, priority = false }) => {
     // Destructuring API payload
     const { 
         id, 
@@ -63,6 +63,7 @@ const RecipeCard = ({ recipe }) => {
 
     const recipeLink = `/recipe/${recipe.id}`;
     const fullImageUrl = resolveRecipeImageUrl(recipe);
+    const thumbImageUrl = deriveThumbUrl(fullImageUrl);
 
     const handleAddToMealPlan = () => {
         window.dispatchEvent(
@@ -75,12 +76,20 @@ const RecipeCard = ({ recipe }) => {
             <div className='recipe-card-image' title={recipe.title}>
                 <Link to={recipeLink} className="recipe-card-image-link" aria-label={recipe.title}>
                     <img
-                        src={fullImageUrl}
+                        src={thumbImageUrl}
                         alt={title}
-                        loading="lazy"
+                        loading={priority ? 'eager' : 'lazy'}
+                        fetchPriority={priority ? 'high' : undefined}
                         decoding="async"
                         onError={(e) => {
-                            e.currentTarget.src = '/og-vault-preview.jpg';
+                            const img = e.currentTarget;
+                            if (!img.dataset.fallbackFull && thumbImageUrl !== fullImageUrl) {
+                                img.dataset.fallbackFull = '1';
+                                img.src = fullImageUrl;
+                            } else if (!img.dataset.fallbackDefault) {
+                                img.dataset.fallbackDefault = '1';
+                                img.src = '/og-vault-preview.jpg';
+                            }
                         }}
                     />
                 </Link>

@@ -635,6 +635,21 @@
   margin: 0;
 }
 
+.profile-wellness-subtitle {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.profile-wellness-sync-note {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  color: #166534;
+  font-size: 0.9rem;
+}
+
 .profile-wellness-actions {
   display: flex;
   gap: 0.75rem;
@@ -1162,6 +1177,59 @@ html[data-theme='dark'] .profile-wellness-empty {
 html[data-theme='dark'] .profile-empty-recipes p,
 html[data-theme='dark'] .profile-wellness-empty p {
   color: #94a3b8;
+}
+
+html[data-theme='dark'] .profile-wellness-card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .profile-wellness-header {
+  border-bottom-color: #334155;
+}
+
+html[data-theme='dark'] .profile-wellness-header h2 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .profile-wellness-subtitle {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .profile-wellness-btn.secondary {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .profile-wellness-btn.secondary:hover {
+  background: #334155;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .profile-wellness-chip {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .profile-wellness-chip .chip-label {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .profile-wellness-chip .chip-val {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .profile-wellness-chip .chip-sub {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .profile-wellness-sync-note {
+  background: rgba(20, 83, 45, 0.32);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #bbf7d0;
 }
 
 .profile-push-status {
