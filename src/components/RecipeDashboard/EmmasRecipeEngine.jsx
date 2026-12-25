@@ -35,7 +35,6 @@ import {
 } from '../../utils/chatStorage';
 import { exportChatToTxt, exportChatToPdf } from '../../utils/chatExport';
 import { useEmmaVoice } from '../../hooks/useEmmaVoice';
-import { useEmmaSuggestionsVisibility } from '../../hooks/useEmmaSuggestionsVisibility';
 import { useAuth } from '../../context/AuthContext';
 import { showAlert } from '../../utils/alertModal';
 import RecipeForm from './RecipeForm';
@@ -52,7 +51,6 @@ const EmmasRecipeEngine = () => {
     const currentUserName = user?.username || 'Love';
 
     const { speechState, handleSpeak } = useEmmaVoice();
-    const [showSuggestions, toggleSuggestions] = useEmmaSuggestionsVisibility();
 
     const [chatHistory, setChatHistory] = useState([]);
     const [currentSessionId, setCurrentSessionId] = useState(null);
@@ -1542,55 +1540,6 @@ const EmmasRecipeEngine = () => {
                         initialPrompt={prefillPrompt}
                         shouldFocusPrompt={prefillKey > 0}
                     />
-                    <div className="forge-starter-section">
-                        <div className="forge-starter-toggle-row">
-                            <button
-                                type="button"
-                                className="forge-suggestions-toggle-btn"
-                                onClick={toggleSuggestions}
-                                aria-expanded={showSuggestions}
-                            >
-                                {showSuggestions ? 'Hide suggestions' : 'Show suggestions'}
-                            </button>
-                        </div>
-                        {showSuggestions && (
-                            <div className="forge-starter-chips" aria-label="Quick starter prompts">
-                                <button
-                                    type="button"
-                                    className="forge-starter-chip"
-                                    onClick={() => {
-                                        handleModeChange('chat');
-                                        setPrefillPrompt('What are the best oil-free ways to roast crispy vegetables?');
-                                        setPrefillKey((k) => k + 1);
-                                    }}
-                                >
-                                    💬 Crisp oil-free veggies
-                                </button>
-                                <button
-                                    type="button"
-                                    className="forge-starter-chip"
-                                    onClick={() => {
-                                        handleModeChange('draft');
-                                        setPrefillPrompt('A cozy 30-minute red lentil & tomato soup');
-                                        setPrefillKey((k) => k + 1);
-                                    }}
-                                >
-                                    📝 30-min lentil soup draft
-                                </button>
-                                <button
-                                    type="button"
-                                    className="forge-starter-chip"
-                                    onClick={() => {
-                                        handleModeChange('full');
-                                        setPrefillPrompt('Creamy Tuscan white bean pasta with spinach & garlic');
-                                        setPrefillKey((k) => k + 1);
-                                    }}
-                                >
-                                    ✨ Tuscan bean pasta
-                                </button>
-                            </div>
-                        )}
-                    </div>
                 </div>
             )}
 

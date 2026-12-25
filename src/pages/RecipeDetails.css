@@ -1843,6 +1843,168 @@ button.recipe-instruction-number:hover {
   gap: 1.5rem;
 }
 
+.recipe-suggested-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.recipe-suggested-header-row .recipe-suggested-heading {
+  margin: 0;
+  text-align: left;
+}
+
+.recipe-suggested-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.recipe-slider-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.recipe-slider-nav-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.recipe-slider-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.recipe-suggested-slider {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.25rem 0.15rem 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+.recipe-suggested-slider::-webkit-scrollbar {
+  height: 6px;
+}
+
+.recipe-suggested-slider::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.recipe-suggested-slider::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+.recipe-suggested-slide {
+  flex: 0 0 280px;
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.recipe-suggested-slide > * {
+  width: 100%;
+}
+
+.recipe-suggested-slide .recipe-author-row {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.recipe-suggested-slide .recipe-author-stack {
+  align-items: center;
+  text-align: center;
+}
+
+.recipe-suggested-slide .recipe-author {
+  text-align: center;
+}
+
+.recipe-suggested-slide .recipe-stats {
+  margin-top: 0;
+}
+
+.recipe-suggested-slide .recipe-card-content {
+  padding-bottom: 18px;
+}
+
+.recipe-suggested-slide .recipe-card-actions {
+  margin-top: auto;
+}
+
+@media (max-width: 600px) {
+  .recipe-suggested-header-row .recipe-suggested-heading {
+    font-size: 1.1rem;
+  }
+
+  .recipe-suggested-nav {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .recipe-slider-nav-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 1.2rem;
+  }
+
+  .recipe-suggested-slider {
+    gap: 0.85rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .recipe-suggested-slider::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
+  .recipe-suggested-slide {
+    flex: 0 0 82%;
+  }
+}
+
+html[data-theme='dark'] .recipe-slider-nav-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .recipe-slider-nav-btn:hover:not(:disabled) {
+  background: #334155;
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .recipe-suggested-slider {
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+html[data-theme='dark'] .recipe-suggested-slider::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.28);
+}
+
 /* --- Inline Recipe Title Editing --- */
 .title-row {
   display: flex;

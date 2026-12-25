@@ -15,9 +15,12 @@ a.user-hover-follow-trigger:hover {
 
 .user-hover-follow-popover {
     position: absolute;
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     bottom: calc(100% + 6px);
     min-width: 190px;
+    max-width: min(260px, calc(100vw - 2rem));
+    box-sizing: border-box;
     background: #ffffff;
     color: #1f2937;
     border: 1px solid #d1d5db;
@@ -104,4 +107,36 @@ a.user-hover-follow-trigger:hover {
 .user-hover-follow-profile-link:hover {
     color: #2e7d32;
     text-decoration: underline;
+}
+
+/* Dark mode */
+html[data-theme='dark'] .user-hover-follow-popover {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .user-hover-follow-name {
+    color: #f8fafc;
+}
+
+html[data-theme='dark'] .user-hover-follow-btn.following {
+    background: rgba(22, 163, 74, 0.18);
+    color: #86efac;
+    border-color: rgba(74, 222, 128, 0.45);
+}
+
+html[data-theme='dark'] .user-hover-follow-btn.following:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.45);
+}
+
+html[data-theme='dark'] .user-hover-follow-profile-link {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .user-hover-follow-profile-link:hover {
+    color: #4ade80;
 }

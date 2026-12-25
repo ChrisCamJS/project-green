@@ -279,6 +279,9 @@ const RecipeDetails = () => {
   const [isChatting, setIsChatting] = useState(false);
   const [showLiveChat, setShowLiveChat] = useState(false);
   const [publishedCatalog, setPublishedCatalog] = useState([]);
+  const similarSliderRef = useRef(null);
+  const [canScrollSimilarLeft, setCanScrollSimilarLeft] = useState(false);
+  const [canScrollSimilarRight, setCanScrollSimilarRight] = useState(false);
 
   const similarRecipes = useMemo(() => {
     if (!recipe || !Array.isArray(publishedCatalog) || publishedCatalog.length === 0) {
@@ -313,9 +316,29 @@ const RecipeDetails = () => {
         return { item, score };
       })
       .sort((a, b) => b.score - a.score)
-      .slice(0, 4)
+      .slice(0, 8)
       .map((entry) => entry.item);
   }, [recipe, publishedCatalog]);
+
+  const updateSimilarScrollButtons = useCallback(() => {
+    const el = similarSliderRef.current;
+    if (!el) return;
+    setCanScrollSimilarLeft(el.scrollLeft > 4);
+    setCanScrollSimilarRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateSimilarScrollButtons();
+    window.addEventListener('resize', updateSimilarScrollButtons);
+    return () => window.removeEventListener('resize', updateSimilarScrollButtons);
+  }, [similarRecipes, updateSimilarScrollButtons]);
+
+  const handleScrollSimilar = (direction) => {
+    const el = similarSliderRef.current;
+    if (!el) return;
+    const step = Math.max(280, Math.round(el.clientWidth * 0.8));
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     let active = true;
@@ -2427,10 +2450,38 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
 
       {similarRecipes.length > 0 && (
         <section className="recipe-suggested-section no-print" aria-label="Similar and suggested recipes">
-          <h2 className="recipe-suggested-heading">🍽️ Similar &amp; Suggested Recipes</h2>
-          <div className="recipe-suggested-grid">
+          <div className="recipe-suggested-header-row">
+            <h2 className="recipe-suggested-heading">🍽️ Similar &amp; Suggested Recipes</h2>
+            <div className="recipe-suggested-nav" aria-label="Slider navigation">
+              <button
+                type="button"
+                className="recipe-slider-nav-btn"
+                onClick={() => handleScrollSimilar(-1)}
+                disabled={!canScrollSimilarLeft}
+                aria-label="Scroll similar recipes left"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="recipe-slider-nav-btn"
+                onClick={() => handleScrollSimilar(1)}
+                disabled={!canScrollSimilarRight}
+                aria-label="Scroll similar recipes right"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+          <div
+            ref={similarSliderRef}
+            onScroll={updateSimilarScrollButtons}
+            className="recipe-suggested-slider"
+          >
             {similarRecipes.map((item) => (
-              <RecipeCard key={item.id} recipe={item} />
+              <div key={item.id} className="recipe-suggested-slide">
+                <RecipeCard recipe={item} />
+              </div>
             ))}
           </div>
         </section>
