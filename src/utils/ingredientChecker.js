@@ -57,7 +57,11 @@ const OIL_RULES = [
 ];
 
 const SUGAR_RULES = [
-  { term: 'Refined Sugar / Syrup', pattern: /\b(cane sugar|white sugar|brown sugar|powdered sugar|confectioners'? sugar|high fructose corn syrup|corn syrup|glucose syrup|invert sugar|dextrose|sucrose|maltose|maltodextrin)\b/i },
+  {
+    term: 'Refined Sugar / Syrup',
+    pattern: /\b(cane sugar|white sugar|granulated sugar|brown sugar|powdered sugar|confectioners'? sugar|high fructose corn syrup|corn syrup|glucose syrup|invert sugar|dextrose|sucrose|maltose|maltodextrin|sugar)\b/i,
+    exclude: /\b(date|coconut|maple|unrefined|raw|demerara|turbinado)\s+sugar\b|\bsugar[-\s]?free\b|\bno\s+(?:added\s+)?sugar\b|\bzero\s+sugar\b/i,
+  },
 ];
 
 const GLUTEN_RULES = [
