@@ -78,8 +78,9 @@ async function fetchWrapper(endpoint, options = {}) {
 
 export const api = {
     // CORE RECIPE CRUD
-    getRecipes: () => {
-        return fetchWrapper('/recipes', { method: 'GET', cache: 'no-store' });
+    getRecipes: (options = {}) => {
+        const query = options?.summary ? '?summary=1' : '';
+        return fetchWrapper(`/recipes${query}`, { method: 'GET', cache: 'no-store' });
     },
     
     getRecipesById: (id) => {

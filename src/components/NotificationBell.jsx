@@ -38,9 +38,45 @@ const formatTimeAgo = (dateStr) => {
     return `${Math.floor(diffSecs / 86400)}d ago`;
 };
 
+let sharedNotifPromise = null;
+let sharedNotifCache = { userId: null, data: null, ts: 0, authFailed: false };
+const NOTIF_DEDUPE_MS = 5000;
+
+const fetchSharedNotifications = (userId) => {
+    const now = Date.now();
+    if (
+        sharedNotifCache.userId === userId &&
+        sharedNotifCache.data &&
+        now - sharedNotifCache.ts < NOTIF_DEDUPE_MS
+    ) {
+        return Promise.resolve(sharedNotifCache.data);
+    }
+    if (sharedNotifPromise && sharedNotifCache.userId === userId) {
+        return sharedNotifPromise;
+    }
+    sharedNotifCache.userId = userId;
+    sharedNotifPromise = api
+        .getNotifications()
+        .then((data) => {
+            sharedNotifCache = { userId, data, ts: Date.now(), authFailed: false };
+            return data;
+        })
+        .catch((err) => {
+            if (err?.status === 401) {
+                sharedNotifCache = { userId, data: null, ts: Date.now(), authFailed: true };
+            }
+            throw err;
+        })
+        .finally(() => {
+            sharedNotifPromise = null;
+        });
+    return sharedNotifPromise;
+};
+
 const NotificationBell = ({ onNavigate }) => {
     const navigate = useNavigate();
     const { user } = useAuth();
+    const userId = user?.id ?? null;
     const [open, setOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -48,24 +84,28 @@ const NotificationBell = ({ onNavigate }) => {
     const wrapperRef = useRef(null);
 
     const fetchNotifications = useCallback(
-        async (silent = true) => {
+        async (silent = true, force = false) => {
+            if (!userId) return;
+            if (!force && sharedNotifCache.userId === userId && sharedNotifCache.authFailed) return;
             if (!silent) setLoading(true);
             try {
-                const data = await api.getNotifications();
+                if (force) {
+                    sharedNotifCache = { userId, data: null, ts: 0, authFailed: false };
+                }
+                const data = await fetchSharedNotifications(userId);
                 const list = Array.isArray(data?.notifications) ? data.notifications : [];
                 setNotifications(list);
                 setUnreadCount(Number(data?.unread_count ?? 0));
 
                 // Trigger real-time popup for any newly unlocked unread achievement notification
-                const uid = user?.id;
-                if (uid && list.length > 0) {
-                    const celebrated = loadCelebratedIds(uid);
+                if (list.length > 0) {
+                    const celebrated = loadCelebratedIds(userId);
                     const freshAchievements = list.filter(
                         (n) => n.type === 'achievement' && !n.is_read && !celebrated.has(Number(n.id))
                     );
                     if (freshAchievements.length > 0) {
                         freshAchievements.forEach((n) => celebrated.add(Number(n.id)));
-                        saveCelebratedIds(uid, celebrated);
+                        saveCelebratedIds(userId, celebrated);
                         window.dispatchEvent(
                             new CustomEvent('vault:achievement-unlocked', {
                                 detail: { achievements: freshAchievements },
@@ -74,26 +114,33 @@ const NotificationBell = ({ onNavigate }) => {
                     }
                 }
             } catch {
-                // Silently ignore transient polling errors
+                // Silently ignore transient polling or unauthenticated errors
             } finally {
                 if (!silent) setLoading(false);
             }
         },
-        [user?.id]
+        [userId]
     );
 
     useEffect(() => {
+        if (!userId) {
+            sharedNotifCache = { userId: null, data: null, ts: 0, authFailed: false };
+            setNotifications([]);
+            setUnreadCount(0);
+            return undefined;
+        }
         fetchNotifications(true);
-        const timer = setInterval(() => fetchNotifications(true), 60000);
+        const timer = setInterval(() => fetchNotifications(true, true), 60000);
         return () => clearInterval(timer);
-    }, [fetchNotifications]);
+    }, [userId, fetchNotifications]);
 
     useEffect(() => {
+        if (!userId) return undefined;
         let debounceTimer = null;
         const onActivityMutated = () => {
             if (debounceTimer) clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                fetchNotifications(true);
+                fetchNotifications(true, true);
             }, 300);
         };
         const onNotificationRead = (event) => {

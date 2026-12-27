@@ -270,7 +270,7 @@ const EditRecipe = () => {
                     imageSource: data.image_source || data.imageSource || 'none',
                     isDraft: !resolvedPublic,
                     isOilFree: Boolean(Number(data.is_oil_free ?? (data.isOilFree ? 1 : 1))),
-                    isGlutenFree: Boolean(Number(data.is_gluten_free ?? (data.isGlutenFree ? 1 : 0))) || getRecipeDietaryFlags(data).glutenFree,
+                    isGlutenFree: Boolean(Number(data.is_gluten_free ?? (data.isGlutenFree ? 1 : 0))),
                     isSugarFree: Boolean(Number(data.is_sugar_free ?? (data.isSugarFree ? 1 : 1))),
                 });
 

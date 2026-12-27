@@ -70,12 +70,13 @@ export const inferGlutenFreeFromRecipe = (recipe) => {
 };
 
 export const getRecipeDietaryFlags = (recipe, { useGlutenHeuristicFallback = true } = {}) => {
-    const dbGlutenFree = isTruthyFlag(recipe?.is_gluten_free ?? recipe?.isGlutenFree);
-    const explicitGlutenFree = hasExplicitGlutenFreeTag(recipe);
-    const glutenFree =
-        dbGlutenFree ||
-        explicitGlutenFree ||
-        (useGlutenHeuristicFallback ? inferGlutenFreeFromRecipe(recipe) : false);
+    const rawDbGlutenFree = recipe?.is_gluten_free ?? recipe?.isGlutenFree;
+    const hasDbGlutenFree = rawDbGlutenFree !== undefined && rawDbGlutenFree !== null;
+    const dbGlutenFree = isTruthyFlag(rawDbGlutenFree);
+    const glutenFree = hasDbGlutenFree
+        ? dbGlutenFree
+        : hasExplicitGlutenFreeTag(recipe) ||
+          (useGlutenHeuristicFallback ? inferGlutenFreeFromRecipe(recipe) : false);
 
     return {
         glutenFree,

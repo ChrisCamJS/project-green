@@ -2820,29 +2820,34 @@ html[data-theme='dark'] .workshop-feedback {
   color: #bbf7d0;
 }
 
-html[data-theme='dark'] .workshop-style-section .image-style-studio {
-  background: rgba(15, 23, 42, 0.72);
+html[data-theme='dark'] .image-style-studio {
+  background: rgba(15, 23, 42, 0.85);
   border-color: #334155;
+  color: #e2e8f0;
 }
 
-html[data-theme='dark'] .workshop-style-section .style-studio-toggle {
+html[data-theme='dark'] .style-studio-toggle {
   background-color: #1e293b;
   border-color: #334155;
   color: #e2e8f0;
 }
 
-html[data-theme='dark'] .workshop-style-section .style-studio-toggle:hover:not(:disabled) {
+html[data-theme='dark'] .style-studio-toggle:hover:not(:disabled) {
   background-color: #273449;
   border-color: #475569;
 }
 
-html[data-theme='dark'] .workshop-style-section .style-studio-body {
+html[data-theme='dark'] .style-studio-body {
   background-color: rgba(15, 23, 42, 0.9);
   border-color: #334155;
   color: #e2e8f0;
 }
 
-html[data-theme='dark'] .workshop-style-section .style-reset-btn {
+html[data-theme='dark'] .style-studio-body label {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .style-reset-btn {
   background-color: #1e293b;
   border-color: #475569;
   color: #cbd5e1;

@@ -40,7 +40,11 @@ export const FollowProvider = ({ children }) => {
 
     useEffect(() => {
         let active = true;
-        if (!user) return undefined;
+        if (!user?.id) {
+            setFollowedIds(new Set());
+            setFollowedUsernames(new Set());
+            return undefined;
+        }
 
         api.getFollowedUsers()
             .then((res) => {
@@ -48,12 +52,18 @@ export const FollowProvider = ({ children }) => {
                 const list = Array.isArray(res?.following) ? res.following : [];
                 applyFollowingList(list);
             })
-            .catch(() => {});
+            .catch((err) => {
+                if (!active) return;
+                if (err?.status === 401) {
+                    setFollowedIds(new Set());
+                    setFollowedUsernames(new Set());
+                }
+            });
 
         return () => {
             active = false;
         };
-    }, [user, applyFollowingList]);
+    }, [user?.id, applyFollowingList]);
 
     const isFollowingUser = useCallback(
         ({ userId, username } = {}) => {

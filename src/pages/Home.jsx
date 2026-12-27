@@ -241,7 +241,7 @@ const Home = () => {
         const loadRecipes = async () => {
             try {
                 setLoading(true);
-                const data = await api.getRecipes();
+                const data = await api.getRecipes({ summary: true });
                 setRecipes(data.recipes || data);
                 setError(null);
             } catch {
@@ -377,7 +377,7 @@ const Home = () => {
                 ? recipe.ingredients
                       .map((ing) => (typeof ing === 'string' ? ing : ing.ingredient_name || ing.name || ''))
                       .join(' ')
-                : '';
+                : (typeof recipe.ingredientSearch === 'string' ? recipe.ingredientSearch : '');
 
             const generalTags = [
                 recipe.isWfpb ? 'wfpb whole food plant-based whole-food plant-based plant-based plant based vegan' : '',

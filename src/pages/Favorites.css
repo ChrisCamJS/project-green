@@ -978,3 +978,59 @@ html[data-theme='dark'] .vault-picker-select-label {
   transform: translateY(-1px);
   box-shadow: 0 10px 22px rgba(109, 40, 217, 0.35);
 }
+
+/* Dark mode: My Stories header & card management bar */
+html[data-theme='dark'] .vault-stories-header h2 {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .vault-stories-header p {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .vault-story-manage-bar {
+  background: #0f172a;
+  border-top-color: #334155;
+}
+
+html[data-theme='dark'] .vault-story-status-badge.published {
+  background: rgba(22, 163, 74, 0.18);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+html[data-theme='dark'] .vault-story-status-badge.draft {
+  background: rgba(217, 119, 6, 0.18);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+html[data-theme='dark'] .vault-story-action-btn.read-btn {
+  background: rgba(22, 163, 74, 0.16);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.38);
+}
+
+html[data-theme='dark'] .vault-story-action-btn.read-btn:hover {
+  background: rgba(22, 163, 74, 0.28);
+}
+
+html[data-theme='dark'] .vault-story-action-btn.edit-btn {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.38);
+}
+
+html[data-theme='dark'] .vault-story-action-btn.edit-btn:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.28);
+}
+
+html[data-theme='dark'] .vault-story-action-btn.delete-btn {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+html[data-theme='dark'] .vault-story-action-btn.delete-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.28);
+}
