@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import Header from './Header';
 import ScrollToTop from './ScrollToTop';
 import Footer from './Footer';
 import InstallAppBanner from './InstallAppBanner';
-import MealPlanModal from './MealPlanModal';
-import FloatingEmma from './FloatingEmma';
-import AchievementUnlockModal from './AchievementUnlockModal';
+
+const MealPlanModal = lazy(() => import('./MealPlanModal'));
+const FloatingEmma = lazy(() => import('./FloatingEmma'));
+const AchievementUnlockModal = lazy(() => import('./AchievementUnlockModal'));
 
 /**
  * Layout Component
@@ -24,9 +25,11 @@ const Layout = ({children}) => {
                 <Footer />
             </div>
             <InstallAppBanner />
-            <MealPlanModal />
-            <AchievementUnlockModal />
-            <FloatingEmma />
+            <Suspense fallback={null}>
+                <MealPlanModal />
+                <AchievementUnlockModal />
+                <FloatingEmma />
+            </Suspense>
             <ScrollToTop />
         </>
     );

@@ -136,7 +136,7 @@ export function buildEmmaCheckPrompt(result) {
   const snippet = result.rawText.length > 280
     ? `${result.rawText.slice(0, 280)}...`
     : result.rawText;
-  return `Can you check if this is truly whole-food plant-based & vegan, explain any tricky additives, and suggest a simple swap if needed?\n\n${snippet}`;
+  return `Check this ingredient list. Start your VERY FIRST line (before any greeting or banter) with the vegan verdict: **✅ Vegan**, **⚠️ Verify Source**, or **❌ Not Vegan**. Then briefly give the WFPB verdict, explain any non-vegan/tricky additives, and suggest a simple whole-food swap if helpful.\n\n${snippet}`;
 }
 
 export const EXAMPLE_LABELS = [

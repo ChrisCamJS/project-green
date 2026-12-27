@@ -3,6 +3,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useEmmaSuggestionsVisibility } from '../hooks/useEmmaSuggestionsVisibility';
+import { useEmmaVoice } from '../hooks/useEmmaVoice';
 import { showConfirm } from '../utils/alertModal';
 import { sendChatMessage } from '../services/geminiApi';
 import EmmaMarkdown from './EmmaMarkdown';
@@ -94,6 +95,7 @@ export default function IngredientChecker() {
   const navigate = useNavigate();
   const [input, setInput] = useState('');
   const [showExamples, toggleExamples] = useEmmaSuggestionsVisibility();
+  const { speechState, activeKey, handleSpeak, stopSpeech } = useEmmaVoice();
   const [isScanningPhoto, setIsScanningPhoto] = useState(false);
   const [photoScanResult, setPhotoScanResult] = useState(null); // { dataUrl, reply }
   const [photoScanError, setPhotoScanError] = useState(null);
@@ -209,11 +211,13 @@ export default function IngredientChecker() {
     setPhotoScanResult(null);
 
     try {
+      stopSpeech();
       const { dataUrl, base64, mimeType } = await compressImageForScan(file);
       const sysPrompt =
         'You are Emma, a warm, concise Whole-Food Plant-Based nutritionist. The user snapped a photo of a grocery product ingredients label. ' +
-        'Start with a clear verdict line (**✅ Appears Plant-Based**, **⚠️ Verify Source**, or **❌ Not Plant-Based**). ' +
-        'Then list: (1) any non-vegan or ambiguous ingredients spotted (e.g. whey, gelatin, carmine, natural flavors, mono- & diglycerides, vitamin D3), ' +
+        'Your VERY FIRST line (before any greeting, banter, or intro sentence) MUST be the clear vegan verdict: **✅ Vegan**, **⚠️ Verify Source**, or **❌ Not Vegan**. ' +
+        'On the next line, give a brief one-line WFPB note (e.g. "WFPB Status: Not WFPB — contains oil/refined sugar" or "WFPB Status: Great whole-food choice!"). ' +
+        'Then for readers who want the details, list: (1) any non-vegan or ambiguous ingredients spotted (e.g. whey, gelatin, carmine, natural flavors, mono- & diglycerides, vitamin D3), ' +
         '(2) quick Oil-Free / Refined Sugar-Free / Gluten-Free flags, and (3) a brief whole-food swap tip if needed. If the label is blurry or unreadable, politely ask for a clearer shot.';
 
       const reply = await sendChatMessage(
@@ -332,8 +336,20 @@ export default function IngredientChecker() {
                 </div>
                 <button
                   type="button"
+                  className={`ing-photo-scan-speak-btn ${speechState === 'playing' && activeKey === 'ing-photo-scan' ? 'playing' : ''}`}
+                  onClick={() => handleSpeak(photoScanResult.reply, 'ing-photo-scan')}
+                  title={speechState === 'playing' && activeKey === 'ing-photo-scan' ? 'Pause Emma' : 'Listen to Emma'}
+                  aria-label={speechState === 'playing' && activeKey === 'ing-photo-scan' ? 'Pause Emma' : 'Listen to Emma'}
+                >
+                  {speechState === 'playing' && activeKey === 'ing-photo-scan' ? '⏸️' : '🔊'}
+                </button>
+                <button
+                  type="button"
                   className="ing-checker-clear-btn"
-                  onClick={() => setPhotoScanResult(null)}
+                  onClick={() => {
+                    stopSpeech();
+                    setPhotoScanResult(null);
+                  }}
                 >
                   Clear
                 </button>

@@ -165,6 +165,7 @@ const EmmasRecipeEngine = () => {
     const [error, setError] = useState(null);
     const chatContainerRef = useRef(null);
     const shouldAutoScrollRef = useRef(true);
+    const lastScrolledRecipeIdxRef = useRef(-1);
 
     const handleChatScroll = () => {
         const el = chatContainerRef.current;
@@ -184,14 +185,47 @@ const EmmasRecipeEngine = () => {
     useEffect(() => {
         if (chatHistory.length === 0) {
             shouldAutoScrollRef.current = true;
+            lastScrolledRecipeIdxRef.current = -1;
             return;
         }
         const el = chatContainerRef.current;
-        if (!el || !shouldAutoScrollRef.current) return;
+        if (!el) return;
+
+        const lastIdx = chatHistory.length - 1;
+        const lastMsg = chatHistory[lastIdx];
+        const isGeneratedRecipe =
+            lastMsg?.role === 'model' &&
+            (lastMsg.engineMode === 'draft' || lastMsg.engineMode === 'full') &&
+            Boolean((lastMsg.displayParts?.recipe || lastMsg.parts?.[0]?.text || '').trim());
+        const isReadyBlueprint =
+            lastMsg?.type === 'blueprint' && lastMsg.status === 'ready';
+
+        // When a draft/masterpiece recipe (or ready blueprint preview) finishes,
+        // scroll to the TOP of that card so the user sees the title & actions first.
+        if ((isGeneratedRecipe || isReadyBlueprint) && !isLoading) {
+            if (lastScrolledRecipeIdxRef.current !== lastIdx) {
+                lastScrolledRecipeIdxRef.current = lastIdx;
+                shouldAutoScrollRef.current = false;
+                requestAnimationFrame(() => {
+                    const anchor = el.querySelector(`[data-scroll-top-idx="${lastIdx}"]`);
+                    if (anchor) {
+                        const containerRect = el.getBoundingClientRect();
+                        const anchorRect = anchor.getBoundingClientRect();
+                        const targetTop = el.scrollTop + (anchorRect.top - containerRect.top) - 8;
+                        el.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+                    }
+                });
+            }
+            return;
+        }
+
+        // For normal chat turns and typing indicators, keep scrolling to the bottom
+        // if the user hasn't scrolled away to read older messages.
+        if (!shouldAutoScrollRef.current) return;
         requestAnimationFrame(() => {
             el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
         });
-    }, [chatHistory.length, isLoading, isGeneratingImage]);
+    }, [chatHistory, isLoading, isGeneratingImage]);
     
     const [followUpText, setFollowUpText] = useState('');
     const [showFollowUpRef, setShowFollowUpRef] = useState(false);
@@ -1733,18 +1767,19 @@ const EmmasRecipeEngine = () => {
                             (msg.status === 'loading' || msg.status === 'ready' || msg.status === 'error');
                         if (isActiveCard) {
                             return (
-                                <RecipeBlueprintModal
-                                    key={msg.blueprintId || index}
-                                    inline={true}
-                                    isOpen={true}
-                                    isLoadingPreview={msg.status === 'loading'}
-                                    blueprint={msg.blueprint}
-                                    engineMode={msg.engineMode || engineMode}
-                                    previewError={msg.status === 'error' ? msg.error : null}
-                                    onCancel={handleCancelBlueprint}
-                                    onConfirm={handleConfirmBlueprint}
-                                    onSkipToDirect={handleSkipBlueprintToDirect}
-                                />
+                                <div key={msg.blueprintId || index} data-scroll-top-idx={index}>
+                                    <RecipeBlueprintModal
+                                        inline={true}
+                                        isOpen={true}
+                                        isLoadingPreview={msg.status === 'loading'}
+                                        blueprint={msg.blueprint}
+                                        engineMode={msg.engineMode || engineMode}
+                                        previewError={msg.status === 'error' ? msg.error : null}
+                                        onCancel={handleCancelBlueprint}
+                                        onConfirm={handleConfirmBlueprint}
+                                        onSkipToDirect={handleSkipBlueprintToDirect}
+                                    />
+                                </div>
                             );
                         }
                         const isConfirmed = msg.status === 'confirmed';
@@ -1870,6 +1905,7 @@ const EmmasRecipeEngine = () => {
                                 {cleanRecipeText && (() => {
                                 const msgMode = msg.engineMode || (msg.isPublishedMasterpiece ? 'full' : engineMode);
                                 return (
+                                <div data-scroll-top-idx={index}>
                                 <RecipeResult 
                                     recipeMarkdown={cleanRecipeText} 
                                     imageUrl={msgMode === 'full' ? recipeImage : null} 
@@ -1905,6 +1941,7 @@ const EmmasRecipeEngine = () => {
                                         });
                                     }}
                                 />
+                                </div>
                                 );
                                 })()}
                                 {mergedIdeas.length > 0 && (

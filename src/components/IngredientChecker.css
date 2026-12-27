@@ -188,6 +188,47 @@
   opacity: 0.85;
 }
 
+.ing-photo-scan-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #86efac;
+  background: rgba(255, 255, 255, 0.85);
+  color: #166534;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.ing-photo-scan-speak-btn:hover {
+  background: #dcfce7;
+  border-color: #4ade80;
+  transform: scale(1.04);
+}
+
+.ing-photo-scan-speak-btn.playing {
+  background: #bbf7d0;
+  border-color: #22c55e;
+}
+
+html[data-theme='dark'] .ing-photo-scan-speak-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: #166534;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .ing-photo-scan-speak-btn:hover,
+html[data-theme='dark'] .ing-photo-scan-speak-btn.playing {
+  background: rgba(22, 101, 52, 0.45);
+  border-color: #4ade80;
+}
+
 .ing-photo-scan-reply {
   font-size: 0.88rem;
   line-height: 1.5;
