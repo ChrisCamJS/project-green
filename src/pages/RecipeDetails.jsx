@@ -411,21 +411,68 @@ const RecipeDetails = () => {
           .filter(Boolean)
       : [];
 
+    const extractStepName = (text, position) => {
+      const lead = String(text || '').match(/^\*{0,2}([A-Za-z][A-Za-z0-9\s&'/-]{1,42}?)\*{0,2}\s*:/);
+      return lead && lead[1] ? lead[1].trim() : `Step ${position}`;
+    };
+
+    const inferRecipeCuisine = (title = '', description = '') => {
+      const hay = `${title} ${description}`.toLowerCase();
+      const map = [
+        ['Italian', /\b(italian|tuscan|marinara|risotto|pasta|lasagna|panettone|bruschetta|pesto|minestrone|focaccia|alfredo|gnocchi|bolognese|parmigiana|tiramisu|ciabatta)\b/],
+        ['Mexican', /\b(mexican|taco|burrito|enchilada|quesadilla|salsa|guacamole|fajita|chilaquiles|tamale|pozole|tostada|chipotle|tex-mex|chimichanga|elote)\b/],
+        ['Thai', /\b(thai|pad thai|tom yum|tom kha|green curry|red curry|massaman|panang|lemongrass|galangal)\b/],
+        ['Indian', /\b(indian|masala|tikka|korma|dal|daal|chana|palak|saag|biryani|samosa|naan|curry|vindaloo|tandoori|pakora)\b/],
+        ['Chinese', /\b(chinese|kung pao|general tso|lo mein|chow mein|szechuan|sichuan|dim sum|fried rice|wonton|mapo|hoisin|sweet and sour)\b/],
+        ['Japanese', /\b(japanese|teriyaki|ramen|udon|soba|miso|sushi|katsu|tempura|edamame|matcha|gyoza|donburi|onigiri)\b/],
+        ['Korean', /\b(korean|kimchi|bibimbap|bulgogi|gochujang|japchae|tteokbokki|kimbap)\b/],
+        ['Indonesian', /\b(indonesian|balado|rendang|satay|nasi goreng|gado-gado|tempeh)\b/],
+        ['Vietnamese', /\b(vietnamese|pho|banh mi|vermicelli|spring roll|nuoc cham)\b/],
+        ['Greek', /\b(greek|tzatziki|souvlaki|gyro|moussaka|spanakopita|baklava|kalamata|feta)\b/],
+        ['Mediterranean', /\b(mediterranean|hummus|falafel|tahini|tabbouleh|shawarma|pita|baba ganoush|za'?atar|harissa|shakshuka|couscous)\b/],
+        ['French', /\b(french|ratatouille|provence|bourguignon|crepe|bechamel|vinaigrette|brioche|croissant|gratin|soup au pistou)\b/],
+        ['German', /\b(german|kaiserschmarrn|pretzel|spaetzle|sauerkraut|strudel|schnitzel)\b/],
+        ['Spanish', /\b(spanish|paella|gazpacho|tapas|patatas bravas|chorizo|sofrito|romesco)\b/],
+        ['Caribbean', /\b(caribbean|jamaican|jerk|plantain|calypso|creole|cajun|gumbo|jambalaya)\b/],
+        ['Ethiopian', /\b(ethiopian|berbere|injera|misir wot|shiro)\b/],
+        ['Moroccan', /\b(moroccan|tagine|ras el hanout|chermoula|couscous)\b/],
+        ['American', /\b(bbq|barbecue|mac and cheese|mac & cheese|chili|burger|slaw|coleslaw|cornbread|buffalo|ranch|biscuit|pancake|waffle|brownie|cookie|granola|sandwich|chowder|meatloaf|meatball)\b/],
+      ];
+      for (const [cuisine, regex] of map) {
+        if (regex.test(hay)) return cuisine;
+      }
+      return '';
+    };
+
     const recipeInstructions = Array.isArray(recipe.instructions)
       ? [...recipe.instructions]
           .sort((a, b) => Number(a?.step_number ?? 0) - Number(b?.step_number ?? 0))
           .map((step, idx) => {
             const text = typeof step === 'string' ? step.trim() : String(step?.instruction_text || '').trim();
-            return text
-              ? {
-                  '@type': 'HowToStep',
-                  position: step?.step_number ? Number(step.step_number) : idx + 1,
-                  text,
-                }
-              : null;
+            if (!text) return null;
+            const position = step?.step_number ? Number(step.step_number) : idx + 1;
+            return {
+              '@type': 'HowToStep',
+              name: extractStepName(text, position),
+              position,
+              text,
+              url: `${SITE_URL}${canonicalPath}#step-${position}`,
+            };
           })
           .filter(Boolean)
       : [];
+
+    const recipeCuisine = inferRecipeCuisine(recipe.title, recipeDesc);
+    const keywordParts = [
+      'vegan',
+      'plant-based',
+      'whole food plant-based',
+      resolvedDietary.oilFree ? 'oil-free' : null,
+      resolvedDietary.glutenFree ? 'gluten-free' : null,
+      resolvedDietary.sugarFree ? 'refined sugar-free' : null,
+      recipeCuisine ? recipeCuisine.toLowerCase() : null,
+    ].filter(Boolean);
+    const keywords = [...new Set(keywordParts)].join(', ');
 
     const macrosObj = recipe.macros;
     const nutrition = macrosObj
@@ -464,6 +511,8 @@ const RecipeDetails = () => {
         name: recipe.authorName || 'Emma (AI)',
       },
       recipeCategory: 'Plant-Based',
+      ...(recipeCuisine ? { recipeCuisine } : {}),
+      ...(keywords ? { keywords } : {}),
       suitableForDiet,
       ...(recipe.created_at ? { datePublished: recipe.created_at } : {}),
       ...(cleanRecipeYields(recipe.yields) ? { recipeYield: cleanRecipeYields(recipe.yields) } : {}),
@@ -2289,6 +2338,7 @@ ${RECIPE_IDEAS_PROMPT_PROTOCOL}`;
                       return (
                         <li
                           key={stepKey}
+                          id={`step-${step.step_number || stepIdx + 1}`}
                           className={`recipe-instruction-item ${isStepDone ? 'is-done' : isNextStep ? 'is-next' : ''} ${stepIdx === flashStepIdx ? 'is-flash' : ''}`}
                         >
                         {checklistEnabled ? (
