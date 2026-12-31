@@ -581,3 +581,201 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Dark Mode */
+html[data-theme='dark'] .rc-back-link {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .rc-hero-card {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .rc-hero-thumb {
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .rc-kicker {
+  background: rgba(20, 83, 45, 0.45);
+  color: #86efac;
+  border: 1px solid #166534;
+}
+
+html[data-theme='dark'] .rc-hero-title a {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .rc-hero-title a:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rc-meta-line {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .rc-chef-link {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .rc-lineage-section {
+  background: linear-gradient(135deg, rgba(20, 83, 45, 0.25) 0%, rgba(30, 58, 138, 0.22) 100%);
+  border-color: #166534;
+}
+
+html[data-theme='dark'] .rc-lineage-header h2 {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rc-lineage-header p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .rc-lineage-connector {
+  color: #5eead4;
+}
+
+html[data-theme='dark'] .rc-lineage-node {
+  background: #111827;
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .rc-lineage-node.current {
+  background: rgba(20, 83, 45, 0.28);
+  border-color: #22c55e;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.16);
+}
+
+html[data-theme='dark'] .rc-lineage-thumb {
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .rc-gen-pill {
+  background: rgba(3, 105, 161, 0.35);
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .rc-gen-pill.root {
+  background: rgba(22, 101, 52, 0.45);
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rc-gen-pill.current {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .rc-lineage-node-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .rc-lineage-node-title:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rc-lineage-twist {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-left-color: #38bdf8;
+}
+
+html[data-theme='dark'] .rc-mini-link {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .rc-mini-link:hover {
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rc-tabs-bar {
+  border-bottom-color: #1f2937;
+}
+
+html[data-theme='dark'] .rc-tab-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .rc-tab-btn:hover:not(.active) {
+  background: #283548;
+  border-color: #475569;
+}
+
+html[data-theme='dark'] .rc-tab-btn.active {
+  background: #166534;
+  border-color: #22c55e;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.22);
+}
+
+html[data-theme='dark'] .rc-scope-pill {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .rc-scope-pill.active {
+  background: #0f766e;
+  border-color: #14b8a6;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .rc-item-card {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .rc-item-card:hover {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  border-color: #334155;
+}
+
+html[data-theme='dark'] .rc-item-media-link {
+  background: #1e293b;
+}
+
+html[data-theme='dark'] .rc-item-title a {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .rc-item-title a:hover {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .rc-item-meta-box {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .rc-item-twist {
+  background: rgba(20, 83, 45, 0.28);
+  border-left-color: #22c55e;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .rc-item-excerpt {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .rc-downstream-pill {
+  background: rgba(30, 58, 138, 0.35);
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+html[data-theme='dark'] .rc-downstream-pill:hover {
+  background: rgba(30, 64, 175, 0.5);
+}
+
+html[data-theme='dark'] .rc-empty-card {
+  background: #111827;
+  border-color: #334155;
+  color: #94a3b8;
+}

@@ -9,6 +9,7 @@ import { resolveStoryAssetUrl, formatStoryDate } from '../utils/storyUtils';
 import StoryEditorModal from '../components/StoryEditorModal';
 import CommentSection from '../components/CommentSection';
 import VariantBadge from '../components/VariantBadge';
+import { useEmmaVoice } from '../hooks/useEmmaVoice';
 import { showAlert } from '../utils/alertModal';
 import { navigateToLogin } from '../utils/authRedirect';
 import './StoryReader.css';
@@ -41,6 +42,9 @@ const StoryReader = () => {
   const [isWriteNewModalOpen, setIsWriteNewModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const contentRef = useRef(null);
+  const { speechState, activeKey, handleSpeak, stopSpeech } = useEmmaVoice();
+
+  useEffect(() => () => stopSpeech(), [slug, stopSpeech]);
 
   // Hydrate <figure class="story-image-slider"> blocks into interactive carousels
   useEffect(() => {
@@ -344,6 +348,17 @@ const StoryReader = () => {
   };
 
   const renderedHtml = normalizeInlineHtmlImages(story.contentHtml || story.content_html || '');
+  const buildStorySpeechText = () => {
+    const temp = document.createElement('div');
+    temp.innerHTML = renderedHtml;
+    temp.querySelectorAll('script, style, figure.story-image-slider .vv-slider-arrow, .vv-slider-counter, .vv-slider-dots').forEach((el) => el.remove());
+    const bodyText = (temp.innerText || temp.textContent || '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    return [story.title, authorLabel ? `By ${authorLabel}.` : '', bodyText].filter(Boolean).join('\n\n');
+  };
+  const storySpeechKey = `story-reader-${story.id || slug}`;
+  const isSpeakingStory = speechState === 'playing' && activeKey === storySpeechKey;
   const shareText = `${story.title} — A cooking story about "${recipeTitle}" on The Veggie Vault`;
   const relatedStories = Array.isArray(story.relatedStories) ? story.relatedStories : [];
 
@@ -434,6 +449,16 @@ const StoryReader = () => {
             </Link>
 
             <div className="story-reader-Quick-actions no-print">
+              <button
+                type="button"
+                className={`story-reader-speak-btn ${isSpeakingStory ? 'playing' : ''}`}
+                onClick={() => handleSpeak(buildStorySpeechText(), storySpeechKey)}
+                title={isSpeakingStory ? 'Pause story narration' : 'Listen to this story'}
+                aria-label={isSpeakingStory ? 'Pause story narration' : 'Listen to this story'}
+              >
+                {isSpeakingStory ? '⏸️' : '🔊'}
+              </button>
+
               <button
                 type="button"
                 className={`story-reader-like-btn ${story.isLiked ? 'liked' : ''}`}
